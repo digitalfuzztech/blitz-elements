@@ -1,0 +1,708 @@
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+.portfolio-scope .publication {
+  background: #eee4da;
+}
+.portfolio-scope .sheet {
+  width: 297mm;
+  height: 210mm;
+  padding: 18mm 20mm 16mm;
+  position: relative;
+  overflow: hidden;
+  background: var(--brand-off-white);
+  break-after: page;
+  page-break-after: always;
+  color: var(--brand-navy);
+}
+.portfolio-scope .sheet:last-child {
+  break-after: auto;
+}
+.portfolio-scope .sheet.dark {
+  background: var(--brand-navy);
+  color: white;
+}
+.portfolio-scope .pub-top,
+.portfolio-scope .pub-bottom {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+.portfolio-scope .pub-top {
+  padding-bottom: 8mm;
+  border-bottom: 1px solid #99867540;
+}
+.portfolio-scope .pub-bottom {
+  position: absolute;
+  left: 20mm;
+  right: 20mm;
+  bottom: 10mm;
+  border-top: 1px solid #99867540;
+  padding-top: 4mm;
+}
+.portfolio-scope .sheet h1 {
+  font-size: 76px;
+  line-height: 1;
+  margin-top: 13mm;
+  position: relative;
+  z-index: 1;
+}
+.portfolio-scope .sheet h1 em {
+  font-style: normal;
+  color: var(--brand-orange);
+}
+.portfolio-scope .sheet h2 {
+  font-size: 51px;
+  max-width: 850px;
+  margin: 12mm 0 9mm;
+}
+.portfolio-scope .sheet h3 {
+  font-size: 25px;
+}
+.portfolio-scope .sheet p {
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 5mm 0;
+}
+.portfolio-scope .sheet .brand {
+  margin-top: 9mm;
+}
+.portfolio-scope .pub-kicker {
+  display: block;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 9px;
+  margin-top: 10mm;
+}
+.portfolio-scope .pub-kicker + h2 {
+  margin-top: 5mm;
+}
+.portfolio-scope .pub-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18mm;
+}
+.portfolio-scope .sheet .pub-lead {
+  font-size: 23px;
+  line-height: 1.45;
+  max-width: 420px;
+}
+.portfolio-scope .pub-cover-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 10mm;
+  gap: 30mm;
+  position: relative;
+  z-index: 1;
+}
+.portfolio-scope .cover-symbol {
+  position: absolute;
+  width: 125mm;
+  right: -10mm;
+  top: 20mm;
+  opacity: 0.12;
+}
+.portfolio-scope .pub-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 13mm;
+  margin-top: 20mm;
+}
+.portfolio-scope .pub-pillars > div {
+  border-top: 1px solid #998675;
+  padding-top: 8mm;
+}
+.portfolio-scope .pub-list {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+.portfolio-scope .pub-list li {
+  border-bottom: 1px solid #99867540;
+  padding: 4mm 0;
+  font-size: 13px;
+}
+.portfolio-scope .sheet .pub-note {
+  position: absolute;
+  bottom: 21mm;
+  left: 20mm;
+  right: 20mm;
+  font-size: 9px;
+  color: #766354;
+  line-height: 1.5;
+}
+.portfolio-scope .dark .pub-note {
+  color: #d6c4b4;
+}
+.portfolio-scope .pub-flow {
+  border-top: 1px solid #998675;
+  padding-top: 8mm;
+  font-size: 15px;
+  margin-top: 15mm;
+  color: #ffaa00;
+}
+.portfolio-scope .pub-tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8mm;
+  margin-top: 10mm;
+}
+.portfolio-scope .pub-tools > div {
+  border-top: 1px solid #c9b8aa;
+  padding-top: 5mm;
+}
+.portfolio-scope .pub-tools h3 {
+  font-size: 19px;
+}
+.portfolio-scope .pub-tools p {
+  font-size: 12px;
+}
+.portfolio-scope .sheet .work-title {
+  font-size: 35px;
+  margin: 7mm 0;
+}
+.portfolio-scope .pub-projects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10mm;
+}
+.portfolio-scope .pub-screen {
+  height: 71mm;
+  overflow: hidden;
+  background: #eee4da;
+  padding: 4mm;
+}
+.portfolio-scope .pub-screen img {
+  width: 100%;
+}
+.portfolio-scope .pub-project-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6mm;
+  margin-top: 5mm;
+}
+.portfolio-scope .pub-project-heading h3 {
+  font-size: 25px;
+}
+.portfolio-scope .pub-project-heading span {
+  font-size: 8px;
+  text-align: right;
+  max-width: 100px;
+}
+.portfolio-scope .pub-projects p {
+  font-size: 11px;
+  margin: 3mm 0;
+}
+.portfolio-scope .pub-projects .pub-features {
+  font-size: 9px;
+  color: #766354;
+}
+.portfolio-scope .pub-projects a {
+  font-size: 10px;
+  color: #a33e00;
+}
+.portfolio-scope .pub-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8mm;
+  margin-top: 20mm;
+}
+.portfolio-scope .pub-steps h3 {
+  font-size: 22px;
+  margin-top: 5mm;
+}
+.portfolio-scope .pub-steps span {
+  font-size: 11px;
+  color: var(--brand-orange);
+}
+.portfolio-scope .pub-steps p {
+  font-size: 11px;
+}
+.portfolio-scope .pub-why {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  border-top: 1px solid #998675;
+  margin-top: 12mm;
+  padding-top: 7mm;
+}
+.portfolio-scope .pub-why p {
+  margin: 0;
+}
+.portfolio-scope .sheet .closing {
+  font-size: 78px;
+  margin: 17mm 0;
+}
+.portfolio-scope .pub-url {
+  font-size: 25px;
+  color: #ffaa00;
+}
+@media print {
+  .portfolio-scope,
+  .portfolio-scope {
+    width: 297mm;
+    margin: 0;
+    padding: 0;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .portfolio-scope .publication {
+    background: none;
+  }
+}
+.portfolio-scope .pub-flow {
+  margin-top: 7mm;
+  padding-top: 5mm;
+}
+.portfolio-scope .pub-screen {
+  height: 75mm;
+}
+.portfolio-scope .pub-projects p {
+  font-size: 11.5px;
+}
+@media print {
+  .portfolio-scope .skip-link {
+    display: none !important;
+  }
+}
+/* Phase 2 publication art direction */
+.portfolio-scope .sheet {
+  background: var(--brand-off-white);
+}
+.portfolio-scope .sheet.dark {
+  background: var(--brand-navy-deep);
+}
+.portfolio-scope .pub-top {
+  position: relative;
+  padding-right: 12mm;
+}
+.portfolio-scope .pub-mark {
+  position: absolute;
+  right: 0;
+  top: -3mm;
+  width: 10mm;
+  background: var(--brand-cream);
+  border-radius: 50%;
+  padding: 1mm;
+}
+.portfolio-scope .sheet .brand {
+  width: 30mm;
+  padding: 2mm;
+  background: var(--brand-cream);
+}
+.portfolio-scope .sheet .brand img {
+  width: 22mm;
+  height: 22mm;
+}
+.portfolio-scope .sheet h2 {
+  font-size: 48px;
+}
+.portfolio-scope .sheet-1 {
+  background:
+    radial-gradient(ellipse at 90% 40%, #813b1830, transparent 65%),
+    var(--brand-navy-deep) !important;
+}
+.portfolio-scope .sheet-1 h1 {
+  font-size: 67px;
+  margin-top: 9mm;
+  max-width: 175mm;
+}
+.portfolio-scope .cover-symbol {
+  width: 115mm;
+  right: -7mm;
+  top: 33mm;
+  background: var(--brand-cream);
+  border-radius: 50%;
+  padding: 5mm;
+  opacity: 1;
+}
+.portfolio-scope .pub-cover-bottom {
+  margin-top: 10mm;
+}
+.portfolio-scope .pub-cover-bottom p {
+  font-size: 12px;
+  max-width: 100mm;
+}
+.portfolio-scope .sheet-2 {
+  background: linear-gradient(
+    90deg,
+    var(--brand-cream) 0 48%,
+    var(--brand-off-white) 48%
+  );
+}
+.portfolio-scope .sheet-2 .pub-columns {
+  margin-top: 18mm;
+}
+.portfolio-scope .sheet-3 .pub-pillars > div {
+  background: var(--brand-charcoal);
+  padding: 9mm;
+  border-top: 3px solid var(--brand-orange);
+}
+.portfolio-scope .sheet-3 .pub-pillars > div:nth-child(2) {
+  background: var(--brand-orange);
+  color: var(--brand-ink);
+  transform: translateY(-6mm);
+}
+.portfolio-scope .pub-pillars {
+  gap: 5mm;
+  margin-top: 22mm;
+}
+.portfolio-scope .pub-pillars h3 {
+  font-size: 30px;
+}
+.portfolio-scope .pub-pillars .pub-lead {
+  font-size: 20px;
+}
+.portfolio-scope .sheet-4 {
+  background: var(--brand-cream);
+}
+.portfolio-scope .sheet-4 .pub-list {
+  background: #fffaf5;
+  padding: 3mm 7mm;
+  border-left: 3px solid var(--brand-orange);
+}
+.portfolio-scope .sheet-5 {
+  background: linear-gradient(120deg, var(--brand-orange), var(--brand-amber));
+}
+.portfolio-scope .sheet-5 .pub-list {
+  background: var(--brand-navy);
+  color: white;
+  padding: 4mm 7mm;
+}
+.portfolio-scope .sheet-5 .pub-kicker {
+  color: var(--brand-ink);
+}
+.portfolio-scope .sheet-6 .pub-columns {
+  grid-template-columns: 1fr 1.3fr;
+}
+.portfolio-scope .sheet-6 .pub-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5mm;
+}
+.portfolio-scope .sheet-6 .pub-list li {
+  background: var(--brand-cream);
+  padding: 6mm;
+  border: 0;
+  min-height: 25mm;
+}
+.portfolio-scope .sheet-7 {
+  background: var(--brand-navy) !important;
+  color: white;
+}
+.portfolio-scope .sheet-7 .pub-list {
+  border-left: 2px solid var(--brand-orange);
+  padding-left: 8mm;
+}
+.portfolio-scope .sheet-8 .pub-lead {
+  color: var(--brand-amber);
+}
+.portfolio-scope .pub-flow {
+  background: var(--brand-charcoal);
+  border-top: 2px solid var(--brand-orange);
+  padding: 6mm;
+  font-size: 16px;
+  color: var(--brand-amber);
+}
+.portfolio-scope .pub-kicker {
+  color: var(--brand-orange-deep);
+}
+.portfolio-scope .dark .pub-kicker {
+  color: var(--brand-amber);
+}
+.portfolio-scope .pub-tools {
+  gap: 5mm;
+}
+.portfolio-scope .pub-tools > div {
+  background: var(--brand-cream);
+  padding: 5mm;
+  border-top: 2px solid var(--brand-orange);
+}
+.portfolio-scope .pub-tools h3 {
+  font-size: 20px;
+}
+.portfolio-scope .pub-tools p {
+  font-size: 12px;
+}
+.portfolio-scope .pub-screen {
+  position: relative;
+  height: 78mm;
+  padding: 4mm 13mm 0 4mm;
+  background: #e9e2db;
+}
+.portfolio-scope .pub-screen > img:not(.pub-mobile) {
+  width: 100%;
+}
+.portfolio-scope .pub-screen .pub-mobile {
+  position: absolute;
+  width: 19%;
+  right: 2mm;
+  top: 18mm;
+  z-index: 1;
+  border: 2px solid var(--brand-navy);
+  border-radius: 4mm;
+}
+.portfolio-scope .pub-project-heading {
+  justify-content: start;
+  gap: 3mm;
+}
+.portfolio-scope .pub-project-heading h3 {
+  font-size: 24px;
+}
+.portfolio-scope .pub-project-heading span {
+  margin-left: auto;
+}
+.portfolio-scope .pub-project-logo {
+  width: 12mm;
+  height: 10mm;
+  object-fit: contain;
+}
+.portfolio-scope .pub-projects p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.portfolio-scope .pub-projects a {
+  color: var(--brand-orange-deep);
+  font-size: 11px;
+}
+.portfolio-scope .pub-projects .pub-features {
+  font-size: 10px;
+}
+.portfolio-scope .sheet-11 .pub-screen {
+  background: #e6eee8;
+}
+.portfolio-scope .sheet-12 .pub-screen {
+  background: #eee3dd;
+}
+.portfolio-scope .sheet-13 .pub-screen {
+  background: #e5dfc7;
+}
+.portfolio-scope .pub-note {
+  color: #655c56 !important;
+}
+.portfolio-scope .dark .pub-note,
+.portfolio-scope .sheet-7 .pub-note {
+  color: #c9beb4 !important;
+}
+.portfolio-scope .sheet-14 {
+  background: linear-gradient(110deg, var(--brand-cream), white);
+}
+.portfolio-scope .sheet-14 .pub-tools {
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 15mm;
+}
+.portfolio-scope .sheet-14 .pub-tools > div:nth-child(even) {
+  background: var(--brand-navy);
+  color: white;
+}
+.portfolio-scope .sheet-15 {
+  background: var(--brand-cream);
+}
+.portfolio-scope .pub-steps {
+  border-top: 3px solid var(--brand-orange);
+  padding-top: 8mm;
+  margin-top: 15mm;
+}
+.portfolio-scope .pub-steps span {
+  color: var(--brand-orange-deep);
+  font-size: 21px;
+  font-weight: 800;
+}
+.portfolio-scope .pub-steps p {
+  font-size: 12px;
+}
+.portfolio-scope .sheet-16 {
+  background: linear-gradient(
+    110deg,
+    var(--brand-orange),
+    var(--brand-amber)
+  ) !important;
+  color: var(--brand-ink) !important;
+}
+.portfolio-scope .sheet-16 .closing {
+  font-size: 80px;
+}
+.portfolio-scope .sheet-16 .pub-url {
+  color: var(--brand-ink);
+  border-bottom: 2px solid;
+}
+.portfolio-scope .sheet-16:after {
+  content: "";
+  position: absolute;
+  right: 15mm;
+  top: 23mm;
+  width: 65mm;
+  height: 65mm;
+  background: url("../..//portfolio/brand/blitz-new-logo-icon.png")
+    center/contain no-repeat;
+  opacity: 0.14;
+  pointer-events: none;
+}
+.portfolio-scope .sheet .pub-bottom {
+  font-size: 8px;
+}
+.portfolio-scope .sheet-5 .pub-note {
+  color: #49230c !important;
+}
+.portfolio-scope .sheet h2 svg {
+  display: block;
+  color: var(--brand-orange);
+  margin-bottom: 5mm;
+}
+.portfolio-scope .sheet-5 h2 svg {
+  color: var(--brand-ink);
+}
+.portfolio-scope .sheet-9 h2 {
+  font-size: 42px;
+  margin-bottom: 4mm;
+}
+.portfolio-scope .sheet-9 .tool-marks {
+  margin: 5mm 0;
+  gap: 8mm;
+}
+.portfolio-scope .sheet-9 .tool-marks img {
+  width: 7mm;
+  height: 7mm;
+}
+.portfolio-scope .sheet-9 .tool-marks figure {
+  font-size: 10px;
+}
+.portfolio-scope .sheet-9 .pub-tools {
+  margin-top: 5mm;
+  gap: 4mm;
+}
+.portfolio-scope .sheet-9 .pub-tools > div {
+  padding: 4mm;
+}
+.portfolio-scope .sheet-9 .pub-tools p {
+  margin: 2mm 0;
+  font-size: 11px;
+}
+.portfolio-scope .cover-name {
+  display: block;
+  color: var(--brand-amber);
+  letter-spacing: 0.25em;
+  font-size: 13px;
+  margin-top: 7mm;
+}
+.portfolio-scope .sheet-1 h1 {
+  margin-top: 5mm;
+}
+.portfolio-scope .sheet-1 .pub-cover-bottom {
+  margin-top: 5mm;
+}
+.portfolio-scope .sheet-5 h2 {
+  font-size: 43px;
+}
+.portfolio-scope .sheet h2:has(svg) {
+  margin-top: 7mm;
+  margin-bottom: 7mm;
+}
+.portfolio-scope .sheet-6 .pub-list li {
+  padding: 4mm;
+}
+.portfolio-scope .sheet-8 .pub-flow {
+  margin-top: 4mm;
+  padding: 4mm;
+}
+
+.portfolio-scope .sheet-8 .pub-flow {
+  position: absolute;
+  bottom: 29mm;
+  left: 20mm;
+  right: 20mm;
+  margin: 0;
+  padding: 3mm;
+  font-size: 13px;
+}
+.portfolio-scope .sheet-8 .pub-list li {
+  padding: 3mm 0;
+}
+.portfolio-scope .sheet-8 .pub-columns {
+  margin-top: 0;
+}
+.portfolio-scope .sheet-8 h2 {
+  margin-bottom: 5mm !important;
+}
+/* Transparent publication branding; light areas belong to the page grid. */
+.portfolio-scope .sheet .brand {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.portfolio-scope .sheet .brand img {
+  background: transparent;
+}
+.portfolio-scope .pub-mark {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+.portfolio-scope .sheet.dark .pub-mark,
+.portfolio-scope .sheet-7 .pub-mark {
+  display: none;
+}
+.portfolio-scope .cover-symbol {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  width: 99mm;
+  right: 4mm;
+  top: 38mm;
+}
+.portfolio-scope .sheet-1 {
+  background: linear-gradient(
+    90deg,
+    var(--brand-navy-deep) 0 63%,
+    var(--brand-cream) 63% 100%
+  ) !important;
+}
+.portfolio-scope .sheet-1 .brand {
+  position: absolute;
+  right: 41mm;
+  top: 143mm;
+  margin: 0;
+  width: 25mm;
+}
+.portfolio-scope .sheet-1 .brand img {
+  width: 25mm;
+  height: 25mm;
+}
+.portfolio-scope .sheet-1 .cover-name {
+  margin-top: 13mm;
+}
+.portfolio-scope .sheet-1 .pub-cover-bottom {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.portfolio-scope .sheet-1 .pub-cover-bottom p {
+  margin: 2mm 0;
+  max-width: 140mm;
+}
+.portfolio-scope .sheet-1 .pub-top {
+  color: #b9a491;
+}
+.portfolio-scope .sheet-1 .pub-bottom {
+  color: #b9a491;
+}
+.portfolio-scope .sheet-1 h1 {
+  font-size: 65px;
+  max-width: 165mm;
+}
+.portfolio-scope .sheet-16 .brand {
+  background: transparent;
+}
+.portfolio-scope .sheet-16:after {
+  opacity: 0.14;
+}
+.portfolio-scope .sheet-1 .pub-top > span:nth-child(2),
+.portfolio-scope .sheet-1 .pub-bottom > span:last-child {
+  color: var(--brand-ink);
+}

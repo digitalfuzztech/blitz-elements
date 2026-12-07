@@ -1,0 +1,1943 @@
+.portfolio-scope {
+  --brand-navy: #0e1224;
+  --brand-navy-deep: #080e1c;
+  --brand-charcoal: #191d30;
+  --brand-orange: #ff6500;
+  --brand-orange-deep: #c54d00;
+  --brand-amber: #ffaa00;
+  --brand-cream: #fff1e5;
+  --brand-off-white: #f5f5f3;
+  --brand-white: #fff;
+  --brand-ink: #080e1c;
+  --warm-border: #dfd1c6;
+  --navy: var(--brand-navy);
+  --accent: var(--brand-orange);
+  --paper: var(--brand-off-white);
+  --ink: var(--brand-ink);
+  --line: var(--warm-border);
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(/portfolio/fonts/manrope-0.woff2) format("truetype");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(/portfolio/fonts/manrope-1.woff2) format("truetype");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(/portfolio/fonts/manrope-2.woff2) format("truetype");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(/portfolio/fonts/manrope-3.woff2) format("truetype");
+}
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(/portfolio/fonts/manrope-4.woff2) format("truetype");
+}
+
+.portfolio-scope {
+  --navy: var(--brand-navy);
+  --blue: var(--brand-orange);
+  --paper: var(--brand-off-white);
+  --ink: var(--brand-ink);
+  --line: var(--warm-border);
+}
+.portfolio-scope * {
+  box-sizing: border-box;
+}
+.portfolio-scope {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+.portfolio-scope {
+  margin: 0;
+  color: var(--ink);
+  background: white;
+  font-family: Manrope, Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.portfolio-scope a {
+  color: inherit;
+  text-decoration: none;
+}
+.portfolio-scope button {
+  font: inherit;
+}
+.portfolio-scope img {
+  max-width: 100%;
+  display: block;
+}
+.portfolio-scope h1,
+.portfolio-scope h2,
+.portfolio-scope h3,
+.portfolio-scope h4,
+.portfolio-scope p {
+  margin: 0;
+}
+.portfolio-scope h1,
+.portfolio-scope h2,
+.portfolio-scope h3 {
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+  font-weight: 600;
+}
+.portfolio-scope h2 {
+  font-size: clamp(44px, 5.5vw, 82px);
+}
+.portfolio-scope h3 {
+  font-size: 32px;
+}
+.portfolio-scope p {
+  margin: 20px 0;
+  color: inherit;
+}
+.portfolio-scope a:focus-visible,
+.portfolio-scope button:focus-visible {
+  outline: 3px solid var(--brand-orange);
+  outline-offset: 6px;
+}
+.portfolio-scope header {
+  height: 88px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--navy);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4vw;
+  border-bottom: 1px solid #ffffff26;
+}
+.portfolio-scope .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+.portfolio-scope .brand img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+.portfolio-scope .brand-sub {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  margin-top: 6px;
+}
+.portfolio-scope nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 13px;
+}
+.portfolio-scope nav a {
+  padding: 12px 0;
+}
+.portfolio-scope .nav-download {
+  border-bottom: 1px solid #fff;
+}
+.portfolio-scope .menu {
+  display: none;
+}
+.portfolio-scope .hero {
+  background: var(--navy);
+  color: white;
+  padding: 58px 6vw 42px;
+  position: relative;
+  overflow: hidden;
+  min-height: 790px;
+}
+.portfolio-scope .eyebrow {
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.17em;
+  display: block;
+}
+.portfolio-scope .hero h1 {
+  font-size: clamp(64px, 8.8vw, 142px);
+  position: relative;
+  z-index: 2;
+  margin: 40px 0;
+  line-height: 0.99;
+  letter-spacing: -0.065em;
+}
+.portfolio-scope .hero h1 span {
+  color: var(--accent);
+}
+.portfolio-scope .hero-symbol {
+  position: absolute;
+  right: -5%;
+  top: 80px;
+  width: 47%;
+  opacity: 0.13;
+  transform: rotate(-20deg);
+}
+.portfolio-scope .hero-symbol img {
+  width: 100%;
+}
+.portfolio-scope .hero-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  align-items: end;
+  border-top: 1px solid #ffffff40;
+  padding-top: 26px;
+  position: relative;
+}
+.portfolio-scope .hero-bottom p {
+  max-width: 460px;
+  margin: 0 0 22px;
+  font-size: 17px;
+  color: #d9cdc2;
+}
+.portfolio-scope .edition {
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  line-height: 2;
+}
+.portfolio-scope .button {
+  display: inline-block;
+  background: var(--navy);
+  color: white;
+  padding: 15px 23px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.portfolio-scope .button.light {
+  background: white;
+  color: var(--navy);
+}
+.portfolio-scope .text-link {
+  display: inline-block;
+  font-size: 13px;
+  border-bottom: 1px solid;
+  margin: 15px 20px;
+}
+.portfolio-scope .section {
+  padding: 110px 6vw;
+  scroll-margin-top: 20px;
+}
+.portfolio-scope .section > .eyebrow {
+  margin-bottom: 32px;
+}
+.portfolio-scope .about h2 span {
+  color: #887769;
+}
+.portfolio-scope .offset {
+  margin-left: 50%;
+  max-width: 580px;
+}
+.portfolio-scope .large-copy {
+  font-size: 26px;
+  line-height: 1.45;
+  letter-spacing: -0.035em;
+}
+.portfolio-scope .capabilities {
+  background: var(--paper);
+}
+.portfolio-scope .section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 50px;
+  margin-bottom: 65px;
+}
+.portfolio-scope .section-heading > p {
+  max-width: 360px;
+  margin-top: 10px;
+}
+.portfolio-scope .section-heading .eyebrow {
+  margin-bottom: 28px;
+}
+.portfolio-scope .pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--line);
+}
+.portfolio-scope .pillars article {
+  padding: 35px 35px 15px 0;
+  border-right: 1px solid var(--line);
+}
+.portfolio-scope .pillars article + article {
+  padding-left: 35px;
+}
+.portfolio-scope .pillars article:last-child {
+  border-right: 0;
+}
+.portfolio-scope .index {
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: #74665b;
+}
+.portfolio-scope .pillars h3 {
+  font-size: 42px;
+  margin: 60px 0 28px;
+}
+.portfolio-scope .pillars h4 {
+  font-weight: 500;
+  font-size: 18px;
+}
+.portfolio-scope .pillars p {
+  font-size: 15px;
+  max-width: 290px;
+}
+.portfolio-scope .caption {
+  font-size: 12px;
+  color: #6b6058;
+  line-height: 1.6;
+}
+.portfolio-scope .service {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  border-top: 1px solid var(--line);
+  padding: 45px 0;
+}
+.portfolio-scope .services > h2 {
+  margin-bottom: 70px;
+}
+.portfolio-scope .service-title {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 0 15px;
+}
+.portfolio-scope .service-title h3 {
+  max-width: 360px;
+}
+.portfolio-scope .service-title p {
+  grid-column: 2;
+  max-width: 400px;
+  font-size: 15px;
+}
+.portfolio-scope .service ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.portfolio-scope .service li {
+  padding: 10px 0;
+  border-bottom: 1px solid #eee5de;
+  font-size: 14px;
+}
+.portfolio-scope .workflow {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: space-between;
+  padding: 30px;
+  background: var(--paper);
+  font-size: 13px;
+}
+.portfolio-scope .work {
+  background: var(--navy);
+  color: white;
+}
+.portfolio-scope .project-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 75px 35px;
+}
+.portfolio-scope .project:nth-child(3n + 1) {
+  grid-column: 1/-1;
+}
+.portfolio-scope .project-image {
+  display: block;
+  position: relative;
+  background: #eee4da;
+  padding: 26px;
+  overflow: hidden;
+  aspect-ratio: 1.55;
+}
+.portfolio-scope .project:nth-child(3n + 1) .project-image {
+  aspect-ratio: 2.05;
+  padding: 45px 10%;
+}
+.portfolio-scope .project-image > img {
+  width: 100%;
+  box-shadow: 0 12px 35px var(--brand-navy) 30;
+  transition: transform 0.4s;
+}
+.portfolio-scope .project-image:hover > img {
+  transform: translateY(-8px);
+}
+.portfolio-scope .project-view {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  padding: 10px 15px;
+  background: white;
+  color: var(--navy);
+  font-size: 12px;
+}
+.portfolio-scope .project-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 25px;
+}
+.portfolio-scope .project-meta h3 {
+  margin-top: 12px;
+  font-size: 35px;
+}
+.portfolio-scope .project > p {
+  max-width: 650px;
+  font-size: 14px;
+  color: #d0c4ba;
+}
+.portfolio-scope .project .eyebrow {
+  color: #d0c4ba;
+  font-size: 10px;
+}
+.portfolio-scope .logo-presentation {
+  height: 100%;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy);
+}
+.portfolio-scope .logo-presentation img {
+  max-width: 65%;
+  max-height: 210px;
+  object-fit: contain;
+}
+.portfolio-scope .tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 60px;
+  gap: 35px;
+}
+.portfolio-scope .tools > div {
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+.portfolio-scope .tools h3 {
+  font-size: 23px;
+}
+.portfolio-scope .tools p {
+  font-size: 14px;
+  color: #655c56;
+}
+.portfolio-scope .ecosystem {
+  background: var(--paper);
+}
+.portfolio-scope .team .large-copy {
+  max-width: 650px;
+}
+.portfolio-scope .departments {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 35px;
+  margin: 65px 0 30px;
+}
+.portfolio-scope .departments > div {
+  border-top: 2px solid var(--accent);
+  padding-top: 25px;
+}
+.portfolio-scope .departments h3 {
+  font-size: 24px;
+}
+.portfolio-scope .departments p {
+  font-size: 14px;
+}
+.portfolio-scope .approach {
+  background: #fff1e5;
+}
+.portfolio-scope .steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 30px;
+  margin-top: 60px;
+}
+.portfolio-scope .steps span {
+  font-size: 13px;
+  color: #a33e00;
+}
+.portfolio-scope .steps h3 {
+  font-size: 25px;
+  margin-top: 28px;
+}
+.portfolio-scope .steps p {
+  font-size: 14px;
+}
+.portfolio-scope .why {
+  border-top: 1px solid #dfd1c6;
+  margin-top: 60px;
+  padding-top: 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+}
+.portfolio-scope .why p {
+  margin: 0;
+}
+.portfolio-scope .contact {
+  background: var(--accent);
+  color: var(--navy);
+}
+.portfolio-scope .contact h2 {
+  font-size: clamp(60px, 9vw, 140px);
+}
+.portfolio-scope .contact-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-top: 55px;
+}
+.portfolio-scope footer {
+  background: var(--navy);
+  color: white;
+  padding: 40px 6vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+.portfolio-scope .case h1 {
+  font-size: clamp(55px, 8vw, 110px);
+  margin: 25px 0;
+}
+.portfolio-scope .case > .eyebrow {
+  margin-top: 50px;
+}
+.portfolio-scope .case > .large-copy {
+  max-width: 850px;
+}
+.portfolio-scope .case-images {
+  display: flex;
+  align-items: start;
+  gap: 35px;
+  background: var(--paper);
+  padding: 40px;
+  margin: 60px 0;
+}
+.portfolio-scope .case-images > img:first-child {
+  width: 75%;
+}
+.portfolio-scope .case-images .mobile-capture {
+  width: 22%;
+}
+.portfolio-scope .features {
+  line-height: 2.5;
+  padding-left: 20px;
+}
+.portfolio-scope .case-images .logo-presentation {
+  width: 100%;
+}
+@media (min-width: 1600px) {
+  .portfolio-scope .section,
+  .portfolio-scope .hero {
+    padding-left: max(6vw, calc((100vw - 1500px) / 2));
+    padding-right: max(6vw, calc((100vw - 1500px) / 2));
+  }
+}
+@media (max-width: 1050px) {
+  .portfolio-scope nav {
+    gap: 17px;
+    font-size: 12px;
+  }
+  .portfolio-scope .departments {
+    grid-template-columns: 1fr 1fr;
+  }
+  .portfolio-scope .hero {
+    min-height: 720px;
+  }
+  .portfolio-scope .hero h1 {
+    font-size: 100px;
+  }
+  .portfolio-scope .tools {
+    grid-template-columns: 1fr 1fr;
+  }
+  .portfolio-scope .steps {
+    gap: 15px;
+  }
+  .portfolio-scope .steps h3 {
+    font-size: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .portfolio-scope header {
+    height: 74px;
+    padding: 0 6vw;
+  }
+  .portfolio-scope .menu {
+    display: block;
+    color: white;
+    background: none;
+    border: 1px solid #8c7b6e;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  .portfolio-scope nav {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 74px;
+    background: var(--navy);
+    padding: 24px 6vw;
+  }
+  .portfolio-scope nav.open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .portfolio-scope nav a {
+    font-size: 16px;
+  }
+  .portfolio-scope .hero {
+    padding-top: 38px;
+    min-height: 780px;
+  }
+  .portfolio-scope .hero h1 {
+    font-size: clamp(57px, 11vw, 83px);
+    margin: 60px 0 45px;
+  }
+  .portfolio-scope .hero-symbol {
+    width: 85%;
+    right: -35%;
+    top: 140px;
+  }
+  .portfolio-scope .hero-bottom {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .portfolio-scope .hero-bottom p {
+    font-size: 16px;
+  }
+  .portfolio-scope .edition {
+    font-size: 9px;
+  }
+  .portfolio-scope .text-link {
+    margin-left: 0;
+    margin-right: 15px;
+  }
+  .portfolio-scope .hero .text-link {
+    display: block;
+    width: max-content;
+  }
+  .portfolio-scope .section {
+    padding: 75px 6vw;
+  }
+  .portfolio-scope .offset {
+    margin-left: 0;
+    margin-top: 35px;
+  }
+  .portfolio-scope .large-copy {
+    font-size: 23px;
+  }
+  .portfolio-scope .section-heading {
+    display: block;
+    margin-bottom: 40px;
+  }
+  .portfolio-scope .section-heading > p {
+    margin-top: 30px;
+  }
+  .portfolio-scope .pillars {
+    grid-template-columns: 1fr;
+  }
+  .portfolio-scope .pillars article,
+  .portfolio-scope .pillars article + article {
+    padding: 30px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .portfolio-scope .pillars h3 {
+    margin: 20px 0;
+    font-size: 38px;
+  }
+  .portfolio-scope .service {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .portfolio-scope .service-title {
+    grid-template-columns: 26px 1fr;
+  }
+  .portfolio-scope .service-title h3 {
+    font-size: 29px;
+  }
+  .portfolio-scope .service ul {
+    margin-left: 41px;
+  }
+  .portfolio-scope .workflow {
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 20px;
+  }
+  .portfolio-scope .project-grid {
+    display: block;
+  }
+  .portfolio-scope .project {
+    margin-bottom: 50px;
+  }
+  .portfolio-scope .project-image,
+  .portfolio-scope .project:nth-child(3n + 1) .project-image {
+    aspect-ratio: 1.35;
+    padding: 15px;
+  }
+  .portfolio-scope .project-meta h3 {
+    font-size: 30px;
+  }
+  .portfolio-scope .tools {
+    gap: 25px;
+  }
+  .portfolio-scope .tools h3 {
+    font-size: 20px;
+  }
+  .portfolio-scope .departments {
+    gap: 25px;
+  }
+  .portfolio-scope .departments h3 {
+    font-size: 22px;
+  }
+  .portfolio-scope .steps {
+    grid-template-columns: 1fr;
+  }
+  .portfolio-scope .steps article {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    border-top: 1px solid #dfd1c6;
+    padding: 20px 0;
+    gap: 5px 15px;
+  }
+  .portfolio-scope .steps h3 {
+    margin: 0;
+  }
+  .portfolio-scope .steps p {
+    grid-column: 2;
+    margin: 10px 0;
+  }
+  .portfolio-scope .why {
+    grid-template-columns: 1fr;
+  }
+  .portfolio-scope .contact-bottom {
+    display: block;
+  }
+  .portfolio-scope .contact-bottom .text-link {
+    display: block;
+    width: max-content;
+  }
+  .portfolio-scope footer {
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .portfolio-scope footer p {
+    width: 100%;
+    order: 3;
+    margin: 0;
+  }
+  .portfolio-scope .case-images {
+    padding: 15px;
+    gap: 10px;
+  }
+  .portfolio-scope .case-images > img:first-child {
+    width: 70%;
+  }
+  .portfolio-scope .case-images .mobile-capture {
+    width: 27%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-scope {
+    scroll-behavior: auto;
+  }
+  .portfolio-scope * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.portfolio-scope .skip-link {
+  position: fixed;
+  top: -100px;
+  left: 20px;
+  background: white;
+  padding: 12px;
+  z-index: 100;
+}
+.portfolio-scope .skip-link:focus {
+  top: 10px;
+}
+.portfolio-scope .case-logo {
+  max-width: 220px;
+  max-height: 100px;
+  object-fit: contain;
+  margin-top: 25px;
+}
+.portfolio-scope .service-title {
+  align-content: start;
+}
+.portfolio-scope .service-title p {
+  margin-top: 22px;
+} /* Phase 2: energy at the center */
+.portfolio-scope .brand {
+  background: var(--brand-cream);
+  padding: 5px 12px;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.portfolio-scope .brand img {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+}
+.portfolio-scope header {
+  height: 86px;
+  background: var(--brand-navy-deep);
+}
+.portfolio-scope .nav-download {
+  background: var(--brand-orange);
+  color: var(--brand-ink);
+  padding: 12px 18px;
+  border: 0;
+  font-weight: 700;
+}
+.portfolio-scope nav a:hover {
+  color: var(--brand-amber);
+}
+.portfolio-scope nav .nav-download:hover {
+  color: var(--brand-ink);
+  background: var(--brand-amber);
+}
+.portfolio-scope .hero {
+  background:
+    radial-gradient(ellipse at 85% 40%, #9b3e002b, transparent 55%),
+    var(--brand-navy-deep);
+  min-height: 850px;
+  padding-top: 65px;
+}
+.portfolio-scope .hero h1 {
+  font-size: clamp(66px, 8vw, 130px);
+  max-width: 70%;
+  margin: 55px 0;
+}
+.portfolio-scope .hero-symbol {
+  width: 38%;
+  right: 2%;
+  top: 100px;
+  opacity: 1;
+  transform: rotate(-12deg);
+  background: var(--brand-cream);
+  border-radius: 50%;
+  padding: 20px;
+  box-shadow: 0 0 100px #ff650026;
+  animation: portfolio-energy 12s ease-in-out infinite alternate;
+}
+.portfolio-scope .hero-bottom {
+  grid-template-columns: 1fr 1.1fr;
+}
+.portfolio-scope .hero-bottom p {
+  color: #d9cdc2;
+}
+.portfolio-scope .button.light {
+  background: var(--brand-orange);
+  color: var(--brand-ink);
+}
+.portfolio-scope .button:hover {
+  background: var(--brand-amber);
+  color: var(--brand-ink);
+}
+.portfolio-scope .eyebrow {
+  color: var(--brand-orange-deep);
+}
+.portfolio-scope .hero .eyebrow,
+.portfolio-scope .work .eyebrow {
+  color: var(--brand-amber);
+}
+.portfolio-scope .about {
+  background: linear-gradient(110deg, var(--brand-cream), white 70%);
+}
+.portfolio-scope .about h2 {
+  max-width: 1000px;
+}
+.portfolio-scope .capabilities {
+  background: var(--brand-off-white);
+}
+.portfolio-scope .pillars {
+  gap: 18px;
+  border: 0;
+  align-items: stretch;
+}
+.portfolio-scope .pillars article,
+.portfolio-scope .pillars article + article {
+  border: 0;
+  padding: 35px;
+  position: relative;
+  overflow: hidden;
+  background: var(--brand-cream);
+}
+.portfolio-scope .pillars article:first-child {
+  background: var(--brand-navy);
+  color: white;
+}
+.portfolio-scope .pillars article:nth-child(2) {
+  margin-top: 45px;
+  background: linear-gradient(145deg, #ffab45, #ff6500);
+}
+.portfolio-scope .pillars article:last-child {
+  margin-top: 90px;
+  border: 1px solid var(--warm-border);
+}
+.portfolio-scope .pillars h3 {
+  font-size: 39px;
+}
+.portfolio-scope .pillars .index {
+  color: inherit;
+}
+.portfolio-scope .service {
+  padding: 45px 30px;
+  margin-bottom: 18px;
+  position: relative;
+}
+.portfolio-scope .service .index {
+  font-size: 22px;
+  color: var(--brand-orange-deep);
+  font-weight: 800;
+}
+.portfolio-scope .service-title {
+  grid-template-columns: 50px 1fr;
+}
+.portfolio-scope .service:nth-of-type(2) {
+  background: var(--brand-cream);
+  border: 0;
+}
+.portfolio-scope .service:nth-of-type(3) {
+  border-left: 7px solid var(--brand-orange);
+}
+.portfolio-scope .service:nth-of-type(4) {
+  background: var(--brand-navy);
+  color: white;
+  border: 0;
+}
+.portfolio-scope .service:nth-of-type(5) {
+  background: var(--brand-off-white);
+  border: 0;
+}
+.portfolio-scope .service-title h3 {
+  font-size: 35px;
+}
+.portfolio-scope .workflow {
+  background: var(--brand-cream);
+  color: var(--brand-ink);
+}
+.portfolio-scope .project-grid {
+  gap: 65px 40px;
+}
+.portfolio-scope .project-image {
+  background: #ede6de;
+  padding: 30px 50px 0 25px;
+  aspect-ratio: 1.4;
+}
+.portfolio-scope .project:nth-child(3n + 1) .project-image {
+  aspect-ratio: 1.85;
+  padding: 40px 18% 0 5%;
+}
+.portfolio-scope .project-image > img:first-child {
+  width: 100%;
+  transform: none;
+}
+.portfolio-scope .project-image .project-mobile {
+  position: absolute;
+  width: 17%;
+  right: 4%;
+  top: 24%;
+  border: 4px solid var(--brand-navy);
+  border-radius: 14px;
+  box-shadow: 0 15px 30px #0004;
+}
+.portfolio-scope .project-image:hover > img:first-child {
+  transform: translateY(-5px);
+}
+.portfolio-scope .project-view {
+  right: 15px;
+  bottom: 15px;
+}
+.portfolio-scope .project-1 .project-image {
+  background: #e2eeeb;
+}
+.portfolio-scope .project-2 .project-image {
+  background: #e3eee7;
+}
+.portfolio-scope .project-3 .project-image {
+  background: #251f3d;
+}
+.portfolio-scope .project-4 .project-image {
+  background: #f1eee1;
+}
+.portfolio-scope .project-5 .project-image {
+  background: #f6dcd8;
+}
+.portfolio-scope .project-6 .project-image {
+  background: #e5dfb7;
+}
+.portfolio-scope .project-7 .project-image {
+  background: #dbdce5;
+}
+.portfolio-scope .ecosystem {
+  background: var(--brand-cream);
+}
+.portfolio-scope .tools > div {
+  padding: 25px;
+  background: #fff9f3;
+  border-top: 3px solid var(--brand-orange);
+}
+.portfolio-scope .tools > div:first-child {
+  background: var(--brand-navy);
+  color: white;
+}
+.portfolio-scope .tools > div:first-child p {
+  color: #ddd0c3;
+}
+.portfolio-scope .departments > div {
+  padding: 24px;
+  background: var(--brand-off-white);
+}
+.portfolio-scope .steps {
+  position: relative;
+  border-top: 2px solid var(--brand-orange);
+  padding-top: 30px;
+}
+.portfolio-scope .steps span {
+  background: var(--brand-navy);
+  color: var(--brand-amber);
+  padding: 10px;
+  border-radius: 50%;
+}
+.portfolio-scope .contact {
+  background: linear-gradient(115deg, var(--brand-orange), var(--brand-amber));
+  position: relative;
+}
+.portfolio-scope .contact .eyebrow {
+  color: var(--brand-ink);
+}
+.portfolio-scope .contact .button {
+  background: var(--brand-navy);
+  color: white;
+}
+.portfolio-scope .case {
+  background: linear-gradient(120deg, var(--brand-cream), white 60%);
+}
+.portfolio-scope .case-images {
+  background: var(--brand-navy);
+  padding: 35px;
+  gap: 25px;
+}
+.portfolio-scope .case-images .mobile-capture {
+  border-radius: 18px;
+  border: 5px solid #fff;
+}
+.portfolio-scope .next-projects {
+  border-top: 1px solid var(--warm-border);
+  margin-top: 70px;
+  padding-top: 35px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+  align-items: center;
+}
+.portfolio-scope .next-projects a {
+  border-bottom: 2px solid var(--brand-orange);
+}
+.portfolio-scope footer .brand img {
+  width: 75px;
+  height: 75px;
+}
+@keyframes portfolio-energy {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@media (max-width: 1050px) {
+  .portfolio-scope .hero-symbol {
+    width: 36%;
+    top: 170px;
+  }
+  .portfolio-scope .hero h1 {
+    max-width: 78%;
+  }
+  .portfolio-scope .pillars article,
+  .portfolio-scope .pillars article + article {
+    padding: 25px;
+  }
+  .portfolio-scope .pillars h3 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 760px) {
+  .portfolio-scope header {
+    height: 82px;
+  }
+  .portfolio-scope .brand img {
+    width: 55px;
+    height: 55px;
+  }
+  .portfolio-scope nav {
+    top: 82px;
+  }
+  .portfolio-scope .hero {
+    min-height: 850px;
+  }
+  .portfolio-scope .hero h1 {
+    max-width: 100%;
+    font-size: clamp(55px, 10.5vw, 80px);
+    position: relative;
+    margin: 50px 0 230px;
+  }
+  .portfolio-scope .hero-symbol {
+    width: 210px;
+    right: -15px;
+    top: 300px;
+    padding: 12px;
+  }
+  .portfolio-scope .hero-bottom {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .portfolio-scope .pillars article:nth-child(2),
+  .portfolio-scope .pillars article:last-child {
+    margin-top: 0;
+  }
+  .portfolio-scope .pillars {
+    gap: 18px;
+  }
+  .portfolio-scope .service {
+    padding: 28px 15px;
+  }
+  .portfolio-scope .service-title {
+    grid-template-columns: 35px 1fr;
+  }
+  .portfolio-scope .service-title h3 {
+    font-size: 28px;
+  }
+  .portfolio-scope .service .index {
+    font-size: 18px;
+  }
+  .portfolio-scope .service ul {
+    margin-left: 50px;
+  }
+  .portfolio-scope .project-image,
+  .portfolio-scope .project:nth-child(3n + 1) .project-image {
+    aspect-ratio: 1.3;
+    padding: 15px 45px 0 15px;
+  }
+  .portfolio-scope .project-image .project-mobile {
+    width: 20%;
+    right: 3%;
+    top: 28%;
+    border-width: 2px;
+    border-radius: 6px;
+  }
+  .portfolio-scope .tools {
+    grid-template-columns: 1fr;
+  }
+  .portfolio-scope .steps {
+    border-top: 0;
+  }
+  .portfolio-scope .steps article {
+    padding: 25px 0;
+  }
+  .portfolio-scope .steps span {
+    height: 36px;
+    width: 36px;
+    padding: 7px;
+  }
+  .portfolio-scope .case-images {
+    padding: 15px;
+    gap: 12px;
+  }
+  .portfolio-scope .departments {
+    grid-template-columns: 1fr;
+  }
+  .portfolio-scope .hero-bottom .edition {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-scope .hero-symbol {
+    animation: none;
+  }
+}
+.portfolio-scope .tool-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  margin-top: 35px;
+}
+.portfolio-scope .tool-marks figure {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+.portfolio-scope .tool-marks img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.portfolio-scope .service-title h3 svg {
+  display: block;
+  margin-bottom: 20px;
+  color: var(--brand-orange);
+}
+.portfolio-scope .hero-symbol {
+  width: 32%;
+  top: 80px;
+  right: 4%;
+}
+.portfolio-scope .hero-bottom {
+  z-index: 2;
+}
+.portfolio-scope .project:last-child {
+  grid-column: 1/-1;
+}
+.portfolio-scope .project:last-child .project-image {
+  aspect-ratio: 1.85;
+  padding: 40px 18% 0 5%;
+}
+@media (max-width: 760px) {
+  .portfolio-scope .hero-symbol {
+    width: 190px;
+    top: 300px;
+    right: -10px;
+  }
+  .portfolio-scope .project:last-child .project-image {
+    aspect-ratio: 1.3;
+    padding: 15px 45px 0 15px;
+  }
+}
+/* Motion system: enhancement only, all content visible without initialization. */
+.portfolio-scope {
+  --motion-micro: 200ms;
+  --motion-standard: 400ms;
+  --motion-editorial: 700ms;
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.portfolio-scope header {
+  transition:
+    background var(--motion-standard),
+    box-shadow var(--motion-standard);
+}
+.portfolio-scope header.scrolled {
+  background: #080e1cf5;
+  box-shadow: 0 8px 25px #0002;
+}
+.portfolio-scope .portfolio-active {
+  color: var(--brand-amber);
+  border-bottom: 2px solid var(--brand-orange);
+}
+.portfolio-scope .scroll-progress {
+  height: 2px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--brand-orange);
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+.portfolio-scope nav a {
+  transition:
+    color var(--motion-micro),
+    background var(--motion-micro);
+}
+.portfolio-scope .hero-symbol {
+  animation: portfolio-brand-arrival 900ms var(--motion-ease) both;
+  transform: none;
+}
+.portfolio-scope .hero-symbol:after {
+  content: "";
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  border: 1px solid var(--brand-orange);
+  pointer-events: none;
+  animation: portfolio-core-pulse 5s ease-out 1s 3;
+}
+.portfolio-scope .hero > .eyebrow {
+  animation: portfolio-hero-arrival 500ms var(--motion-ease) both;
+}
+.portfolio-scope .hero h1 {
+  animation: portfolio-hero-arrival 800ms var(--motion-ease) 100ms both;
+}
+.portfolio-scope .hero-bottom {
+  animation: portfolio-hero-arrival 700ms var(--motion-ease) 250ms both;
+}
+.portfolio-scope .button,
+.portfolio-scope .nav-download,
+.portfolio-scope .preview-controls button {
+  transition:
+    transform var(--motion-micro),
+    background var(--motion-micro),
+    box-shadow var(--motion-micro);
+}
+.portfolio-scope .button:hover,
+.portfolio-scope .button:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px #0002;
+}
+.portfolio-scope .pillars article,
+.portfolio-scope .departments > div {
+  transition:
+    transform var(--motion-standard),
+    box-shadow var(--motion-standard);
+}
+.portfolio-scope .pillars article:hover,
+.portfolio-scope .departments > div:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 15px 30px #080e1c15;
+}
+.portfolio-scope .ecosystem-core {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px 0 45px;
+  position: relative;
+}
+.portfolio-scope .ecosystem-core:after {
+  content: "";
+  position: absolute;
+  bottom: 20px;
+  left: 15%;
+  right: 15%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--brand-orange),
+    transparent
+  );
+}
+.portfolio-scope .ecosystem-core img {
+  width: 65px;
+}
+.portfolio-scope .ecosystem-core span {
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+.portfolio-scope .service {
+  transition: border-color var(--motion-standard);
+}
+.portfolio-scope .service:hover {
+  border-color: var(--brand-orange);
+}
+.portfolio-scope .service-title h3 svg {
+  transition: transform var(--motion-standard);
+}
+.portfolio-scope .service:hover svg {
+  transform: translateX(5px);
+}
+.portfolio-scope .project-view {
+  transition:
+    transform var(--motion-standard),
+    background var(--motion-standard);
+}
+.portfolio-scope .project-image:hover .project-view,
+.portfolio-scope .project-image:focus-visible .project-view {
+  background: var(--brand-amber);
+  transform: translateY(-4px);
+}
+.portfolio-scope .project-image .project-mobile {
+  transition: transform 600ms var(--motion-ease);
+}
+.portfolio-scope .project-image:hover .project-mobile {
+  transform: translateY(-8px);
+}
+.portfolio-scope .tool-marks {
+  overflow: hidden;
+  padding: 10px 0;
+}
+.portfolio-scope .tool-marks figure {
+  transition: transform var(--motion-micro);
+}
+.portfolio-scope .tool-marks figure:hover {
+  transform: translateY(-3px);
+}
+.portfolio-scope .workflow {
+  position: relative;
+  overflow: hidden;
+}
+.portfolio-scope .workflow:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 25%;
+  height: 2px;
+  background: var(--brand-orange);
+  animation: portfolio-signal 5s linear 3;
+}
+.portfolio-scope .steps article.in-view span {
+  background: var(--brand-orange);
+  color: var(--brand-ink);
+  transition: background 500ms;
+}
+.portfolio-scope .contact {
+  background:
+    radial-gradient(ellipse at 90% 45%, #9c3b0033, transparent 60%),
+    var(--brand-navy-deep);
+  color: white;
+}
+.portfolio-scope .contact .eyebrow {
+  color: var(--brand-amber);
+}
+.portfolio-scope .contact .button {
+  background: var(--brand-orange);
+  color: var(--brand-ink);
+}
+.portfolio-scope .case h1 {
+  animation: portfolio-hero-arrival 650ms var(--motion-ease);
+}
+.portfolio-scope .screenshot-gallery {
+  margin: 60px 0;
+}
+.portfolio-scope .preview-controls {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  font-size: 13px;
+}
+.portfolio-scope .preview-controls button,
+.portfolio-scope .screenshot-dialog button {
+  border: 1px solid var(--warm-border);
+  background: var(--brand-cream);
+  color: var(--brand-ink);
+  padding: 12px 18px;
+  cursor: pointer;
+}
+.portfolio-scope .preview-controls button[aria-pressed="true"] {
+  background: var(--brand-navy);
+  color: white;
+}
+.portfolio-scope .interactive-screen {
+  background: var(--brand-navy);
+  padding: 30px;
+  display: flex;
+  justify-content: center;
+  min-height: 200px;
+}
+.portfolio-scope .interactive-screen img {
+  max-height: 850px;
+  object-fit: contain;
+  animation: portfolio-screen-arrival 350ms ease-out;
+}
+.portfolio-scope .interactive-screen.mobile img {
+  max-width: 390px;
+  width: 100%;
+}
+.portfolio-scope .screenshot-dialog {
+  max-width: 94vw;
+  max-height: 94vh;
+  padding: 25px;
+  border: 0;
+  background: var(--brand-off-white);
+}
+.portfolio-scope .screenshot-dialog::backdrop {
+  background: #080e1cdd;
+}
+.portfolio-scope .screenshot-dialog button {
+  display: block;
+  margin: 0 0 20px auto;
+}
+.portfolio-scope .screenshot-dialog img {
+  max-height: 78vh;
+  object-fit: contain;
+}
+.portfolio-scope .next-projects a {
+  transition: color var(--motion-micro);
+}
+.portfolio-scope .next-projects a:hover {
+  color: var(--brand-orange-deep);
+}
+@keyframes portfolio-hero-arrival {
+  from {
+    opacity: 0.3;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes portfolio-brand-arrival {
+  from {
+    opacity: 0.3;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes portfolio-core-pulse {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.5);
+  }
+}
+@keyframes portfolio-signal {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(500%);
+  }
+}
+@keyframes portfolio-screen-arrival {
+  from {
+    opacity: 0.5;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 1100px) {
+  .portfolio-scope nav {
+    gap: 13px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 760px) {
+  .portfolio-scope nav.open {
+    animation: portfolio-hero-arrival 240ms ease-out;
+  }
+  .portfolio-scope .ecosystem-core {
+    justify-content: start;
+  }
+  .portfolio-scope .ecosystem-core img {
+    width: 48px;
+  }
+  .portfolio-scope .interactive-screen {
+    padding: 14px;
+  }
+  .portfolio-scope .workflow {
+    gap: 12px;
+  }
+  .portfolio-scope .hero-symbol:after {
+    animation: none;
+  }
+  .portfolio-scope .project-image:hover .project-mobile {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-scope *,
+  .portfolio-scope *:before,
+  .portfolio-scope *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .portfolio-scope .hero-symbol {
+    transform: none;
+  }
+  .portfolio-scope .button:hover,
+  .portfolio-scope .pillars article:hover,
+  .portfolio-scope .departments > div:hover {
+    transform: none;
+  }
+}
+@media print {
+  .portfolio-scope *,
+  .portfolio-scope *:before,
+  .portfolio-scope *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .portfolio-scope .scroll-progress,
+  .portfolio-scope .screenshot-dialog {
+    display: none !important;
+  }
+}
+.portfolio-scope .tool-marquee {
+  max-width: 100%;
+  overflow: hidden;
+}
+.portfolio-scope .tool-marks {
+  display: block;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 4%,
+    #000 96%,
+    transparent
+  );
+}
+.portfolio-scope .tool-track {
+  display: flex;
+  width: max-content;
+  animation: portfolio-marquee 40s linear infinite;
+}
+.portfolio-scope .tool-set {
+  display: flex;
+  gap: 35px;
+  padding-right: 35px;
+  align-items: center;
+}
+.portfolio-scope .tool-marquee:hover .tool-track,
+.portfolio-scope .tool-marquee:focus-within .tool-track,
+.portfolio-scope .tool-marquee.paused .tool-track {
+  animation-play-state: paused;
+}
+.portfolio-scope .marquee-toggle {
+  border: 0;
+  border-bottom: 1px solid;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  padding: 8px 0;
+  cursor: pointer;
+  color: inherit;
+}
+.portfolio-scope .publication .tool-track {
+  animation: none;
+}
+.portfolio-scope .publication .tool-set[aria-hidden="true"],
+.portfolio-scope .publication .marquee-toggle {
+  display: none;
+}
+.portfolio-scope .publication .tool-marks {
+  mask-image: none;
+}
+.portfolio-scope .publication .tool-set {
+  gap: 8mm;
+  padding: 0;
+}
+@keyframes portfolio-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-scope .tool-track {
+    animation: none;
+  }
+  .portfolio-scope .tool-set[aria-hidden="true"],
+  .portfolio-scope .marquee-toggle {
+    display: none;
+  }
+  .portfolio-scope .tool-set {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .portfolio-scope .tool-track {
+    width: auto;
+  }
+}
+@media print {
+  .portfolio-scope .tool-track {
+    animation: none;
+  }
+  .portfolio-scope .tool-set[aria-hidden="true"],
+  .portfolio-scope .marquee-toggle {
+    display: none;
+  }
+  .portfolio-scope .tool-marks {
+    mask-image: none;
+  }
+}
+
+/* Phase 3.1: bright opening, transparent brand artwork. */
+.portfolio-scope .brand {
+  background: transparent;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  border-radius: 0;
+}
+.portfolio-scope .brand img {
+  background: transparent;
+  border-radius: 0;
+  object-fit: contain;
+}
+.portfolio-scope header,
+.portfolio-scope header.scrolled {
+  background: #fffaf5;
+  color: var(--brand-ink);
+  border-bottom: 1px solid #e8dbd0;
+}
+.portfolio-scope header.scrolled {
+  box-shadow: 0 5px 20px #080e1c08;
+}
+.portfolio-scope header .brand img {
+  width: 72px;
+  height: 72px;
+}
+.portfolio-scope header .menu {
+  color: var(--brand-ink);
+  border-color: #c8b7aa;
+}
+.portfolio-scope header .portfolio-active {
+  color: var(--brand-orange-deep);
+}
+.portfolio-scope header nav a:hover {
+  color: var(--brand-orange-deep);
+}
+.portfolio-scope header .nav-download:hover {
+  color: var(--brand-ink);
+}
+.portfolio-scope .hero {
+  background:
+    radial-gradient(ellipse at 85% 35%, #ff65000a, transparent 48%),
+    linear-gradient(115deg, #fffaf5 5%, #fff 52%, #fff1e5 100%);
+  color: #080e1c;
+}
+.portfolio-scope .hero h1 {
+  color: #080e1c;
+}
+.portfolio-scope .hero h1 span {
+  color: var(--brand-orange);
+}
+.portfolio-scope .hero .eyebrow {
+  color: #a64000;
+}
+.portfolio-scope .hero-bottom {
+  border-top: 1px solid #d9c9bc;
+}
+.portfolio-scope .hero-bottom p {
+  color: #555866;
+}
+.portfolio-scope .hero .edition {
+  color: #555866;
+}
+.portfolio-scope .hero .text-link {
+  color: var(--brand-ink);
+}
+.portfolio-scope .hero-symbol {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  opacity: 1;
+  overflow: visible;
+}
+.portfolio-scope .hero-symbol img {
+  border-radius: 0;
+  background: transparent;
+}
+.portfolio-scope .hero-symbol:after {
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(ellipse, #ff990018, transparent 65%);
+  inset: 0;
+  z-index: -1;
+}
+.portfolio-scope .about {
+  background:
+    radial-gradient(ellipse at 15% 80%, #ff650008, transparent 55%),
+    linear-gradient(115deg, #0e1224, #080e1c);
+  color: #fff;
+}
+.portfolio-scope .about h2 {
+  color: white;
+}
+.portfolio-scope .about h2 span {
+  color: #c4c6d0;
+}
+.portfolio-scope .about .eyebrow {
+  color: var(--brand-amber);
+}
+.portfolio-scope .about p {
+  color: #c4c6d0;
+}
+.portfolio-scope .about .large-copy {
+  color: white;
+}
+.portfolio-scope footer {
+  background: #fffaf5;
+  color: var(--brand-ink);
+}
+.portfolio-scope footer .brand {
+  background: transparent;
+}
+.portfolio-scope footer .brand img {
+  background: transparent;
+}
+@media (max-width: 760px) {
+  .portfolio-scope header nav {
+    background: #fffaf5;
+    color: var(--brand-ink);
+  }
+  .portfolio-scope .hero-symbol {
+    padding: 0;
+    right: 12px;
+    width: 185px;
+    top: 305px;
+  }
+  .portfolio-scope .hero h1 {
+    margin-bottom: 230px;
+  }
+}
+@media (min-width: 761px) {
+  .portfolio-scope .hero-symbol {
+    width: 30%;
+    right: 5%;
+    top: 80px;
+  }
+}
+/* Phase 3.2: independent entrance and perpetual artwork motion. */
+.portfolio-scope .hero-symbol {
+  width: 38%;
+  max-width: 650px;
+  right: 3%;
+  top: 55px;
+}
+.portfolio-scope .hero-symbol img {
+  animation: portfolio-sunburst-float 10s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+@keyframes portfolio-sunburst-float {
+  0%,
+  100% {
+    transform: translateY(-6px) rotate(-2deg) scale(0.99);
+  }
+  50% {
+    transform: translateY(7px) rotate(2deg) scale(1.01);
+  }
+}
+.portfolio-scope header .brand img {
+  width: 84px;
+  height: 80px;
+}
+@media (max-width: 1050px) and (min-width: 761px) {
+  .portfolio-scope .hero-symbol {
+    width: 340px;
+    top: 160px;
+    right: 2%;
+  }
+}
+@media (max-width: 760px) {
+  .portfolio-scope header .brand img {
+    width: 84px;
+    height: 76px;
+  }
+  .portfolio-scope .hero-symbol {
+    width: 245px;
+    max-width: none;
+    top: 320px;
+    right: 18px;
+  }
+  .portfolio-scope .hero h1 {
+    margin-bottom: 305px;
+  }
+  .portfolio-scope .hero-symbol img {
+    animation-duration: 12s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-scope .hero-symbol img {
+    animation: none !important;
+    transform: none;
+    will-change: auto;
+  }
+}
+.portfolio-scope .project-7 .project-image {
+  background: #e8dfc8;
+}
+@media (min-width: 1051px) {
+  .portfolio-scope .hero-symbol {
+    max-width: 560px;
+  }
+  .portfolio-scope .hero-bottom {
+    margin-top: 110px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .portfolio-scope .hero h1 {
+    max-width: 100%;
+    margin-bottom: 420px;
+  }
+  .portfolio-scope .hero-symbol {
+    top: 500px;
+    right: 6%;
+    width: 340px;
+  }
+}
+@media (max-width: 760px) {
+  .portfolio-scope .hero-symbol {
+    top: 340px;
+  }
+  .portfolio-scope .hero h1 {
+    margin-bottom: 325px;
+  }
+}
+@media (min-width: 1051px) {
+  .portfolio-scope .hero-bottom {
+    margin-top: 160px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1050px) {
+  .portfolio-scope .hero h1 {
+    margin-bottom: 40px;
+  }
+  .portfolio-scope .hero-symbol {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin: 20px 0 50px auto;
+    width: 340px;
+  }
+  .portfolio-scope .hero-bottom {
+    margin-top: 25px;
+  }
+}
+
+.portfolio-scope {
+  font-family: Manrope, sans-serif;
+  color: var(--brand-ink);
+  background: var(--brand-off-white);
+  line-height: 1.6;
+}
+.portfolio-scope h1,
+.portfolio-scope h2,
+.portfolio-scope h3,
+.portfolio-scope h4 {
+  font-weight: 700;
+}
+.portfolio-scope .scroll-progress {
+  position: fixed;
+  top: 0;
+  z-index: 100;
+}

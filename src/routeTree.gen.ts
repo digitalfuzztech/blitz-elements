@@ -9,222 +9,865 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as IndustriesIndexRouteImport } from './routes/industries.index'
-import { Route as IndustriesSlugRouteImport } from './routes/industries.$slug'
-import { Route as ProductsIndexRouteImport } from './routes/products.index'
-import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
-import { Route as ServicesIndexRouteImport } from './routes/services.index'
-import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
-import { Route as SolutionsIndexRouteImport } from './routes/solutions.index'
-import { Route as SolutionsSlugRouteImport } from './routes/solutions.$slug'
+import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as PublicRouteImport } from './routes/_public'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as PortalRouteImport } from './routes/portal'
+import { Route as AuthForgotPasswordRouteImport } from './routes/_auth.forgot-password'
+import { Route as AuthLoginRouteImport } from './routes/_auth.login'
+import { Route as AuthResetPasswordRouteImport } from './routes/_auth.reset-password'
+import { Route as PublicIndexRouteImport } from './routes/_public.index'
+import { Route as PublicBookDemoRouteImport } from './routes/_public.book-demo'
+import { Route as PublicContactRouteImport } from './routes/_public.contact'
+import { Route as AppIndexRouteImport } from './routes/app.index'
+import { Route as AppProjectsRouteImport } from './routes/app.projects'
+import { Route as AppReportsRouteImport } from './routes/app.reports'
+import { Route as AppSettingsRouteImport } from './routes/app.settings'
+import { Route as AppSetupRouteImport } from './routes/app.setup'
+import { Route as AppTaskManagerRouteImport } from './routes/app.task-manager'
+import { Route as AppTasksRouteImport } from './routes/app.tasks'
+import { Route as AppWhatsappAiChatbotRouteImport } from './routes/app.whatsapp-ai-chatbot'
+import { Route as PortfolioPrintRouteImport } from './routes/portfolio.print'
+import { Route as AuthAuthCompleteRouteImport } from './routes/_auth.auth.complete'
+import { Route as PublicIndustriesIndexRouteImport } from './routes/_public.industries.index'
+import { Route as PublicIndustriesSlugRouteImport } from './routes/_public.industries.$slug'
+import { Route as PublicPortfolioIndexRouteImport } from './routes/_public.portfolio.index'
+import { Route as PublicProductsIndexRouteImport } from './routes/_public.products.index'
+import { Route as PublicProductsSlugRouteImport } from './routes/_public.products.$slug'
+import { Route as PublicServicesIndexRouteImport } from './routes/_public.services.index'
+import { Route as PublicServicesSlugRouteImport } from './routes/_public.services.$slug'
+import { Route as PublicSolutionsIndexRouteImport } from './routes/_public.solutions.index'
+import { Route as PublicSolutionsSlugRouteImport } from './routes/_public.solutions.$slug'
+import { Route as AppTaskManagerBusinessRouteImport } from './routes/app.task-manager._business'
+import { Route as AppTaskManagerSetupRouteImport } from './routes/app.task-manager.setup'
+import { Route as PublicPortfolioProjectsSlugRouteImport } from './routes/_public.portfolio.projects.$slug'
+import { Route as AppTaskManagerBusinessIndexRouteImport } from './routes/app.task-manager._business.index'
+import { Route as AppTaskManagerBusinessProjectsRouteImport } from './routes/app.task-manager._business.projects'
+import { Route as AppTaskManagerBusinessReportsRouteImport } from './routes/app.task-manager._business.reports'
+import { Route as AppTaskManagerBusinessSettingsRouteImport } from './routes/app.task-manager._business.settings'
+import { Route as AppTaskManagerBusinessTasksRouteImport } from './routes/app.task-manager._business.tasks'
 
-const IndexRoute = IndexRouteImport.update({
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublicRoute = PublicRouteImport.update({
+  id: '/_public',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalRoute = PortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthLoginRoute = AuthLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => AuthRoute,
+} as any)
+const PublicIndexRoute = PublicIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicBookDemoRoute = PublicBookDemoRouteImport.update({
+  id: '/book-demo',
+  path: '/book-demo',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicContactRoute = PublicContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => PublicRoute,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProjectsRoute = AppProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReportsRoute = AppReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSetupRoute = AppSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTaskManagerRoute = AppTaskManagerRouteImport.update({
+  id: '/task-manager',
+  path: '/task-manager',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTasksRoute = AppTasksRouteImport.update({
+  id: '/tasks',
+  path: '/tasks',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppWhatsappAiChatbotRoute = AppWhatsappAiChatbotRouteImport.update({
+  id: '/whatsapp-ai-chatbot',
+  path: '/whatsapp-ai-chatbot',
+  getParentRoute: () => AppRoute,
+} as any)
+const PortfolioPrintRoute = PortfolioPrintRouteImport.update({
+  id: '/portfolio/print',
+  path: '/portfolio/print',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndustriesIndexRoute = IndustriesIndexRouteImport.update({
+const AuthAuthCompleteRoute = AuthAuthCompleteRouteImport.update({
+  id: '/auth/complete',
+  path: '/auth/complete',
+  getParentRoute: () => AuthRoute,
+} as any)
+const PublicIndustriesIndexRoute = PublicIndustriesIndexRouteImport.update({
   id: '/industries/',
   path: '/industries/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PublicRoute,
 } as any)
-const IndustriesSlugRoute = IndustriesSlugRouteImport.update({
+const PublicIndustriesSlugRoute = PublicIndustriesSlugRouteImport.update({
   id: '/industries/$slug',
   path: '/industries/$slug',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PublicRoute,
 } as any)
-const ProductsIndexRoute = ProductsIndexRouteImport.update({
+const PublicPortfolioIndexRoute = PublicPortfolioIndexRouteImport.update({
+  id: '/portfolio/',
+  path: '/portfolio/',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicProductsIndexRoute = PublicProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PublicRoute,
 } as any)
-const ProductsSlugRoute = ProductsSlugRouteImport.update({
+const PublicProductsSlugRoute = PublicProductsSlugRouteImport.update({
   id: '/products/$slug',
   path: '/products/$slug',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PublicRoute,
 } as any)
-const ServicesIndexRoute = ServicesIndexRouteImport.update({
+const PublicServicesIndexRoute = PublicServicesIndexRouteImport.update({
   id: '/services/',
   path: '/services/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PublicRoute,
 } as any)
-const ServicesSlugRoute = ServicesSlugRouteImport.update({
+const PublicServicesSlugRoute = PublicServicesSlugRouteImport.update({
   id: '/services/$slug',
   path: '/services/$slug',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PublicRoute,
 } as any)
-const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
+const PublicSolutionsIndexRoute = PublicSolutionsIndexRouteImport.update({
   id: '/solutions/',
   path: '/solutions/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PublicRoute,
 } as any)
-const SolutionsSlugRoute = SolutionsSlugRouteImport.update({
+const PublicSolutionsSlugRoute = PublicSolutionsSlugRouteImport.update({
   id: '/solutions/$slug',
   path: '/solutions/$slug',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PublicRoute,
 } as any)
+const AppTaskManagerBusinessRoute = AppTaskManagerBusinessRouteImport.update({
+  id: '/_business',
+  getParentRoute: () => AppTaskManagerRoute,
+} as any)
+const AppTaskManagerSetupRoute = AppTaskManagerSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => AppTaskManagerRoute,
+} as any)
+const PublicPortfolioProjectsSlugRoute =
+  PublicPortfolioProjectsSlugRouteImport.update({
+    id: '/portfolio/projects/$slug',
+    path: '/portfolio/projects/$slug',
+    getParentRoute: () => PublicRoute,
+  } as any)
+const AppTaskManagerBusinessIndexRoute =
+  AppTaskManagerBusinessIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppTaskManagerBusinessRoute,
+  } as any)
+const AppTaskManagerBusinessProjectsRoute =
+  AppTaskManagerBusinessProjectsRouteImport.update({
+    id: '/projects',
+    path: '/projects',
+    getParentRoute: () => AppTaskManagerBusinessRoute,
+  } as any)
+const AppTaskManagerBusinessReportsRoute =
+  AppTaskManagerBusinessReportsRouteImport.update({
+    id: '/reports',
+    path: '/reports',
+    getParentRoute: () => AppTaskManagerBusinessRoute,
+  } as any)
+const AppTaskManagerBusinessSettingsRoute =
+  AppTaskManagerBusinessSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AppTaskManagerBusinessRoute,
+  } as any)
+const AppTaskManagerBusinessTasksRoute =
+  AppTaskManagerBusinessTasksRouteImport.update({
+    id: '/tasks',
+    path: '/tasks',
+    getParentRoute: () => AppTaskManagerBusinessRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/industries/$slug': typeof IndustriesSlugRoute
-  '/products/$slug': typeof ProductsSlugRoute
-  '/services/$slug': typeof ServicesSlugRoute
-  '/solutions/$slug': typeof SolutionsSlugRoute
-  '/industries/': typeof IndustriesIndexRoute
-  '/products/': typeof ProductsIndexRoute
-  '/services/': typeof ServicesIndexRoute
-  '/solutions/': typeof SolutionsIndexRoute
+  '/': typeof PublicIndexRoute
+  '/admin': typeof AdminRoute
+  '/app': typeof AppRouteWithChildren
+  '/portal': typeof PortalRoute
+  '/forgot-password': typeof AuthForgotPasswordRoute
+  '/login': typeof AuthLoginRoute
+  '/reset-password': typeof AuthResetPasswordRoute
+  '/book-demo': typeof PublicBookDemoRoute
+  '/contact': typeof PublicContactRoute
+  '/app/projects': typeof AppProjectsRoute
+  '/app/reports': typeof AppReportsRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/setup': typeof AppSetupRoute
+  '/app/task-manager': typeof AppTaskManagerRouteWithChildren
+  '/app/tasks': typeof AppTasksRoute
+  '/app/whatsapp-ai-chatbot': typeof AppWhatsappAiChatbotRoute
+  '/portfolio/print': typeof PortfolioPrintRoute
+  '/app/': typeof AppIndexRoute
+  '/auth/complete': typeof AuthAuthCompleteRoute
+  '/industries/$slug': typeof PublicIndustriesSlugRoute
+  '/products/$slug': typeof PublicProductsSlugRoute
+  '/services/$slug': typeof PublicServicesSlugRoute
+  '/solutions/$slug': typeof PublicSolutionsSlugRoute
+  '/app/task-manager/setup': typeof AppTaskManagerSetupRoute
+  '/industries/': typeof PublicIndustriesIndexRoute
+  '/portfolio/': typeof PublicPortfolioIndexRoute
+  '/products/': typeof PublicProductsIndexRoute
+  '/services/': typeof PublicServicesIndexRoute
+  '/solutions/': typeof PublicSolutionsIndexRoute
+  '/portfolio/projects/$slug': typeof PublicPortfolioProjectsSlugRoute
+  '/app/task-manager/projects': typeof AppTaskManagerBusinessProjectsRoute
+  '/app/task-manager/reports': typeof AppTaskManagerBusinessReportsRoute
+  '/app/task-manager/settings': typeof AppTaskManagerBusinessSettingsRoute
+  '/app/task-manager/tasks': typeof AppTaskManagerBusinessTasksRoute
+  '/app/task-manager/': typeof AppTaskManagerBusinessIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/industries/$slug': typeof IndustriesSlugRoute
-  '/products/$slug': typeof ProductsSlugRoute
-  '/services/$slug': typeof ServicesSlugRoute
-  '/solutions/$slug': typeof SolutionsSlugRoute
-  '/industries': typeof IndustriesIndexRoute
-  '/products': typeof ProductsIndexRoute
-  '/services': typeof ServicesIndexRoute
-  '/solutions': typeof SolutionsIndexRoute
+  '/': typeof PublicIndexRoute
+  '/admin': typeof AdminRoute
+  '/portal': typeof PortalRoute
+  '/forgot-password': typeof AuthForgotPasswordRoute
+  '/login': typeof AuthLoginRoute
+  '/reset-password': typeof AuthResetPasswordRoute
+  '/book-demo': typeof PublicBookDemoRoute
+  '/contact': typeof PublicContactRoute
+  '/app/projects': typeof AppProjectsRoute
+  '/app/reports': typeof AppReportsRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/setup': typeof AppSetupRoute
+  '/app/task-manager': typeof AppTaskManagerBusinessIndexRoute
+  '/app/tasks': typeof AppTasksRoute
+  '/app/whatsapp-ai-chatbot': typeof AppWhatsappAiChatbotRoute
+  '/portfolio/print': typeof PortfolioPrintRoute
+  '/app': typeof AppIndexRoute
+  '/auth/complete': typeof AuthAuthCompleteRoute
+  '/industries/$slug': typeof PublicIndustriesSlugRoute
+  '/products/$slug': typeof PublicProductsSlugRoute
+  '/services/$slug': typeof PublicServicesSlugRoute
+  '/solutions/$slug': typeof PublicSolutionsSlugRoute
+  '/app/task-manager/setup': typeof AppTaskManagerSetupRoute
+  '/industries': typeof PublicIndustriesIndexRoute
+  '/portfolio': typeof PublicPortfolioIndexRoute
+  '/products': typeof PublicProductsIndexRoute
+  '/services': typeof PublicServicesIndexRoute
+  '/solutions': typeof PublicSolutionsIndexRoute
+  '/portfolio/projects/$slug': typeof PublicPortfolioProjectsSlugRoute
+  '/app/task-manager/projects': typeof AppTaskManagerBusinessProjectsRoute
+  '/app/task-manager/reports': typeof AppTaskManagerBusinessReportsRoute
+  '/app/task-manager/settings': typeof AppTaskManagerBusinessSettingsRoute
+  '/app/task-manager/tasks': typeof AppTaskManagerBusinessTasksRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/industries/$slug': typeof IndustriesSlugRoute
-  '/products/$slug': typeof ProductsSlugRoute
-  '/services/$slug': typeof ServicesSlugRoute
-  '/solutions/$slug': typeof SolutionsSlugRoute
-  '/industries/': typeof IndustriesIndexRoute
-  '/products/': typeof ProductsIndexRoute
-  '/services/': typeof ServicesIndexRoute
-  '/solutions/': typeof SolutionsIndexRoute
+  '/_auth': typeof AuthRouteWithChildren
+  '/_public': typeof PublicRouteWithChildren
+  '/admin': typeof AdminRoute
+  '/app': typeof AppRouteWithChildren
+  '/portal': typeof PortalRoute
+  '/_auth/forgot-password': typeof AuthForgotPasswordRoute
+  '/_auth/login': typeof AuthLoginRoute
+  '/_auth/reset-password': typeof AuthResetPasswordRoute
+  '/_public/book-demo': typeof PublicBookDemoRoute
+  '/_public/contact': typeof PublicContactRoute
+  '/app/projects': typeof AppProjectsRoute
+  '/app/reports': typeof AppReportsRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/setup': typeof AppSetupRoute
+  '/app/task-manager': typeof AppTaskManagerRouteWithChildren
+  '/app/tasks': typeof AppTasksRoute
+  '/app/whatsapp-ai-chatbot': typeof AppWhatsappAiChatbotRoute
+  '/portfolio/print': typeof PortfolioPrintRoute
+  '/_public/': typeof PublicIndexRoute
+  '/app/': typeof AppIndexRoute
+  '/_auth/auth/complete': typeof AuthAuthCompleteRoute
+  '/_public/industries/$slug': typeof PublicIndustriesSlugRoute
+  '/_public/products/$slug': typeof PublicProductsSlugRoute
+  '/_public/services/$slug': typeof PublicServicesSlugRoute
+  '/_public/solutions/$slug': typeof PublicSolutionsSlugRoute
+  '/app/task-manager/_business': typeof AppTaskManagerBusinessRouteWithChildren
+  '/app/task-manager/setup': typeof AppTaskManagerSetupRoute
+  '/_public/industries/': typeof PublicIndustriesIndexRoute
+  '/_public/portfolio/': typeof PublicPortfolioIndexRoute
+  '/_public/products/': typeof PublicProductsIndexRoute
+  '/_public/services/': typeof PublicServicesIndexRoute
+  '/_public/solutions/': typeof PublicSolutionsIndexRoute
+  '/_public/portfolio/projects/$slug': typeof PublicPortfolioProjectsSlugRoute
+  '/app/task-manager/_business/projects': typeof AppTaskManagerBusinessProjectsRoute
+  '/app/task-manager/_business/reports': typeof AppTaskManagerBusinessReportsRoute
+  '/app/task-manager/_business/settings': typeof AppTaskManagerBusinessSettingsRoute
+  '/app/task-manager/_business/tasks': typeof AppTaskManagerBusinessTasksRoute
+  '/app/task-manager/_business/': typeof AppTaskManagerBusinessIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
+    | '/app'
+    | '/portal'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/book-demo'
+    | '/contact'
+    | '/app/projects'
+    | '/app/reports'
+    | '/app/settings'
+    | '/app/setup'
+    | '/app/task-manager'
+    | '/app/tasks'
+    | '/app/whatsapp-ai-chatbot'
+    | '/portfolio/print'
+    | '/app/'
+    | '/auth/complete'
     | '/industries/$slug'
     | '/products/$slug'
     | '/services/$slug'
     | '/solutions/$slug'
+    | '/app/task-manager/setup'
     | '/industries/'
+    | '/portfolio/'
     | '/products/'
     | '/services/'
     | '/solutions/'
+    | '/portfolio/projects/$slug'
+    | '/app/task-manager/projects'
+    | '/app/task-manager/reports'
+    | '/app/task-manager/settings'
+    | '/app/task-manager/tasks'
+    | '/app/task-manager/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
+    | '/portal'
+    | '/forgot-password'
+    | '/login'
+    | '/reset-password'
+    | '/book-demo'
+    | '/contact'
+    | '/app/projects'
+    | '/app/reports'
+    | '/app/settings'
+    | '/app/setup'
+    | '/app/task-manager'
+    | '/app/tasks'
+    | '/app/whatsapp-ai-chatbot'
+    | '/portfolio/print'
+    | '/app'
+    | '/auth/complete'
     | '/industries/$slug'
     | '/products/$slug'
     | '/services/$slug'
     | '/solutions/$slug'
+    | '/app/task-manager/setup'
     | '/industries'
+    | '/portfolio'
     | '/products'
     | '/services'
     | '/solutions'
+    | '/portfolio/projects/$slug'
+    | '/app/task-manager/projects'
+    | '/app/task-manager/reports'
+    | '/app/task-manager/settings'
+    | '/app/task-manager/tasks'
   id:
     | '__root__'
-    | '/'
-    | '/industries/$slug'
-    | '/products/$slug'
-    | '/services/$slug'
-    | '/solutions/$slug'
-    | '/industries/'
-    | '/products/'
-    | '/services/'
-    | '/solutions/'
+    | '/_auth'
+    | '/_public'
+    | '/admin'
+    | '/app'
+    | '/portal'
+    | '/_auth/forgot-password'
+    | '/_auth/login'
+    | '/_auth/reset-password'
+    | '/_public/book-demo'
+    | '/_public/contact'
+    | '/app/projects'
+    | '/app/reports'
+    | '/app/settings'
+    | '/app/setup'
+    | '/app/task-manager'
+    | '/app/tasks'
+    | '/app/whatsapp-ai-chatbot'
+    | '/portfolio/print'
+    | '/_public/'
+    | '/app/'
+    | '/_auth/auth/complete'
+    | '/_public/industries/$slug'
+    | '/_public/products/$slug'
+    | '/_public/services/$slug'
+    | '/_public/solutions/$slug'
+    | '/app/task-manager/_business'
+    | '/app/task-manager/setup'
+    | '/_public/industries/'
+    | '/_public/portfolio/'
+    | '/_public/products/'
+    | '/_public/services/'
+    | '/_public/solutions/'
+    | '/_public/portfolio/projects/$slug'
+    | '/app/task-manager/_business/projects'
+    | '/app/task-manager/_business/reports'
+    | '/app/task-manager/_business/settings'
+    | '/app/task-manager/_business/tasks'
+    | '/app/task-manager/_business/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  IndustriesSlugRoute: typeof IndustriesSlugRoute
-  ProductsSlugRoute: typeof ProductsSlugRoute
-  ServicesSlugRoute: typeof ServicesSlugRoute
-  SolutionsSlugRoute: typeof SolutionsSlugRoute
-  IndustriesIndexRoute: typeof IndustriesIndexRoute
-  ProductsIndexRoute: typeof ProductsIndexRoute
-  ServicesIndexRoute: typeof ServicesIndexRoute
-  SolutionsIndexRoute: typeof SolutionsIndexRoute
+  AuthRoute: typeof AuthRouteWithChildren
+  PublicRoute: typeof PublicRouteWithChildren
+  AdminRoute: typeof AdminRoute
+  AppRoute: typeof AppRouteWithChildren
+  PortalRoute: typeof PortalRoute
+  PortfolioPrintRoute: typeof PortfolioPrintRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_public': {
+      id: '/_public'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PublicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal': {
+      id: '/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth/forgot-password': {
+      id: '/_auth/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof AuthForgotPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/login': {
+      id: '/_auth/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/reset-password': {
+      id: '/_auth/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof AuthResetPasswordRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_public/': {
+      id: '/_public/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof PublicIndexRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/book-demo': {
+      id: '/_public/book-demo'
+      path: '/book-demo'
+      fullPath: '/book-demo'
+      preLoaderRoute: typeof PublicBookDemoRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/contact': {
+      id: '/_public/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof PublicContactRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/projects': {
+      id: '/app/projects'
+      path: '/projects'
+      fullPath: '/app/projects'
+      preLoaderRoute: typeof AppProjectsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/reports': {
+      id: '/app/reports'
+      path: '/reports'
+      fullPath: '/app/reports'
+      preLoaderRoute: typeof AppReportsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/setup': {
+      id: '/app/setup'
+      path: '/setup'
+      fullPath: '/app/setup'
+      preLoaderRoute: typeof AppSetupRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/task-manager': {
+      id: '/app/task-manager'
+      path: '/task-manager'
+      fullPath: '/app/task-manager'
+      preLoaderRoute: typeof AppTaskManagerRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/tasks': {
+      id: '/app/tasks'
+      path: '/tasks'
+      fullPath: '/app/tasks'
+      preLoaderRoute: typeof AppTasksRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/whatsapp-ai-chatbot': {
+      id: '/app/whatsapp-ai-chatbot'
+      path: '/whatsapp-ai-chatbot'
+      fullPath: '/app/whatsapp-ai-chatbot'
+      preLoaderRoute: typeof AppWhatsappAiChatbotRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/portfolio/print': {
+      id: '/portfolio/print'
+      path: '/portfolio/print'
+      fullPath: '/portfolio/print'
+      preLoaderRoute: typeof PortfolioPrintRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/industries/': {
-      id: '/industries/'
+    '/_auth/auth/complete': {
+      id: '/_auth/auth/complete'
+      path: '/auth/complete'
+      fullPath: '/auth/complete'
+      preLoaderRoute: typeof AuthAuthCompleteRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_public/industries/': {
+      id: '/_public/industries/'
       path: '/industries'
       fullPath: '/industries/'
-      preLoaderRoute: typeof IndustriesIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PublicIndustriesIndexRouteImport
+      parentRoute: typeof PublicRoute
     }
-    '/industries/$slug': {
-      id: '/industries/$slug'
+    '/_public/industries/$slug': {
+      id: '/_public/industries/$slug'
       path: '/industries/$slug'
       fullPath: '/industries/$slug'
-      preLoaderRoute: typeof IndustriesSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PublicIndustriesSlugRouteImport
+      parentRoute: typeof PublicRoute
     }
-    '/products/': {
-      id: '/products/'
+    '/_public/portfolio/': {
+      id: '/_public/portfolio/'
+      path: '/portfolio'
+      fullPath: '/portfolio/'
+      preLoaderRoute: typeof PublicPortfolioIndexRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/products/': {
+      id: '/_public/products/'
       path: '/products'
       fullPath: '/products/'
-      preLoaderRoute: typeof ProductsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PublicProductsIndexRouteImport
+      parentRoute: typeof PublicRoute
     }
-    '/products/$slug': {
-      id: '/products/$slug'
+    '/_public/products/$slug': {
+      id: '/_public/products/$slug'
       path: '/products/$slug'
       fullPath: '/products/$slug'
-      preLoaderRoute: typeof ProductsSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PublicProductsSlugRouteImport
+      parentRoute: typeof PublicRoute
     }
-    '/services/': {
-      id: '/services/'
+    '/_public/services/': {
+      id: '/_public/services/'
       path: '/services'
       fullPath: '/services/'
-      preLoaderRoute: typeof ServicesIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PublicServicesIndexRouteImport
+      parentRoute: typeof PublicRoute
     }
-    '/services/$slug': {
-      id: '/services/$slug'
+    '/_public/services/$slug': {
+      id: '/_public/services/$slug'
       path: '/services/$slug'
       fullPath: '/services/$slug'
-      preLoaderRoute: typeof ServicesSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PublicServicesSlugRouteImport
+      parentRoute: typeof PublicRoute
     }
-    '/solutions/': {
-      id: '/solutions/'
+    '/_public/solutions/': {
+      id: '/_public/solutions/'
       path: '/solutions'
       fullPath: '/solutions/'
-      preLoaderRoute: typeof SolutionsIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PublicSolutionsIndexRouteImport
+      parentRoute: typeof PublicRoute
     }
-    '/solutions/$slug': {
-      id: '/solutions/$slug'
+    '/_public/solutions/$slug': {
+      id: '/_public/solutions/$slug'
       path: '/solutions/$slug'
       fullPath: '/solutions/$slug'
-      preLoaderRoute: typeof SolutionsSlugRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PublicSolutionsSlugRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/app/task-manager/_business': {
+      id: '/app/task-manager/_business'
+      path: ''
+      fullPath: '/app/task-manager'
+      preLoaderRoute: typeof AppTaskManagerBusinessRouteImport
+      parentRoute: typeof AppTaskManagerRoute
+    }
+    '/app/task-manager/setup': {
+      id: '/app/task-manager/setup'
+      path: '/setup'
+      fullPath: '/app/task-manager/setup'
+      preLoaderRoute: typeof AppTaskManagerSetupRouteImport
+      parentRoute: typeof AppTaskManagerRoute
+    }
+    '/_public/portfolio/projects/$slug': {
+      id: '/_public/portfolio/projects/$slug'
+      path: '/portfolio/projects/$slug'
+      fullPath: '/portfolio/projects/$slug'
+      preLoaderRoute: typeof PublicPortfolioProjectsSlugRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/app/task-manager/_business/': {
+      id: '/app/task-manager/_business/'
+      path: '/'
+      fullPath: '/app/task-manager/'
+      preLoaderRoute: typeof AppTaskManagerBusinessIndexRouteImport
+      parentRoute: typeof AppTaskManagerBusinessRoute
+    }
+    '/app/task-manager/_business/projects': {
+      id: '/app/task-manager/_business/projects'
+      path: '/projects'
+      fullPath: '/app/task-manager/projects'
+      preLoaderRoute: typeof AppTaskManagerBusinessProjectsRouteImport
+      parentRoute: typeof AppTaskManagerBusinessRoute
+    }
+    '/app/task-manager/_business/reports': {
+      id: '/app/task-manager/_business/reports'
+      path: '/reports'
+      fullPath: '/app/task-manager/reports'
+      preLoaderRoute: typeof AppTaskManagerBusinessReportsRouteImport
+      parentRoute: typeof AppTaskManagerBusinessRoute
+    }
+    '/app/task-manager/_business/settings': {
+      id: '/app/task-manager/_business/settings'
+      path: '/settings'
+      fullPath: '/app/task-manager/settings'
+      preLoaderRoute: typeof AppTaskManagerBusinessSettingsRouteImport
+      parentRoute: typeof AppTaskManagerBusinessRoute
+    }
+    '/app/task-manager/_business/tasks': {
+      id: '/app/task-manager/_business/tasks'
+      path: '/tasks'
+      fullPath: '/app/task-manager/tasks'
+      preLoaderRoute: typeof AppTaskManagerBusinessTasksRouteImport
+      parentRoute: typeof AppTaskManagerBusinessRoute
     }
   }
 }
 
+interface AuthRouteChildren {
+  AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
+  AuthLoginRoute: typeof AuthLoginRoute
+  AuthResetPasswordRoute: typeof AuthResetPasswordRoute
+  AuthAuthCompleteRoute: typeof AuthAuthCompleteRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthForgotPasswordRoute: AuthForgotPasswordRoute,
+  AuthLoginRoute: AuthLoginRoute,
+  AuthResetPasswordRoute: AuthResetPasswordRoute,
+  AuthAuthCompleteRoute: AuthAuthCompleteRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
+interface PublicRouteChildren {
+  PublicBookDemoRoute: typeof PublicBookDemoRoute
+  PublicContactRoute: typeof PublicContactRoute
+  PublicIndexRoute: typeof PublicIndexRoute
+  PublicIndustriesSlugRoute: typeof PublicIndustriesSlugRoute
+  PublicProductsSlugRoute: typeof PublicProductsSlugRoute
+  PublicServicesSlugRoute: typeof PublicServicesSlugRoute
+  PublicSolutionsSlugRoute: typeof PublicSolutionsSlugRoute
+  PublicIndustriesIndexRoute: typeof PublicIndustriesIndexRoute
+  PublicPortfolioIndexRoute: typeof PublicPortfolioIndexRoute
+  PublicProductsIndexRoute: typeof PublicProductsIndexRoute
+  PublicServicesIndexRoute: typeof PublicServicesIndexRoute
+  PublicSolutionsIndexRoute: typeof PublicSolutionsIndexRoute
+  PublicPortfolioProjectsSlugRoute: typeof PublicPortfolioProjectsSlugRoute
+}
+
+const PublicRouteChildren: PublicRouteChildren = {
+  PublicBookDemoRoute: PublicBookDemoRoute,
+  PublicContactRoute: PublicContactRoute,
+  PublicIndexRoute: PublicIndexRoute,
+  PublicIndustriesSlugRoute: PublicIndustriesSlugRoute,
+  PublicProductsSlugRoute: PublicProductsSlugRoute,
+  PublicServicesSlugRoute: PublicServicesSlugRoute,
+  PublicSolutionsSlugRoute: PublicSolutionsSlugRoute,
+  PublicIndustriesIndexRoute: PublicIndustriesIndexRoute,
+  PublicPortfolioIndexRoute: PublicPortfolioIndexRoute,
+  PublicProductsIndexRoute: PublicProductsIndexRoute,
+  PublicServicesIndexRoute: PublicServicesIndexRoute,
+  PublicSolutionsIndexRoute: PublicSolutionsIndexRoute,
+  PublicPortfolioProjectsSlugRoute: PublicPortfolioProjectsSlugRoute,
+}
+
+const PublicRouteWithChildren =
+  PublicRoute._addFileChildren(PublicRouteChildren)
+
+interface AppTaskManagerBusinessRouteChildren {
+  AppTaskManagerBusinessProjectsRoute: typeof AppTaskManagerBusinessProjectsRoute
+  AppTaskManagerBusinessReportsRoute: typeof AppTaskManagerBusinessReportsRoute
+  AppTaskManagerBusinessSettingsRoute: typeof AppTaskManagerBusinessSettingsRoute
+  AppTaskManagerBusinessTasksRoute: typeof AppTaskManagerBusinessTasksRoute
+  AppTaskManagerBusinessIndexRoute: typeof AppTaskManagerBusinessIndexRoute
+}
+
+const AppTaskManagerBusinessRouteChildren: AppTaskManagerBusinessRouteChildren =
+  {
+    AppTaskManagerBusinessProjectsRoute: AppTaskManagerBusinessProjectsRoute,
+    AppTaskManagerBusinessReportsRoute: AppTaskManagerBusinessReportsRoute,
+    AppTaskManagerBusinessSettingsRoute: AppTaskManagerBusinessSettingsRoute,
+    AppTaskManagerBusinessTasksRoute: AppTaskManagerBusinessTasksRoute,
+    AppTaskManagerBusinessIndexRoute: AppTaskManagerBusinessIndexRoute,
+  }
+
+const AppTaskManagerBusinessRouteWithChildren =
+  AppTaskManagerBusinessRoute._addFileChildren(
+    AppTaskManagerBusinessRouteChildren,
+  )
+
+interface AppTaskManagerRouteChildren {
+  AppTaskManagerBusinessRoute: typeof AppTaskManagerBusinessRouteWithChildren
+  AppTaskManagerSetupRoute: typeof AppTaskManagerSetupRoute
+}
+
+const AppTaskManagerRouteChildren: AppTaskManagerRouteChildren = {
+  AppTaskManagerBusinessRoute: AppTaskManagerBusinessRouteWithChildren,
+  AppTaskManagerSetupRoute: AppTaskManagerSetupRoute,
+}
+
+const AppTaskManagerRouteWithChildren = AppTaskManagerRoute._addFileChildren(
+  AppTaskManagerRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppProjectsRoute: typeof AppProjectsRoute
+  AppReportsRoute: typeof AppReportsRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppSetupRoute: typeof AppSetupRoute
+  AppTaskManagerRoute: typeof AppTaskManagerRouteWithChildren
+  AppTasksRoute: typeof AppTasksRoute
+  AppWhatsappAiChatbotRoute: typeof AppWhatsappAiChatbotRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppProjectsRoute: AppProjectsRoute,
+  AppReportsRoute: AppReportsRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppSetupRoute: AppSetupRoute,
+  AppTaskManagerRoute: AppTaskManagerRouteWithChildren,
+  AppTasksRoute: AppTasksRoute,
+  AppWhatsappAiChatbotRoute: AppWhatsappAiChatbotRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  IndustriesSlugRoute: IndustriesSlugRoute,
-  ProductsSlugRoute: ProductsSlugRoute,
-  ServicesSlugRoute: ServicesSlugRoute,
-  SolutionsSlugRoute: SolutionsSlugRoute,
-  IndustriesIndexRoute: IndustriesIndexRoute,
-  ProductsIndexRoute: ProductsIndexRoute,
-  ServicesIndexRoute: ServicesIndexRoute,
-  SolutionsIndexRoute: SolutionsIndexRoute,
+  AuthRoute: AuthRouteWithChildren,
+  PublicRoute: PublicRouteWithChildren,
+  AdminRoute: AdminRoute,
+  AppRoute: AppRouteWithChildren,
+  PortalRoute: PortalRoute,
+  PortfolioPrintRoute: PortfolioPrintRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

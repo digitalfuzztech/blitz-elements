@@ -1,0 +1,38 @@
+[
+  {
+    "width": 1440,
+    "moving": true
+  },
+  {
+    "width": 390,
+    "moving": true
+  },
+  {
+    "route": "/",
+    "status": 200
+  },
+  {
+    "route": "/contact",
+    "status": 200
+  },
+  {
+    "route": "/services",
+    "status": 200
+  },
+  {
+    "route": "/solutions",
+    "status": 200
+  },
+  {
+    "route": "/products",
+    "status": 200
+  },
+  {
+    "route": "/portfolio/projects/travel-nepal",
+    "status": 404
+  },
+  {
+    "pdf": 200,
+    "type": "application/pdf"
+  }
+]

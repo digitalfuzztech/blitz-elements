@@ -3,11 +3,17 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /** Route sections that actually exist in src/routes today. */
-const LIVE_SECTIONS = ["products", "services", "solutions", "industries"];
+const LIVE_SECTIONS = [
+  "portfolio",
+  "products",
+  "services",
+  "solutions",
+  "industries",
+];
 
 export function isRouteLive(to?: string) {
   if (!to) return false;
-  if (to === "/") return true;
+  if (["/", "/contact", "/book-demo", "/login"].includes(to)) return true;
   const section = to.split("/").filter(Boolean)[0];
   return LIVE_SECTIONS.includes(section ?? "");
 }
@@ -36,6 +42,7 @@ export function SmartLink({
   className,
   activeProps,
   onMouseEnter,
+  onClick,
   badgeClassName,
   showBadge = true,
   "aria-label": ariaLabel,
@@ -46,6 +53,7 @@ export function SmartLink({
   className?: string | undefined;
   activeProps?: { className?: string } | undefined;
   onMouseEnter?: (() => void) | undefined;
+  onClick?: (() => void) | undefined;
   badgeClassName?: string | undefined;
   showBadge?: boolean | undefined;
   "aria-label"?: string | undefined;
@@ -55,10 +63,13 @@ export function SmartLink({
       <span
         aria-disabled="true"
         onMouseEnter={onMouseEnter}
+        onClick={onClick}
         className={cn("cursor-not-allowed opacity-60", className)}
       >
         {children}
-        {showBadge ? <ComingSoonBadge className={cn("ml-2", badgeClassName)} /> : null}
+        {showBadge ? (
+          <ComingSoonBadge className={cn("ml-2", badgeClassName)} />
+        ) : null}
       </span>
     );
   }
@@ -70,6 +81,7 @@ export function SmartLink({
       className={className}
       {...(activeProps ? { activeProps } : {})}
       {...(onMouseEnter ? { onMouseEnter } : {})}
+      {...(onClick ? { onClick } : {})}
       {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
     >
       {children}

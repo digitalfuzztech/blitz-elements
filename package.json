@@ -6,10 +6,22 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "build:shared-hosting": "vite build --config vite.shared-hosting.config.ts && node scripts/package-shared-hosting.mjs",
+    "preview:shared-hosting": "node scripts/preview-shared-hosting.mjs",
+    "test:shared-hosting": "node scripts/test-shared-hosting.mjs",
+    "package:deployment": "node scripts/package-deployment.mjs",
+    "test:backend": "php backend/tests/run.php && node scripts/test-backend-http.mjs",
+    "preview:php": "php -S 127.0.0.1:8081 -t dist/shared-hosting backend/bin/dev-router.php",
     "build:dev": "vite build --mode development",
-    "preview": "vite preview",
+    "preview": "wrangler dev --config .output/server/wrangler.json --local --compatibility-date 2026-10-06",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts",
+    "test:routes": "node scripts/smoke-routes.mjs",
+    "format": "prettier --write .",
+    "generate:portfolio-pdf": "node scripts/generate-portfolio.mjs",
+    "test:portfolio": "node scripts/verify-portfolio.mjs",
+    "generate:sitemap": "node scripts/generate-sitemap.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
@@ -80,9 +92,11 @@
     "eslint-plugin-react-refresh": "^0.4.20",
     "globals": "^15.15.0",
     "nitro": "3.0.260603-beta",
+    "playwright": "^1.65.2",
     "prettier": "^3.7.3",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "^8.1.5"
+    "vite": "^8.1.5",
+    "wrangler": "4.149.0"
   }
 }

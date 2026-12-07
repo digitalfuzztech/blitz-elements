@@ -1,0 +1,5 @@
+{
+  "name": "blitz-elements/platform-api",
+  "type": "project",
+  "require": { "php": "^8.2", "ext-pdo": "*", "ext-pdo_mysql": "*", "ext-mbstring": "*", "ext-curl": "*", "ext-fileinfo": "*", "phpmailer/phpmailer": "^6.10" }
+}

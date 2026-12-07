@@ -1,0 +1,115 @@
+{
+  "results": [
+    {
+      "width": 1920,
+      "overflow": false,
+      "broken": 0,
+      "hero": "radial-gradient(at 85% 35%, rgba(255, 101, 0, 0.04), rgba(0, 0, 0, 0) 48%) repeat scroll 0% 0% / auto padding-box border-box, rgba(0, 0, 0, 0) linear-gradient(115deg, rgb(255, 250, 245) 5%, rgb(255, 255, 255) 52%, rgb(255, 241, 229) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+      "animation": "portfolio-sunburst-float"
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "broken": 0,
+      "hero": "radial-gradient(at 85% 35%, rgba(255, 101, 0, 0.04), rgba(0, 0, 0, 0) 48%) repeat scroll 0% 0% / auto padding-box border-box, rgba(0, 0, 0, 0) linear-gradient(115deg, rgb(255, 250, 245) 5%, rgb(255, 255, 255) 52%, rgb(255, 241, 229) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+      "animation": "portfolio-sunburst-float"
+    },
+    {
+      "width": 1280,
+      "overflow": false,
+      "broken": 0,
+      "hero": "radial-gradient(at 85% 35%, rgba(255, 101, 0, 0.04), rgba(0, 0, 0, 0) 48%) repeat scroll 0% 0% / auto padding-box border-box, rgba(0, 0, 0, 0) linear-gradient(115deg, rgb(255, 250, 245) 5%, rgb(255, 255, 255) 52%, rgb(255, 241, 229) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+      "animation": "portfolio-sunburst-float"
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "broken": 0,
+      "hero": "radial-gradient(at 85% 35%, rgba(255, 101, 0, 0.04), rgba(0, 0, 0, 0) 48%) repeat scroll 0% 0% / auto padding-box border-box, rgba(0, 0, 0, 0) linear-gradient(115deg, rgb(255, 250, 245) 5%, rgb(255, 255, 255) 52%, rgb(255, 241, 229) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+      "animation": "portfolio-sunburst-float"
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "broken": 0,
+      "hero": "radial-gradient(at 85% 35%, rgba(255, 101, 0, 0.04), rgba(0, 0, 0, 0) 48%) repeat scroll 0% 0% / auto padding-box border-box, rgba(0, 0, 0, 0) linear-gradient(115deg, rgb(255, 250, 245) 5%, rgb(255, 255, 255) 52%, rgb(255, 241, 229) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+      "animation": "portfolio-sunburst-float"
+    },
+    {
+      "width": 430,
+      "overflow": false,
+      "broken": 0,
+      "hero": "radial-gradient(at 85% 35%, rgba(255, 101, 0, 0.04), rgba(0, 0, 0, 0) 48%) repeat scroll 0% 0% / auto padding-box border-box, rgba(0, 0, 0, 0) linear-gradient(115deg, rgb(255, 250, 245) 5%, rgb(255, 255, 255) 52%, rgb(255, 241, 229) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+      "animation": "portfolio-sunburst-float"
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "broken": 0,
+      "hero": "radial-gradient(at 85% 35%, rgba(255, 101, 0, 0.04), rgba(0, 0, 0, 0) 48%) repeat scroll 0% 0% / auto padding-box border-box, rgba(0, 0, 0, 0) linear-gradient(115deg, rgb(255, 250, 245) 5%, rgb(255, 255, 255) 52%, rgb(255, 241, 229) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+      "animation": "portfolio-sunburst-float"
+    },
+    {
+      "width": 360,
+      "overflow": false,
+      "broken": 0,
+      "hero": "radial-gradient(at 85% 35%, rgba(255, 101, 0, 0.04), rgba(0, 0, 0, 0) 48%) repeat scroll 0% 0% / auto padding-box border-box, rgba(0, 0, 0, 0) linear-gradient(115deg, rgb(255, 250, 245) 5%, rgb(255, 255, 255) 52%, rgb(255, 241, 229) 100%) repeat scroll 0% 0% / auto padding-box border-box",
+      "animation": "portfolio-sunburst-float"
+    },
+    {
+      "continuous": true
+    },
+    {
+      "slug": "nepal-heaven",
+      "status": 200,
+      "dialog": true,
+      "closed": true
+    },
+    {
+      "slug": "easyev-nepal",
+      "status": 200,
+      "dialog": true,
+      "closed": true
+    },
+    {
+      "slug": "umanga-nepal",
+      "status": 200,
+      "dialog": true,
+      "closed": true
+    },
+    {
+      "slug": "gamepills",
+      "status": 200,
+      "dialog": true,
+      "closed": true
+    },
+    {
+      "slug": "aarogya",
+      "status": 200,
+      "dialog": true,
+      "closed": true
+    },
+    {
+      "slug": "flybidesh",
+      "status": 200,
+      "dialog": true,
+      "closed": true
+    },
+    {
+      "slug": "flash-flights",
+      "status": 200,
+      "dialog": true,
+      "closed": true
+    },
+    {
+      "slug": "dreamworld-tour",
+      "status": 200,
+      "dialog": true,
+      "closed": true
+    },
+    {
+      "reduced": "none"
+    }
+  ],
+  "errors": []
+}

@@ -7,15 +7,12 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
-import { SearchModal } from "@/components/layout/SearchModal";
-import { ChatWidget, CookieConsent, ScrollProgress, ScrollToTop } from "@/components/layout/SiteChrome";
+import type { AccessContext } from "@/lib/route-access";
+import { getSession } from "@/lib/api";
 
 function NotFoundComponent() {
   return (
@@ -23,10 +20,12 @@ function NotFoundComponent() {
       <div className="aurora opacity-40" aria-hidden />
       <div className="relative max-w-lg text-center">
         <p className="font-display text-8xl font-semibold text-gradient">404</p>
-        <h1 className="mt-4 text-2xl font-semibold">This page has been automated away</h1>
+        <h1 className="mt-4 text-2xl font-semibold">
+          This page has been automated away
+        </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          The page you're looking for doesn't exist or has moved. Try the products overview, or search the site
-          from the navigation bar.
+          The page you're looking for doesn't exist or has moved. Try the
+          products overview, or search the site from the navigation bar.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
@@ -57,7 +56,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-[70dvh] items-center justify-center px-5">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight">This page didn't load</h1>
+        <h1 className="text-xl font-semibold tracking-tight">
+          This page didn't load
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try again or head back home.
         </p>
@@ -83,7 +84,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRouteWithContext<{
+  queryClient: QueryClient;
+  access: AccessContext;
+}>()({
+  beforeLoad: async () => ({ access: (await getSession()).access }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -92,10 +97,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Blitz Elements builds AI business infrastructure: CRM, omnichannel inbox, AI agents, automation and analytics for modern companies.",
+          "Blitz Elements offers WhatsApp Automation, AI Powered CRM and All In One for intelligent customer communication and operations.",
       },
       { name: "author", content: "BlitzElements" },
-      { name: "theme-color", content: "#050505" },
+      { name: "referrer", content: "no-referrer" },
+      { name: "theme-color", content: "#FAFAF9" },
       { property: "og:site_name", content: "BlitzElements" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -103,7 +109,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossOrigin: "anonymous",
+      },
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap",
@@ -111,6 +121,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
     scripts: [
+      { src: "/api-config.js" },
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -146,28 +157,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const [searchOpen, setSearchOpen] = useState(false);
-
   return (
     <QueryClientProvider client={queryClient}>
-      <ScrollProgress />
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-100 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
       >
         Skip to content
       </a>
-      <AnnouncementBar />
-      <Navbar onOpenSearch={() => setSearchOpen(true)} />
-      <main id="main">
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
-      </main>
-      <Footer />
-      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
-      <ScrollToTop />
-      <ChatWidget />
-      <CookieConsent />
+      <Outlet />
     </QueryClientProvider>
   );
 }
