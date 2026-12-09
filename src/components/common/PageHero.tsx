@@ -32,7 +32,9 @@ export function PageHero({
             <Sparkles className="h-3.5 w-3.5 text-secondary" aria-hidden />
             {eyebrow}
           </span>
-          <h1 className="text-4xl leading-[1.05] font-semibold text-balance sm:text-5xl md:text-6xl">{title}</h1>
+          <h1 className="text-4xl leading-[1.05] font-semibold text-balance sm:text-5xl md:text-6xl">
+            {title}
+          </h1>
           <p className="max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
             {description}
           </p>
@@ -63,8 +65,12 @@ export function CTASection({
       <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-6 py-16 text-center shadow-[var(--shadow-soft)] sm:px-12">
         <div className="aurora opacity-55" aria-hidden />
         <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-6">
-          <h2 className="text-3xl font-semibold text-balance sm:text-4xl md:text-5xl">{title}</h2>
-          <p className="text-base text-pretty text-muted-foreground sm:text-lg">{description}</p>
+          <h2 className="text-3xl font-semibold text-balance sm:text-4xl md:text-5xl">
+            {title}
+          </h2>
+          <p className="text-base text-pretty text-muted-foreground sm:text-lg">
+            {description}
+          </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <SmartLink
               to={primaryTo}
@@ -72,7 +78,10 @@ export function CTASection({
               className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[image:var(--gradient-brand)] px-7 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-elevated)] transition-transform hover:-translate-y-0.5 hover:scale-[1.02]"
             >
               {primaryLabel}
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
+              <ArrowRight
+                className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                aria-hidden
+              />
             </SmartLink>
             <SmartLink
               to={secondaryTo}

@@ -15,10 +15,14 @@ export const Route = createFileRoute("/_public/services/")({
         content:
           "AI websites, custom software, CRM development, chatbots, automation, AI SEO, mobile apps, UI/UX, cloud, maintenance, support and hosting.",
       },
-      { property: "og:title", content: "Services — AI Engineering, Design & Delivery" },
+      {
+        property: "og:title",
+        content: "Services — AI Engineering, Design & Delivery",
+      },
       {
         property: "og:description",
-        content: "Twelve delivery services covering strategy, build, launch and long-term operation of AI systems.",
+        content:
+          "Twelve delivery services covering strategy, build, launch and long-term operation of AI systems.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/services" },
@@ -33,14 +37,23 @@ function ServicesPage() {
     <>
       <PageHero
         eyebrow="Services"
-        title={<>Engineering and design teams that <span className="text-gradient">ship</span></>}
+        title={
+          <>
+            Engineering and design teams that{" "}
+            <span className="text-gradient">ship</span>
+          </>
+        }
         description="Product strategy, design and engineering for companies adopting AI seriously. Fixed scope, named team, agreed metrics — and a handover that leaves your people in control."
       />
 
       <Section>
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service, i) => (
-            <Reveal key={service.slug} delay={(i % 3) * 0.06} className="h-full">
+            <Reveal
+              key={service.slug}
+              delay={(i % 3) * 0.06}
+              className="h-full"
+            >
               <Link
                 to="/services/$slug"
                 params={{ slug: service.slug }}
@@ -50,12 +63,19 @@ function ServicesPage() {
                   <Icon name={service.icon} />
                 </span>
                 <h2 className="mt-5 text-lg font-semibold">{service.name}</h2>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{service.overview}</p>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {service.overview}
+                </p>
                 <div className="mt-5 flex items-center justify-between text-sm">
-                  <span className="text-xs text-muted-foreground">{service.timeline}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {service.timeline}
+                  </span>
                   <span className="inline-flex items-center gap-1.5 font-medium text-secondary">
                     Details
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                      aria-hidden
+                    />
                   </span>
                 </div>
               </Link>
@@ -72,22 +92,44 @@ function ServicesPage() {
         />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {[
-            { title: "Project", description: "Fixed scope and price for a defined outcome, typically four to twelve weeks.", detail: "Best for launches" },
-            { title: "Embedded pod", description: "A cross-functional squad working inside your process on a rolling quarterly basis.", detail: "Best for roadmaps" },
-            { title: "Managed platform", description: "We run, monitor and improve your BlitzElement deployment against agreed SLAs.", detail: "Best for scale" },
+            {
+              title: "Project",
+              description:
+                "Fixed scope and price for a defined outcome, typically four to twelve weeks.",
+              detail: "Best for launches",
+            },
+            {
+              title: "Embedded pod",
+              description:
+                "A cross-functional squad working inside your process on a rolling quarterly basis.",
+              detail: "Best for roadmaps",
+            },
+            {
+              title: "Managed platform",
+              description:
+                "We run, monitor and improve your BlitzElement deployment against agreed SLAs.",
+              detail: "Best for scale",
+            },
           ].map((model, i) => (
             <Reveal key={model.title} delay={i * 0.08} className="h-full">
               <div className="surface-card h-full p-7">
-                <p className="text-xs tracking-wide text-secondary uppercase">{model.detail}</p>
+                <p className="text-xs tracking-wide text-secondary uppercase">
+                  {model.detail}
+                </p>
                 <h3 className="mt-3 text-xl font-semibold">{model.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{model.description}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {model.description}
+                </p>
               </div>
             </Reveal>
           ))}
         </div>
       </Section>
 
-      <CTASection title="Have a project in mind?" description="Send us the brief. We will come back with an approach, a timeline and an honest view of whether we are the right team." />
+      <CTASection
+        title="Have a project in mind?"
+        description="Send us the brief. We will come back with an approach, a timeline and an honest view of whether we are the right team."
+      />
     </>
   );
 }

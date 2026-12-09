@@ -1,5 +1,7 @@
 # Blitz Elements platform foundation
 
+> Phase 2 correction: The frontend-only narrative below describes an earlier milestone. Task Manager now has connected pages and `backend/src/Services/TaskManager.php` persistence/authorization code; central identity, portal, memberships and billing also exist. Actual MySQL/provider integration remains unverified. See [local development](saas-roadmap/17-local-development-and-test-database.md) and [current results](saas-roadmap/18-security-regression-and-baseline-results.md). Formatting errors have been resolved. `npm run test:portfolio` now starts/stops its own preview and writes temporary artifacts. Guards remain UX-only; PHP independently authorizes requests.
+
 The [multi-product architecture](platform-architecture.md) supersedes the original
 standalone Task Manager model. Account access and My Products serve all products;
 Task Manager is a product-specific application.

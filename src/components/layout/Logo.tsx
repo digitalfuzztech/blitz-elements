@@ -17,8 +17,7 @@ export function Logo({
       className={cn("group flex items-center gap-2.5", className)}
       aria-label="BlitzElement home"
     >
-
-        <img src={LogoImage} alt="" className="h-12 w-12 object-contain" />
+      <img src={LogoImage} alt="" className="h-12 w-12 object-contain" />
 
       {!compact && (
         <span

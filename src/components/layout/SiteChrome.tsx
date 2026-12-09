@@ -21,7 +21,10 @@ export function ScrollProgress() {
   }, []);
 
   return (
-    <div className="fixed inset-x-0 top-0 z-100 h-0.5 bg-transparent" aria-hidden>
+    <div
+      className="fixed inset-x-0 top-0 z-100 h-0.5 bg-transparent"
+      aria-hidden
+    >
       <div
         className="h-full bg-[image:var(--gradient-brand)] transition-[width] duration-150 ease-out"
         style={{ width: `${progress}%` }}
@@ -46,7 +49,9 @@ export function ScrollToTop() {
       aria-label="Scroll back to top"
       className={cn(
         "fixed right-6 bottom-24 z-50 grid h-11 w-11 place-items-center rounded-full border border-border bg-card/90 text-foreground shadow-[var(--shadow-soft)] backdrop-blur transition-all duration-300 hover:border-primary/60 hover:text-secondary",
-        visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
+        visible
+          ? "translate-y-0 opacity-100"
+          : "pointer-events-none translate-y-3 opacity-0",
       )}
     >
       <ArrowUp className="h-4 w-4" aria-hidden />
@@ -63,7 +68,10 @@ export function ChatWidget() {
         <div className="animate-in fade-in slide-in-from-bottom-4 fixed right-6 bottom-24 z-50 w-[min(22rem,calc(100vw-3rem))] overflow-hidden rounded-3xl border border-border bg-popover shadow-[var(--shadow-soft)] duration-200">
           <div className="theme-dark flex items-center gap-3 border-b border-border bg-background px-4 py-3.5">
             <span className="grid h-9 w-9 place-items-center rounded-full bg-primary">
-              <MessageCircle className="h-4.5 w-4.5 text-primary-foreground" aria-hidden />
+              <MessageCircle
+                className="h-4.5 w-4.5 text-primary-foreground"
+                aria-hidden
+              />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-foreground">
@@ -84,17 +92,29 @@ export function ChatWidget() {
           </div>
           <div className="space-y-3 px-4 py-4">
             <p className="max-w-[85%] rounded-2xl rounded-tl-sm bg-surface px-3.5 py-2.5 text-sm text-foreground">
-              Hi — I'm the BlitzElement assistant. I can explain any product, estimate ROI for your team size, or
-              book you a demo. What are you working on?
+              Hi — I'm the BlitzElement assistant. I can explain any product,
+              estimate ROI for your team size, or book you a demo. What are you
+              working on?
             </p>
             <div className="flex flex-wrap gap-2">
-              <SmartLink to="/pricing" showBadge={false} className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-secondary/60 hover:text-foreground">
+              <SmartLink
+                to="/pricing"
+                showBadge={false}
+                className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-secondary/60 hover:text-foreground"
+              >
                 See pricing
               </SmartLink>
-              <SmartLink to="/products" className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-secondary/60 hover:text-foreground">
+              <SmartLink
+                to="/products"
+                className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-secondary/60 hover:text-foreground"
+              >
                 Explore products
               </SmartLink>
-              <SmartLink to="/book-demo" showBadge={false} className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-secondary/60 hover:text-foreground">
+              <SmartLink
+                to="/book-demo"
+                showBadge={false}
+                className="rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-secondary/60 hover:text-foreground"
+              >
                 Book a demo
               </SmartLink>
             </div>
@@ -127,7 +147,11 @@ export function ChatWidget() {
         aria-label={open ? "Close chat assistant" : "Open chat assistant"}
         className="animate-pulse-ring fixed right-6 bottom-6 z-50 grid h-14 w-14 place-items-center rounded-full bg-[image:var(--gradient-brand)] text-primary-foreground shadow-[var(--shadow-elevated)] transition-transform hover:scale-105"
       >
-        {open ? <X className="h-5 w-5" aria-hidden /> : <MessageCircle className="h-5 w-5" aria-hidden />}
+        {open ? (
+          <X className="h-5 w-5" aria-hidden />
+        ) : (
+          <MessageCircle className="h-5 w-5" aria-hidden />
+        )}
       </button>
     </>
   );
@@ -142,7 +166,6 @@ export function CookieConsent() {
     const t = setTimeout(() => setVisible(true), 1200);
     return () => clearTimeout(t);
   }, []);
-
 
   const decide = (choice: string) => {
     window.localStorage.setItem("be-cookie-choice", choice);
@@ -162,8 +185,13 @@ export function CookieConsent() {
           <Cookie className="h-5 w-5" aria-hidden />
         </span>
         <p className="min-w-0 flex-1 text-sm text-muted-foreground">
-          We use cookies to measure site performance and improve your experience. Read our{" "}
-          <SmartLink to="/cookie-policy" showBadge={false} className="text-foreground underline underline-offset-4">
+          We use cookies to measure site performance and improve your
+          experience. Read our{" "}
+          <SmartLink
+            to="/cookie-policy"
+            showBadge={false}
+            className="text-foreground underline underline-offset-4"
+          >
             cookie policy
           </SmartLink>
           .

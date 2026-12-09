@@ -35,7 +35,12 @@ export const services: Service[] = [
       "Component build, CMS wiring, AI assistant training and analytics instrumentation.",
       "Launch, Core Web Vitals verification and a 90-day experimentation roadmap.",
     ),
-    deliverables: ["Design system in Figma", "Production Next-gen React site", "CMS + editor training", "Analytics & experiment plan"],
+    deliverables: [
+      "Design system in Figma",
+      "Production Next-gen React site",
+      "CMS + editor training",
+      "Analytics & experiment plan",
+    ],
     timeline: "4–8 weeks",
   },
   {
@@ -56,7 +61,12 @@ export const services: Service[] = [
       "Two-week delivery increments with demos, automated tests and staged environments.",
       "Production rollout, monitoring, runbooks and optional managed support.",
     ),
-    deliverables: ["Solution architecture", "Production application", "Test suite & CI/CD", "Runbooks and handover"],
+    deliverables: [
+      "Solution architecture",
+      "Production application",
+      "Test suite & CI/CD",
+      "Runbooks and handover",
+    ],
     timeline: "8–20 weeks",
   },
   {
@@ -77,7 +87,12 @@ export const services: Service[] = [
       "Configuration, data migration, integrations and automation build.",
       "Team enablement, adoption tracking and a 30/60/90 optimisation plan.",
     ),
-    deliverables: ["Configured CRM instance", "Migrated and deduplicated data", "Automation library", "Enablement sessions"],
+    deliverables: [
+      "Configured CRM instance",
+      "Migrated and deduplicated data",
+      "Automation library",
+      "Enablement sessions",
+    ],
     timeline: "3–8 weeks",
   },
   {
@@ -98,7 +113,12 @@ export const services: Service[] = [
       "Knowledge ingestion, tool integration, evaluation suite and staged rollout.",
       "Weekly answer-quality reviews and knowledge gap remediation.",
     ),
-    deliverables: ["Trained agent", "Conversation design doc", "Evaluation dashboard", "Escalation playbook"],
+    deliverables: [
+      "Trained agent",
+      "Conversation design doc",
+      "Evaluation dashboard",
+      "Escalation playbook",
+    ],
     timeline: "2–6 weeks",
   },
   {
@@ -119,7 +139,12 @@ export const services: Service[] = [
       "Build, test with production-shaped data, then run in shadow mode.",
       "Cut over, monitor run health and expand to the next workflow tier.",
     ),
-    deliverables: ["Automation opportunity map", "Live workflows", "Monitoring dashboard", "Ops training"],
+    deliverables: [
+      "Automation opportunity map",
+      "Live workflows",
+      "Monitoring dashboard",
+      "Ops training",
+    ],
     timeline: "3–10 weeks",
   },
   {
@@ -140,7 +165,12 @@ export const services: Service[] = [
       "Template fixes, content production and internal linking implementation.",
       "Monthly reporting on rankings, AI citations and assisted revenue.",
     ),
-    deliverables: ["Technical audit", "Content roadmap", "Schema implementation", "Monthly performance reviews"],
+    deliverables: [
+      "Technical audit",
+      "Content roadmap",
+      "Schema implementation",
+      "Monthly performance reviews",
+    ],
     timeline: "Ongoing, 3-month minimum",
   },
   {
@@ -161,7 +191,12 @@ export const services: Service[] = [
       "Build with automated device testing and staged TestFlight/Play releases.",
       "Store launch, crash monitoring and release-train planning.",
     ),
-    deliverables: ["iOS + Android apps", "Design system", "Release pipeline", "Store listings"],
+    deliverables: [
+      "iOS + Android apps",
+      "Design system",
+      "Release pipeline",
+      "Store listings",
+    ],
     timeline: "10–16 weeks",
   },
   {
@@ -182,7 +217,12 @@ export const services: Service[] = [
       "Component specs, prototypes and engineering pairing during implementation.",
       "Post-launch usability testing and iteration backlog.",
     ),
-    deliverables: ["Research findings", "Design system", "Interactive prototypes", "Implementation specs"],
+    deliverables: [
+      "Research findings",
+      "Design system",
+      "Interactive prototypes",
+      "Implementation specs",
+    ],
     timeline: "3–8 weeks",
   },
   {
@@ -203,7 +243,12 @@ export const services: Service[] = [
       "Automated provisioning, migration rehearsals and cutover execution.",
       "Cost tuning, alerting and quarterly architecture reviews.",
     ),
-    deliverables: ["Target architecture", "IaC repository", "Migration runbook", "Cost optimisation report"],
+    deliverables: [
+      "Target architecture",
+      "IaC repository",
+      "Migration runbook",
+      "Cost optimisation report",
+    ],
     timeline: "6–14 weeks",
   },
   {
@@ -224,7 +269,12 @@ export const services: Service[] = [
       "Scheduled patch cycles, refactors and performance improvements.",
       "Monthly health reports and roadmap recommendations.",
     ),
-    deliverables: ["Health report", "Patch cadence", "Performance budget", "Monthly review"],
+    deliverables: [
+      "Health report",
+      "Patch cadence",
+      "Performance budget",
+      "Monthly review",
+    ],
     timeline: "Monthly retainer",
   },
   {
@@ -245,7 +295,12 @@ export const services: Service[] = [
       "Live support desk with ticketing, paging and status communication.",
       "Incident reviews and quarterly service improvement plans.",
     ),
-    deliverables: ["Support SLA", "Runbooks", "Incident reports", "Quarterly reviews"],
+    deliverables: [
+      "Support SLA",
+      "Runbooks",
+      "Incident reports",
+      "Quarterly reviews",
+    ],
     timeline: "Monthly retainer",
   },
   {
@@ -266,9 +321,15 @@ export const services: Service[] = [
       "Provisioning, migration, monitoring and alert routing configured.",
       "Ongoing capacity reviews and restore testing.",
     ),
-    deliverables: ["Managed environments", "Backup & DR plan", "Monitoring dashboards", "Uptime reporting"],
+    deliverables: [
+      "Managed environments",
+      "Backup & DR plan",
+      "Monitoring dashboards",
+      "Uptime reporting",
+    ],
     timeline: "Monthly retainer",
   },
 ];
 
-export const getService = (slug: string) => services.find((s) => s.slug === slug);
+export const getService = (slug: string) =>
+  services.find((s) => s.slug === slug);

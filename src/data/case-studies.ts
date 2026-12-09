@@ -189,4 +189,5 @@ export const caseStudies: CaseStudy[] = [
   },
 ];
 
-export const getCaseStudy = (slug: string) => caseStudies.find((c) => c.slug === slug);
+export const getCaseStudy = (slug: string) =>
+  caseStudies.find((c) => c.slug === slug);

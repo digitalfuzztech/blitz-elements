@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/bootstrap.php';
+require __DIR__.'/isolated.php';
+require __DIR__.'/local-xampp.php';
 use Blitz\Config\Config;
 use Blitz\Http\{ApiError,Application,Request};
 use Blitz\Security\{Policy,Session};
@@ -12,6 +14,35 @@ function rejects(callable $f,int $status,string $label): void { try { $f(); } ca
 $private=sys_get_temp_dir().'/blitz-unit-'.bin2hex(random_bytes(8)); mkdir($private,0700);
 $values=['APP_ENV'=>'test','APP_URL'=>'http://127.0.0.1:8081','APP_TIMEZONE'=>'UTC','DB_HOST'=>'invalid.test','DB_PORT'=>'3306','DB_USERNAME'=>'isolated-test-placeholder','DB_PASSWORD'=>'isolated-test-placeholder','SESSION_PATH'=>$private,'MAIL_TRANSPORT'=>'spool','MAIL_SPOOL_PATH'=>$private];
 try {
+    foreach (['DROP DATABASE blitz_dev_test','UPDATE mysql.user SET x=1','SELECT * FROM another.be_users','USE mysql','SET GLOBAL read_only=0','REPAIR TABLE mysql.db'] as $sql) {
+        try { LocalTestPDO::guard($sql); throw new LogicException('Unsafe SQL accepted'); }
+        catch (RuntimeException) { check(true,'local SQL firewall denies unsafe/cross-schema SQL'); }
+    }
+    $safeTest=$values+['TEST_DATABASE_ONLY'=>true,'TEST_DB_ACCOUNT'=>'blitz_test_runner@localhost','TEST_SERVER_HOSTNAME'=>'isolated-unit-host','UPLOAD_PATH'=>$private];
+    $safeTest['DB_HOST']='127.0.0.1'; $safeTest['DB_NAME']='blitz_elements_test'; $safeTest['DB_USERNAME']='blitz_test_runner';
+    isolatedValues($safeTest); check(true,'valid isolated configuration without database connection');
+    $ownerApprovedTest=$safeTest; $ownerApprovedTest['DB_NAME']='blitztesting'; $ownerApprovedTest['DB_USERNAME']='blitz_test';
+    isolatedValues($ownerApprovedTest); check(true,'owner-approved XAMPP target accepted without database connection');
+    if (PHP_OS_FAMILY==='Windows') {
+        $priorLocal=getenv('BLITZ_LOCAL_XAMPP_TEST'); putenv('BLITZ_LOCAL_XAMPP_TEST=1');
+        try {
+            $local=$safeTest; $local['LOCAL_XAMPP_TEST']=true; $local['DB_NAME']='blitz_dev_test'; $local['DB_USERNAME']='root'; $local['DB_PASSWORD']='';
+            isolatedValues($local); check(true,'exact local root exception validates without connection');
+            foreach (['DB_HOST'=>'localhost','DB_PORT'=>'3307','DB_NAME'=>'blitz-auth','DB_USERNAME'=>'other','DB_PASSWORD'=>'unexpected','APP_ENV'=>'production','TEST_DATABASE_ONLY'=>false] as $key=>$value) {
+                $badLocal=$local; $badLocal[$key]=$value;
+                try { isolatedValues($badLocal); throw new LogicException('Unsafe root exception accepted'); }
+                catch (RuntimeException) { check(true,'root exception rejects changed boundary '.$key); }
+            }
+            putenv('BLITZ_LOCAL_XAMPP_TEST');
+            try { isolatedValues($local); throw new LogicException('Implicit local opt-in accepted'); }
+            catch (RuntimeException) { check(true,'local root exception requires explicit opt-in'); }
+        } finally { $priorLocal===false ? putenv('BLITZ_LOCAL_XAMPP_TEST') : putenv('BLITZ_LOCAL_XAMPP_TEST='.$priorLocal); }
+    }
+    foreach (['APP_ENV'=>'production','DB_HOST'=>'remote.example','DB_NAME'=>'customer_live','DB_USERNAME'=>'root','TEST_DATABASE_ONLY'=>false,'MAIL_TRANSPORT'=>'smtp','PAYMENT_PROVIDER'=>'khalti','TEST_DB_ACCOUNT'=>''] as $key=>$value) {
+        $unsafe=$safeTest; $unsafe[$key]=$value;
+        try { isolatedValues($unsafe); throw new LogicException('Unsafe test target accepted'); }
+        catch (RuntimeException $e) { check(!($e instanceof LogicException),'unsafe integration target rejected'); }
+    }
     rejects(fn()=>(new Config([]))->validate(),503,'missing config');
     rejects(fn()=>(new Config($values+['unused'=>'x']))->require('missing'),503,'required secret absent');
     $bad=$values; $bad['APP_ENV']='production'; rejects(fn()=>(new Config($bad))->validate(),503,'production https');

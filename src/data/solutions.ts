@@ -24,9 +24,21 @@ export const solutions: Solution[] = [
       "Marketing spend with unclear return",
     ],
     approach: [
-      { title: "Instant capture", description: "AI chat and voice agents engage every visitor and caller in under a second." },
-      { title: "Automatic qualification", description: "Budget, timeline and fit scored before a human is involved." },
-      { title: "Speed-to-lead routing", description: "Qualified leads reach the right rep with context attached." },
+      {
+        title: "Instant capture",
+        description:
+          "AI chat and voice agents engage every visitor and caller in under a second.",
+      },
+      {
+        title: "Automatic qualification",
+        description:
+          "Budget, timeline and fit scored before a human is involved.",
+      },
+      {
+        title: "Speed-to-lead routing",
+        description:
+          "Qualified leads reach the right rep with context attached.",
+      },
     ],
     outcome: [
       { label: "More qualified leads", value: "+64%" },
@@ -48,9 +60,21 @@ export const solutions: Solution[] = [
       "Quality reviewed on a tiny sample of tickets",
     ],
     approach: [
-      { title: "One omnichannel queue", description: "Every message, call and chat in a single prioritised inbox." },
-      { title: "Automate tier one", description: "Grounded AI answers resolve the repeatable questions instantly." },
-      { title: "Coach with data", description: "Automatic QA on 100% of conversations highlights training needs." },
+      {
+        title: "One omnichannel queue",
+        description:
+          "Every message, call and chat in a single prioritised inbox.",
+      },
+      {
+        title: "Automate tier one",
+        description:
+          "Grounded AI answers resolve the repeatable questions instantly.",
+      },
+      {
+        title: "Coach with data",
+        description:
+          "Automatic QA on 100% of conversations highlights training needs.",
+      },
     ],
     outcome: [
       { label: "Tickets deflected", value: "74%" },
@@ -72,9 +96,21 @@ export const solutions: Solution[] = [
       "Errors discovered by customers first",
     ],
     approach: [
-      { title: "Map the work", description: "Time-and-motion analysis ranks workflows by hours and error cost." },
-      { title: "Automate with guardrails", description: "AI steps handle unstructured inputs, humans approve edge cases." },
-      { title: "Measure every run", description: "Traces, retries and cost per run visible to the process owner." },
+      {
+        title: "Map the work",
+        description:
+          "Time-and-motion analysis ranks workflows by hours and error cost.",
+      },
+      {
+        title: "Automate with guardrails",
+        description:
+          "AI steps handle unstructured inputs, humans approve edge cases.",
+      },
+      {
+        title: "Measure every run",
+        description:
+          "Traces, retries and cost per run visible to the process owner.",
+      },
     ],
     outcome: [
       { label: "Hours returned weekly", value: "21" },
@@ -96,9 +132,21 @@ export const solutions: Solution[] = [
       "Follow-up that stops after the second attempt",
     ],
     approach: [
-      { title: "Score the pipeline", description: "Predictive models rank deals on real closed-won patterns." },
-      { title: "Automate the admin", description: "Notes, next steps and updates written from the conversation." },
-      { title: "Never drop follow-up", description: "Multi-channel sequences persist across email and WhatsApp." },
+      {
+        title: "Score the pipeline",
+        description:
+          "Predictive models rank deals on real closed-won patterns.",
+      },
+      {
+        title: "Automate the admin",
+        description:
+          "Notes, next steps and updates written from the conversation.",
+      },
+      {
+        title: "Never drop follow-up",
+        description:
+          "Multi-channel sequences persist across email and WhatsApp.",
+      },
     ],
     outcome: [
       { label: "Win rate", value: "+19%" },
@@ -120,9 +168,19 @@ export const solutions: Solution[] = [
       "No visibility of cost per ticket or per order",
     ],
     approach: [
-      { title: "Consolidate the stack", description: "Replace overlapping tools with one platform and one contract." },
-      { title: "Automate high-volume work", description: "Deflect and automate the tasks that scale with volume." },
-      { title: "Track unit economics", description: "Cost per conversation, booking and order reported live." },
+      {
+        title: "Consolidate the stack",
+        description:
+          "Replace overlapping tools with one platform and one contract.",
+      },
+      {
+        title: "Automate high-volume work",
+        description: "Deflect and automate the tasks that scale with volume.",
+      },
+      {
+        title: "Track unit economics",
+        description: "Cost per conversation, booking and order reported live.",
+      },
     ],
     outcome: [
       { label: "Tool spend", value: "-34%" },
@@ -144,9 +202,20 @@ export const solutions: Solution[] = [
       "Security and legal blocking rollout",
     ],
     approach: [
-      { title: "Opportunity portfolio", description: "Rank use cases by value, feasibility and risk with your leadership team." },
-      { title: "Governed delivery", description: "Evaluation suites, guardrails and audit trails from the first build." },
-      { title: "Capability transfer", description: "Your team is trained to operate and extend what we ship." },
+      {
+        title: "Opportunity portfolio",
+        description:
+          "Rank use cases by value, feasibility and risk with your leadership team.",
+      },
+      {
+        title: "Governed delivery",
+        description:
+          "Evaluation suites, guardrails and audit trails from the first build.",
+      },
+      {
+        title: "Capability transfer",
+        description: "Your team is trained to operate and extend what we ship.",
+      },
     ],
     outcome: [
       { label: "Use cases in production", value: "9 of 12" },
@@ -168,9 +237,21 @@ export const solutions: Solution[] = [
       "Compliance risk from unsupported versions",
     ],
     approach: [
-      { title: "Assess and de-risk", description: "Dependency mapping, data quality review and rollback design." },
-      { title: "Strangle, don't rewrite", description: "Move capability by capability while the old system keeps running." },
-      { title: "Modern foundations", description: "Cloud-native, typed, tested and documented for the next decade." },
+      {
+        title: "Assess and de-risk",
+        description:
+          "Dependency mapping, data quality review and rollback design.",
+      },
+      {
+        title: "Strangle, don't rewrite",
+        description:
+          "Move capability by capability while the old system keeps running.",
+      },
+      {
+        title: "Modern foundations",
+        description:
+          "Cloud-native, typed, tested and documented for the next decade.",
+      },
     ],
     outcome: [
       { label: "Migration downtime", value: "0 hours" },
@@ -181,4 +262,5 @@ export const solutions: Solution[] = [
   },
 ];
 
-export const getSolution = (slug: string) => solutions.find((s) => s.slug === slug);
+export const getSolution = (slug: string) =>
+  solutions.find((s) => s.slug === slug);

@@ -56,14 +56,20 @@ export function SectionHeading({
     <div
       className={cn(
         "flex flex-col gap-4",
-        align === "center" ? "mx-auto max-w-3xl items-center text-center" : "max-w-3xl items-start text-left",
+        align === "center"
+          ? "mx-auto max-w-3xl items-center text-center"
+          : "max-w-3xl items-start text-left",
         className,
       )}
     >
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-      <h2 className="text-3xl leading-[1.1] font-semibold text-balance sm:text-4xl md:text-5xl">{title}</h2>
+      <h2 className="text-3xl leading-[1.1] font-semibold text-balance sm:text-4xl md:text-5xl">
+        {title}
+      </h2>
       {description ? (
-        <p className="text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">{description}</p>
+        <p className="text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
+          {description}
+        </p>
       ) : null}
     </div>
   );

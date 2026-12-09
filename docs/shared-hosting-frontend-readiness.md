@@ -1,5 +1,7 @@
 # Phase 2A — shared-hosting frontend readiness
 
+> SaaS Phase 2 correction: This is a historical static-build report, not current platform capability. PHP implementations now exist. Static-only packaging still excludes a working API; `package:deployment` builds a separate public/private PHP candidate. Current verification is in [report 18](saas-roadmap/18-security-regression-and-baseline-results.md). Deployed Apache, MySQL and provider behavior remain unverified; no deployment is authorized by this report.
+
 Date: 2026-10-14. Static artifact and local HTTP checks pass. **Provider deployment,
 Apache execution and browser interactions are not verified.** No PHP API, database
 connection, authentication, payment, migration, commit or deployment was performed.

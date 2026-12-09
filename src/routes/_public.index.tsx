@@ -28,13 +28,19 @@ import {
 export const Route = createFileRoute("/_public/")({
   head: () => ({
     meta: [
-      { title: "Blitz Elements — WhatsApp Automation, AI CRM & Customer Operations" },
+      {
+        title:
+          "Blitz Elements — WhatsApp Automation, AI CRM & Customer Operations",
+      },
       {
         name: "description",
         content:
           "Automate WhatsApp conversations, manage customers and leads with AI Powered CRM, or bring both together with BlitzElement All In One.",
       },
-      { property: "og:title", content: "Blitz Elements — Three AI products for customer operations" },
+      {
+        property: "og:title",
+        content: "Blitz Elements — Three AI products for customer operations",
+      },
       {
         property: "og:description",
         content:
@@ -49,28 +55,106 @@ export const Route = createFileRoute("/_public/")({
 });
 
 const whyPoints = [
-  { icon: "Fingerprint", title: "One business identity", description: "Begin with a focused product and keep one BlitzElement foundation as your customer operation grows." },
-  { icon: "BrainCircuit", title: "AI inside customer operations", description: "Communication, customer context and suggested actions are designed to work as one operating flow." },
-  { icon: "UserRoundCheck", title: "Human and AI collaboration", description: "Give AI the repeatable work while people retain visibility, judgment and a clear takeover path." },
-  { icon: "Layers", title: "Start small and upgrade", description: "Choose WhatsApp Automation or AI Powered CRM first, then move to All In One when you need both." },
+  {
+    icon: "Fingerprint",
+    title: "One business identity",
+    description:
+      "Begin with a focused product and keep one BlitzElement foundation as your customer operation grows.",
+  },
+  {
+    icon: "BrainCircuit",
+    title: "AI inside customer operations",
+    description:
+      "Communication, customer context and suggested actions are designed to work as one operating flow.",
+  },
+  {
+    icon: "UserRoundCheck",
+    title: "Human and AI collaboration",
+    description:
+      "Give AI the repeatable work while people retain visibility, judgment and a clear takeover path.",
+  },
+  {
+    icon: "Layers",
+    title: "Start small and upgrade",
+    description:
+      "Choose WhatsApp Automation or AI Powered CRM first, then move to All In One when you need both.",
+  },
 ];
 
 const featureGrid = [
-  { icon: "MessageCircle", title: "AI communication", description: "Use approved business knowledge to support customer conversations with a clear human takeover path." },
-  { icon: "BrainCircuit", title: "Customer intelligence", description: "Turn customer activity into summaries, useful context and suggested next steps." },
-  { icon: "Database", title: "Unified customer data", description: "Keep contacts, leads, notes and relationship history organized around one customer record." },
-  { icon: "Workflow", title: "Automated workflows", description: "Connect repeatable customer tasks while preserving clear points for human judgment." },
-  { icon: "UsersRound", title: "Team collaboration", description: "Share ownership, conversation context, tasks and follow-up across the people serving each customer." },
-  { icon: "Gauge", title: "Actionable analytics", description: "Understand conversation activity, pipeline movement and customer operations from one business view." },
+  {
+    icon: "MessageCircle",
+    title: "AI communication",
+    description:
+      "Use approved business knowledge to support customer conversations with a clear human takeover path.",
+  },
+  {
+    icon: "BrainCircuit",
+    title: "Customer intelligence",
+    description:
+      "Turn customer activity into summaries, useful context and suggested next steps.",
+  },
+  {
+    icon: "Database",
+    title: "Unified customer data",
+    description:
+      "Keep contacts, leads, notes and relationship history organized around one customer record.",
+  },
+  {
+    icon: "Workflow",
+    title: "Automated workflows",
+    description:
+      "Connect repeatable customer tasks while preserving clear points for human judgment.",
+  },
+  {
+    icon: "UsersRound",
+    title: "Team collaboration",
+    description:
+      "Share ownership, conversation context, tasks and follow-up across the people serving each customer.",
+  },
+  {
+    icon: "Gauge",
+    title: "Actionable analytics",
+    description:
+      "Understand conversation activity, pipeline movement and customer operations from one business view.",
+  },
 ];
 
 const workflowSteps = [
-  { title: "Connect", description: "A customer contacts your business through WhatsApp.", icon: "MessageCircle" },
-  { title: "Respond", description: "AI handles the first response using approved business knowledge.", icon: "Bot" },
-  { title: "Capture", description: "Useful customer and lead details stay attached to the inquiry.", icon: "Inbox" },
-  { title: "Take over", description: "Your team steps in when a conversation needs human judgment.", icon: "UserRoundCheck" },
-  { title: "Track", description: "CRM stages, notes and follow-up keep the relationship moving.", icon: "UsersRound" },
-  { title: "Improve", description: "AI-assisted insights help the team plan the next best action.", icon: "BrainCircuit" },
+  {
+    title: "Connect",
+    description: "A customer contacts your business through WhatsApp.",
+    icon: "MessageCircle",
+  },
+  {
+    title: "Respond",
+    description:
+      "AI handles the first response using approved business knowledge.",
+    icon: "Bot",
+  },
+  {
+    title: "Capture",
+    description:
+      "Useful customer and lead details stay attached to the inquiry.",
+    icon: "Inbox",
+  },
+  {
+    title: "Take over",
+    description: "Your team steps in when a conversation needs human judgment.",
+    icon: "UserRoundCheck",
+  },
+  {
+    title: "Track",
+    description:
+      "CRM stages, notes and follow-up keep the relationship moving.",
+    icon: "UsersRound",
+  },
+  {
+    title: "Improve",
+    description:
+      "AI-assisted insights help the team plan the next best action.",
+    icon: "BrainCircuit",
+  },
 ];
 
 function HomePage() {
@@ -101,7 +185,11 @@ function Hero() {
       <div className="absolute inset-0 grid-bg" aria-hidden />
       <Section className="relative pt-16 pb-20 md:pt-24 md:pb-28">
         <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-accent/80 px-3.5 py-1.5 text-xs font-medium text-secondary backdrop-blur">
               <Sparkles className="h-3.5 w-3.5 text-secondary" aria-hidden />
               WhatsApp Automation · AI Powered CRM · All In One
@@ -112,10 +200,15 @@ function Hero() {
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
+            transition={{
+              duration: 0.7,
+              delay: 0.05,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             className="mt-6 text-4xl leading-[1.03] font-semibold text-balance sm:text-6xl md:text-7xl"
           >
-            AI business infrastructure for <span className="text-gradient">modern companies</span>
+            AI business infrastructure for{" "}
+            <span className="text-gradient">modern companies</span>
           </motion.h1>
 
           <motion.p
@@ -124,8 +217,9 @@ function Hero() {
             transition={{ duration: 0.7, delay: 0.15 }}
             className="mt-6 max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg"
           >
-            Automate customer conversations, manage every lead and run your customer operation with AI. Start with
-            the product you need today, then grow into one connected BlitzElement workspace.
+            Automate customer conversations, manage every lead and run your
+            customer operation with AI. Start with the product you need today,
+            then grow into one connected BlitzElement workspace.
           </motion.p>
 
           <motion.div
@@ -139,7 +233,10 @@ function Hero() {
               className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[image:var(--gradient-brand)] px-7 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-elevated)] transition-transform hover:-translate-y-0.5 hover:scale-[1.02]"
             >
               Explore products
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
+              <ArrowRight
+                className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                aria-hidden
+              />
             </Link>
             <Link
               to="/products/$slug"
@@ -156,7 +253,11 @@ function Hero() {
             transition={{ delay: 0.4 }}
             className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground"
           >
-            {["WhatsApp communication", "AI-powered CRM", "One upgrade path"].map((item) => (
+            {[
+              "WhatsApp communication",
+              "AI-powered CRM",
+              "One upgrade path",
+            ].map((item) => (
               <li key={item} className="flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-success" aria-hidden />
                 {item}
@@ -177,7 +278,8 @@ function TrustBar() {
   return (
     <div className="theme-dark border-b border-border bg-background py-10 text-foreground">
       <p className="text-center text-xs tracking-widest text-foreground uppercase">
-        Trusted by teams in hospitality, healthcare, real estate, retail and finance
+        Trusted by teams in hospitality, healthcare, real estate, retail and
+        finance
       </p>
       <div className="relative mt-7 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
         <ul className="animate-marquee flex w-max items-center gap-14 pr-14">
@@ -220,8 +322,8 @@ function Features() {
     <Section tone="soft">
       <SectionHeading
         eyebrow="Platform"
-          title="The foundations of an intelligent customer operation"
-          description="Communication, customer data, workflows and team context designed around three clear BlitzElement products."
+        title="The foundations of an intelligent customer operation"
+        description="Communication, customer data, workflows and team context designed around three clear BlitzElement products."
       />
       <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {featureGrid.map((feature, i) => (
@@ -231,7 +333,9 @@ function Features() {
                 <Icon name={feature.icon} />
               </span>
               <h3 className="mt-5 text-lg font-semibold">{feature.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.description}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {feature.description}
+              </p>
             </article>
           </Reveal>
         ))}
@@ -261,7 +365,9 @@ function WorkflowSection() {
                   <Icon name={step.icon} className="h-4.5 w-4.5" />
                 </span>
                 <h3 className="mt-4 text-base font-semibold">{step.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  {step.description}
+                </p>
               </li>
             </Reveal>
           ))}
@@ -305,7 +411,9 @@ function WhySection() {
               <li className="surface-card h-full p-6">
                 <Icon name={point.icon} className="h-6 w-6 text-secondary" />
                 <h3 className="mt-4 text-base font-semibold">{point.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{point.description}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  {point.description}
+                </p>
               </li>
             </Reveal>
           ))}
@@ -345,20 +453,35 @@ function EcosystemSection() {
                 </span>
               </div>
               <h3 className="mt-5 text-lg font-semibold">{product.name}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
-              <p className="mt-5 text-xs font-semibold tracking-wide text-secondary uppercase">Best for</p>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{product.audience}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {product.description}
+              </p>
+              <p className="mt-5 text-xs font-semibold tracking-wide text-secondary uppercase">
+                Best for
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                {product.audience}
+              </p>
               <ul className="mt-5 flex-1 space-y-2">
                 {product.highlights.slice(0, 4).map((highlight) => (
-                  <li key={highlight} className="flex gap-2 text-sm text-muted-foreground">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
+                  <li
+                    key={highlight}
+                    className="flex gap-2 text-sm text-muted-foreground"
+                  >
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-success"
+                      aria-hidden
+                    />
                     {highlight}
                   </li>
                 ))}
               </ul>
               <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-secondary">
                 Learn more
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                  aria-hidden
+                />
               </span>
             </Link>
           </Reveal>
@@ -388,8 +511,12 @@ function IndustriesSection() {
                 <Icon name={industry.icon} />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-semibold">{industry.name}</span>
-                <span className="block truncate text-xs text-muted-foreground">{industry.stat.value} {industry.stat.label.toLowerCase()}</span>
+                <span className="block text-sm font-semibold">
+                  {industry.name}
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {industry.stat.value} {industry.stat.label.toLowerCase()}
+                </span>
               </span>
             </Link>
           </Reveal>
@@ -411,9 +538,10 @@ function AutomationShowcase() {
               Watch a single enquiry run the whole business
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              A customer starts on WhatsApp. AI handles the first response, captures the enquiry and keeps the
-              conversation ready for a person to take over. In All In One, that context can continue into CRM and
-              follow-up workflows.
+              A customer starts on WhatsApp. AI handles the first response,
+              captures the enquiry and keeps the conversation ready for a person
+              to take over. In All In One, that context can continue into CRM
+              and follow-up workflows.
             </p>
             <ul className="mt-6 space-y-3">
               {[
@@ -423,8 +551,14 @@ function AutomationShowcase() {
                 "Customer history connects to the CRM record",
                 "Follow-up and insights support the next action",
               ].map((item) => (
-                <li key={item} className="flex gap-3 text-sm text-muted-foreground">
-                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
+                <li
+                  key={item}
+                  className="flex gap-3 text-sm text-muted-foreground"
+                >
+                  <Check
+                    className="mt-0.5 h-4 w-4 shrink-0 text-success"
+                    aria-hidden
+                  />
                   {item}
                 </li>
               ))}
@@ -434,24 +568,56 @@ function AutomationShowcase() {
               params={{ slug: "automate-operations" }}
               className="mt-8 inline-flex h-11 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.03]"
             >
-              See automation in detail <ArrowRight className="h-4 w-4" aria-hidden />
+              See automation in detail{" "}
+              <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
 
           <ol className="relative space-y-3 border-l border-border pl-6">
             {[
-              { time: "Step 01", label: "Message received on WhatsApp", detail: "A customer asks a product or service question." },
-              { time: "Step 02", label: "AI drafts the first response", detail: "The answer is grounded in approved business knowledge." },
-              { time: "Step 03", label: "Inquiry details captured", detail: "Customer details and intent remain attached to the conversation." },
-              { time: "Step 04", label: "Human takes over when needed", detail: "The team continues with the full history and AI-generated context." },
-              { time: "Step 05", label: "Customer relationship continues", detail: "All In One keeps conversation and CRM follow-up connected." },
+              {
+                time: "Step 01",
+                label: "Message received on WhatsApp",
+                detail: "A customer asks a product or service question.",
+              },
+              {
+                time: "Step 02",
+                label: "AI drafts the first response",
+                detail:
+                  "The answer is grounded in approved business knowledge.",
+              },
+              {
+                time: "Step 03",
+                label: "Inquiry details captured",
+                detail:
+                  "Customer details and intent remain attached to the conversation.",
+              },
+              {
+                time: "Step 04",
+                label: "Human takes over when needed",
+                detail:
+                  "The team continues with the full history and AI-generated context.",
+              },
+              {
+                time: "Step 05",
+                label: "Customer relationship continues",
+                detail:
+                  "All In One keeps conversation and CRM follow-up connected.",
+              },
             ].map((step, i) => (
               <Reveal key={step.time} delay={i * 0.1} className="h-full">
                 <li className="relative rounded-2xl border border-border bg-surface/60 p-4">
-                  <span className="absolute top-6 -left-[1.85rem] h-3 w-3 rounded-full border-2 border-background bg-secondary" aria-hidden />
-                  <p className="font-display text-xs text-secondary">{step.time}</p>
+                  <span
+                    className="absolute top-6 -left-[1.85rem] h-3 w-3 rounded-full border-2 border-background bg-secondary"
+                    aria-hidden
+                  />
+                  <p className="font-display text-xs text-secondary">
+                    {step.time}
+                  </p>
                   <p className="mt-1 text-sm font-semibold">{step.label}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{step.detail}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    {step.detail}
+                  </p>
                 </li>
               </Reveal>
             ))}
@@ -476,16 +642,28 @@ function TestimonialsSection() {
             <figure className="surface-card flex h-full flex-col p-7">
               <div className="flex gap-0.5" aria-label="5 out of 5 stars">
                 {Array.from({ length: 5 }).map((_, s) => (
-                  <Star key={s} className="h-4 w-4 fill-chart-5 text-chart-5" aria-hidden />
+                  <Star
+                    key={s}
+                    className="h-4 w-4 fill-chart-5 text-chart-5"
+                    aria-hidden
+                  />
                 ))}
               </div>
-              <blockquote className="mt-5 flex-1 text-base leading-relaxed text-pretty">“{t.quote}”</blockquote>
+              <blockquote className="mt-5 flex-1 text-base leading-relaxed text-pretty">
+                “{t.quote}”
+              </blockquote>
               <figcaption className="mt-6 flex items-center gap-3 border-t border-border pt-5">
                 <span className="font-display grid h-10 w-10 place-items-center rounded-full bg-[image:var(--gradient-brand)] text-sm font-semibold text-primary-foreground">
-                  {t.author.split(" ").map((n) => n[0]).join("").slice(0, 2)}
+                  {t.author
+                    .split(" ")
+                    .map((n) => n[0])
+                    .join("")
+                    .slice(0, 2)}
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold">{t.author}</span>
+                  <span className="block text-sm font-semibold">
+                    {t.author}
+                  </span>
                   <span className="block text-xs text-muted-foreground">
                     {t.role}, {t.company}
                   </span>
@@ -526,16 +704,25 @@ function CaseStudiesPreview() {
               className="surface-card group flex h-full flex-col overflow-hidden"
             >
               <div className="relative h-40 overflow-hidden bg-[image:var(--gradient-brand)] opacity-90">
-                <div className="absolute inset-0 grid-bg opacity-40" aria-hidden />
+                <div
+                  className="absolute inset-0 grid-bg opacity-40"
+                  aria-hidden
+                />
                 <p className="font-display absolute bottom-4 left-5 text-3xl font-semibold text-primary-foreground">
                   {study.results[0]?.value}
                 </p>
-                <p className="absolute bottom-4 right-5 text-xs text-primary-foreground/80">{study.industry}</p>
+                <p className="absolute bottom-4 right-5 text-xs text-primary-foreground/80">
+                  {study.industry}
+                </p>
               </div>
               <div className="flex flex-1 flex-col p-6">
                 <p className="text-xs text-muted-foreground">{study.client}</p>
-                <h3 className="mt-2 text-lg leading-snug font-semibold">{study.title}</h3>
-                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">{study.summary}</p>
+                <h3 className="mt-2 text-lg leading-snug font-semibold">
+                  {study.title}
+                </h3>
+                <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {study.summary}
+                </p>
                 <span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-secondary">
                   Read case study
                   <ComingSoonBadge />
@@ -562,7 +749,9 @@ function PricingPreview() {
           <Reveal key={product.slug} delay={i * 0.08} className="h-full">
             <div
               className={`surface-card relative flex h-full flex-col p-7 ${
-                product.badge ? "border-primary/60 shadow-[var(--shadow-elevated)]" : ""
+                product.badge
+                  ? "border-primary/60 shadow-[var(--shadow-elevated)]"
+                  : ""
               }`}
             >
               {product.badge && (
@@ -571,12 +760,22 @@ function PricingPreview() {
                 </span>
               )}
               <h3 className="text-lg font-semibold">{product.name}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{product.pricingDescription}</p>
-              <p className="font-display mt-6 text-3xl font-semibold">{product.pricingLabel}</p>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {product.pricingDescription}
+              </p>
+              <p className="font-display mt-6 text-3xl font-semibold">
+                {product.pricingLabel}
+              </p>
               <ul className="mt-6 flex-1 space-y-2.5">
                 {product.pricingFeatures.map((feature) => (
-                  <li key={feature} className="flex gap-2.5 text-sm text-muted-foreground">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
+                  <li
+                    key={feature}
+                    className="flex gap-2.5 text-sm text-muted-foreground"
+                  >
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-success"
+                      aria-hidden
+                    />
                     {feature}
                   </li>
                 ))}
@@ -598,7 +797,8 @@ function PricingPreview() {
       </div>
       <p className="mt-8 flex items-center justify-center gap-2 text-xs text-muted-foreground">
         <ShieldCheck className="h-4 w-4 text-success" aria-hidden />
-        Product pages describe the planned commercial scope. Purchasing and subscriptions are not active yet.
+        Product pages describe the planned commercial scope. Purchasing and
+        subscriptions are not active yet.
       </p>
     </Section>
   );
@@ -616,7 +816,11 @@ function FAQSection() {
         />
         <Accordion type="single" collapsible className="w-full">
           {faqs.map((faq, i) => (
-            <AccordionItem key={faq.question} value={`item-${i}`} className="border-border">
+            <AccordionItem
+              key={faq.question}
+              value={`item-${i}`}
+              className="border-border"
+            >
               <AccordionTrigger className="text-left text-base font-medium hover:no-underline">
                 {faq.question}
               </AccordionTrigger>

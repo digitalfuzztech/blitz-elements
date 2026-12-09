@@ -11,5 +11,11 @@ export function Icon({
   strokeWidth?: number;
 }) {
   const LucideIcon = icons[name as keyof typeof icons] ?? icons.Sparkles;
-  return <LucideIcon className={cn("h-5 w-5", className)} strokeWidth={strokeWidth} aria-hidden />;
+  return (
+    <LucideIcon
+      className={cn("h-5 w-5", className)}
+      strokeWidth={strokeWidth}
+      aria-hidden
+    />
+  );
 }

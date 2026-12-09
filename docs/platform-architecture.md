@@ -1,5 +1,7 @@
 # Blitz Elements multi-product platform
 
+> Phase 2 correction: The earlier contract below is historical design context. PHP authentication, portal, memberships, payments and Task Manager are now implemented in `backend/src/`; `src/lib/api.ts` supplies verified session context when configured. MySQL/SMTP/Khalti operation remains externally unverified. WhatsApp messaging is deliberately disabled; CRM/AI/bundle architecture remains planned. The source-backed [current architecture](saas-roadmap/02-current-system-architecture.md) and [Phase 2 results](saas-roadmap/18-security-regression-and-baseline-results.md) supersede frontend-only statements and proposed entities below. Guest claims and multi-item orders remain proposals, not implemented features.
+
 This contract supersedes the original standalone Task Manager model. It describes
 the future backend; this correction implements only routing, UI and UX policies.
 

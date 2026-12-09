@@ -7,7 +7,8 @@ export function AnnouncementBar() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (window.localStorage.getItem("be-announcement-dismissed") === "1") setVisible(false);
+    if (window.localStorage.getItem("be-announcement-dismissed") === "1")
+      setVisible(false);
   }, []);
 
   if (!visible) return null;

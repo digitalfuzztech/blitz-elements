@@ -16,4 +16,3 @@ export function pageSeo(title: string, description: string, path: string) {
     links: [{ rel: "canonical", href: url }],
   };
 }
-

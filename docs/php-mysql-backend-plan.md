@@ -1,5 +1,7 @@
 # PHP + MySQL implementation and deployment plan
 
+> Phase 2 correction: The plan below is historical. PHP services, executable migrations, session/authentication, memberships, Khalti verification and Task Manager now exist. Their MySQL/provider operation and deployment remain unverified. Use [local development/testing instructions](saas-roadmap/17-local-development-and-test-database.md) and [current baseline results](saas-roadmap/18-security-regression-and-baseline-results.md); do not treat frontend-only statements below as current status.
+
 Status: PHP backend remains proposed; Phase 2A static frontend build is implemented
 and locally checked. Production
 uses PHP/PDO and MySQL `blitz-auth` on shared hosting. No database connection, PHP

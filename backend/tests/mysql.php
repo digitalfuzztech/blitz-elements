@@ -7,13 +7,24 @@ use Blitz\Database\Database;
 use Blitz\Security\Session;
 use Blitz\Services\{Identity,Platform,TaskManager,Payments};
 use Blitz\Http\ApiError;
-$config=Config::load();
-if ($config->get('APP_ENV')!=='test' || !preg_match('/^blitz_test_[a-z0-9_]+$/',$config->get('DB_NAME')) || $config->get('MAIL_TRANSPORT')!=='spool' || !in_array('--isolated-data-approved',$argv,true)) { fwrite(STDERR,"Requires APP_ENV=test, DB_NAME=blitz_test_*, private spool and --isolated-data-approved. Production is never a test target.\n"); exit(1); }
-$config->validate(); $db=new Database($config); $session=new Session($config); $identity=new Identity($db,$config,$session); $platform=new Platform($db,$identity,$config); $tasks=new TaskManager($db,$platform,$identity,$config);
+require __DIR__.'/isolated.php';
+try {
+    [$config,$db]=isolatedDatabase($argv);
+    if (in_array('--initialize-empty', $argv, true)) {
+        if ((new \Blitz\Database\Migrator($db))->inventory() !== []) throw new RuntimeException('Fresh initialization requires an empty schema.');
+        ob_start(); (new \Blitz\Database\Migrator($db))->apply(); ob_end_clean();
+    }
+    if (!in_array('be_schema_migrations',array_column((new \Blitz\Database\Migrator($db))->inventory(),'TABLE_NAME'),true)) throw new RuntimeException('Initialize an explicitly empty test schema first.');
+    // Rerun verifies checksum/ordering behavior; never resets or drops tables.
+    ob_start(); (new \Blitz\Database\Migrator($db))->apply(); ob_end_clean();
+    $session=new Session($config); $identity=new Identity($db,$config,$session); $platform=new Platform($db,$identity,$config); $tasks=new TaskManager($db,$platform,$identity,$config);
+} catch (Throwable $e) { fwrite(STDERR,"Isolated database prerequisites failed; no production fallback.\n"); if (getenv('BLITZ_LOCAL_XAMPP_TEST')==='1') fwrite(STDERR,$e->getMessage()."\n"); exit(1); }
 $count=0;
 function verify(bool $ok,string $label): void { global $count; if (!$ok) throw new RuntimeException($label); $count++; }
 function denied(callable $work,int $status): void { try { $work(); } catch (ApiError $e) { verify($e->status===$status,'expected status'); return; } throw new RuntimeException('Expected access denial'); }
 try {
+    $_SERVER['REMOTE_ADDR']='isolated-run-'.bin2hex(random_bytes(12));
+    require __DIR__.'/schema-regressions.php'; schemaRegressions($db);
     // Unique test identities are explicit fixtures, never application defaults.
     $email='integration-'.bin2hex(random_bytes(8)).'@example.invalid'; $password=bin2hex(random_bytes(16));
     $identity->register(['email'=>$email,'name'=>'Isolated integration test','password'=>$password]);
@@ -33,7 +44,9 @@ try {
     $project=$tasks->saveProject($business,['name'=>'Isolated project','description'=>'','status'=>'active'])['id'];
     $task=$tasks->saveTask($business,['projectId'=>$project,'title'=>'Isolated task','description'=>'','status'=>'todo','priority'=>'normal','estimateHours'=>2])['id'];
     verify($tasks->detail($business,$task)['task']['title']==='Isolated task','task persisted'); $tasks->comment($business,$task,['body'=>'Isolated comment']); verify(count($tasks->detail($business,$task)['comments'])===1,'comment persisted');
+    require __DIR__.'/platform-regressions.php';
+    platformRegressions($db,$config,$session,$identity,$platform,$tasks,$user,$business,$project,$task);
     $db->query("UPDATE be_entitlements SET status='revoked' WHERE user_id=?",[$user['id']]); denied(fn()=>$tasks->detail($business,$task),403);
     $session->logout(); denied(fn()=>$identity->user(),401);
     echo "Passed $count dedicated MySQL integration checks. Unique fixtures retained for inspection; no tables/data reset or dropped.\n";
-} catch (Throwable $e) { fwrite(STDERR,'Integration failed: '.($e instanceof ApiError ? $e->errorCode : get_class($e)).". Inspect private test configuration and schema.\n"); exit(1); }
+} catch (Throwable $e) { fwrite(STDERR,'Integration failed: '.($e instanceof ApiError ? $e->errorCode : get_class($e)).". Inspect private test configuration and schema.\n"); if (getenv('BLITZ_LOCAL_XAMPP_TEST')==='1') fwrite(STDERR,$e->getMessage()."\n"); exit(1); }

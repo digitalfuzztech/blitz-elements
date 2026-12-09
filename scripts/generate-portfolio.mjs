@@ -20,11 +20,9 @@ await fs.mkdir("docs/portfolio-integration/pdf/pdf", { recursive: true });
 const sheets = page.locator(".sheet");
 if ((await sheets.count()) !== 16) throw Error("Expected 16 publication pages");
 for (let i = 0; i < (await sheets.count()); i++) {
-  await sheets
-    .nth(i)
-    .screenshot({
-      path: `docs/portfolio-integration/pdf/pdf/page-${String(i + 1).padStart(2, "0")}.png`,
-    });
+  await sheets.nth(i).screenshot({
+    path: `docs/portfolio-integration/pdf/pdf/page-${String(i + 1).padStart(2, "0")}.png`,
+  });
 }
 const check = await sheets.evaluateAll((ss) =>
   ss.map((s, i) => ({

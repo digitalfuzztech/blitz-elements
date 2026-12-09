@@ -3,8 +3,7 @@ declare(strict_types=1);
 namespace Blitz\Database;
 use Blitz\Config\Config;
 final class Database {
-    private ?\PDO $connection = null;
-    public function __construct(private Config $config) {}
+    public function __construct(private Config $config, private ?\PDO $connection = null) {}
     public function pdo(): \PDO {
         if ($this->connection) return $this->connection;
         $host = $this->config->require('DB_HOST'); $name = $this->config->get('DB_NAME', 'blitz-auth');

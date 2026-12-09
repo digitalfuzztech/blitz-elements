@@ -1,6 +1,6 @@
 # Safe MySQL schema and migration plan
 
-This is a proposal, not executable migrations. The existing database is
+Executable migrations now exist in `backend/migrations/001_platform.sql` and `002_task_manager.sql`. Preserve checksums and history. No migrations were run during Phase 2 because isolated configuration was unavailable; see [safe local testing](saas-roadmap/17-local-development-and-test-database.md). The historical production database reference is
 **`blitz-auth`**. No tables have been inspected remotely, created, reset or dropped;
 no credentials or connection are available in this repository. Unknown existing
 data must be preserved. See [the PHP plan](php-mysql-backend-plan.md).

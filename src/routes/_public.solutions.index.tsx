@@ -18,7 +18,8 @@ export const Route = createFileRoute("/_public/solutions/")({
       { property: "og:title", content: "Solutions — Start From the Problem" },
       {
         property: "og:description",
-        content: "Seven common business problems and the exact BlitzElement approach to each.",
+        content:
+          "Seven common business problems and the exact BlitzElement approach to each.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/solutions" },
@@ -33,14 +34,23 @@ function SolutionsPage() {
     <>
       <PageHero
         eyebrow="Solutions"
-        title={<>Start from the problem, <span className="text-gradient">not the software</span></>}
+        title={
+          <>
+            Start from the problem,{" "}
+            <span className="text-gradient">not the software</span>
+          </>
+        }
         description="Pick the outcome you are accountable for this quarter. We will show you the approach, the products involved and the numbers other teams have achieved."
       />
 
       <Section>
         <div className="grid gap-5 md:grid-cols-2">
           {solutions.map((solution, i) => (
-            <Reveal key={solution.slug} delay={(i % 2) * 0.08} className="h-full">
+            <Reveal
+              key={solution.slug}
+              delay={(i % 2) * 0.08}
+              className="h-full"
+            >
               <Link
                 to="/solutions/$slug"
                 params={{ slug: solution.slug }}
@@ -52,19 +62,30 @@ function SolutionsPage() {
                   </span>
                   <h2 className="text-lg font-semibold">{solution.problem}</h2>
                 </div>
-                <p className="mt-4 text-base font-medium text-secondary">{solution.headline}</p>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{solution.description}</p>
+                <p className="mt-4 text-base font-medium text-secondary">
+                  {solution.headline}
+                </p>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {solution.description}
+                </p>
                 <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-border pt-5">
                   {solution.outcome.map((o) => (
                     <div key={o.label}>
-                      <dd className="font-display text-xl font-semibold text-gradient">{o.value}</dd>
-                      <dt className="mt-1 text-[11px] leading-tight text-muted-foreground">{o.label}</dt>
+                      <dd className="font-display text-xl font-semibold text-gradient">
+                        {o.value}
+                      </dd>
+                      <dt className="mt-1 text-[11px] leading-tight text-muted-foreground">
+                        {o.label}
+                      </dt>
                     </div>
                   ))}
                 </dl>
                 <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-secondary">
                   See the approach
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                    aria-hidden
+                  />
                 </span>
               </Link>
             </Reveal>
@@ -72,7 +93,10 @@ function SolutionsPage() {
         </div>
       </Section>
 
-      <CTASection title="Tell us what you are trying to fix" description="Thirty minutes with our solutions team is usually enough to know whether we can help — and how quickly." />
+      <CTASection
+        title="Tell us what you are trying to fix"
+        description="Thirty minutes with our solutions team is usually enough to know whether we can help — and how quickly."
+      />
     </>
   );
 }

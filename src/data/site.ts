@@ -15,10 +15,26 @@ export const site = {
     country: "Nepal",
   },
   offices: [
-    { city: "San Francisco", detail: "88 Ellis Street, Suite 900", tz: "PT · 9:00–18:00" },
-    { city: "London", detail: "24 Curtain Road, Shoreditch", tz: "GMT · 9:00–18:00" },
-    { city: "Dubai", detail: "Boulevard Plaza Tower 1, Level 22", tz: "GST · 9:00–18:00" },
-    { city: "Singapore", detail: "1 Raffles Place, Tower 2", tz: "SGT · 9:00–18:00" },
+    {
+      city: "San Francisco",
+      detail: "88 Ellis Street, Suite 900",
+      tz: "PT · 9:00–18:00",
+    },
+    {
+      city: "London",
+      detail: "24 Curtain Road, Shoreditch",
+      tz: "GMT · 9:00–18:00",
+    },
+    {
+      city: "Dubai",
+      detail: "Boulevard Plaza Tower 1, Level 22",
+      tz: "GST · 9:00–18:00",
+    },
+    {
+      city: "Singapore",
+      detail: "1 Raffles Place, Tower 2",
+      tz: "SGT · 9:00–18:00",
+    },
   ],
   socials: [
     { name: "LinkedIn", href: "https://www.linkedin.com/", icon: "Linkedin" },
@@ -150,44 +166,174 @@ export const values = [
 ];
 
 export const timeline = [
-  { year: "2019", title: "Founded in San Francisco", description: "Three engineers and a designer start building automation tooling for local service businesses." },
-  { year: "2021", title: "Unified customer inbox launches", description: "The customer communication workspace ships and reaches 200 paying customers in its first year." },
-  { year: "2022", title: "London office opens", description: "European expansion begins with EU data residency and GDPR-first architecture." },
-  { year: "2023", title: "AI agents go production", description: "Grounded retrieval, guardrails and evaluation tooling turn chatbots into dependable coworkers." },
-  { year: "2024", title: "SOC 2 Type II certified", description: "Enterprise security programme completed; first 1,000-seat deployment goes live." },
-  { year: "2025", title: "AI voice capability released", description: "Sub-500ms voice agents launch across 30 countries with real-time CRM write-back." },
-  { year: "2026", title: "2,400 businesses, four continents", description: "The platform now runs revenue, support and operations for teams from 5 to 5,000 people." },
+  {
+    year: "2019",
+    title: "Founded in San Francisco",
+    description:
+      "Three engineers and a designer start building automation tooling for local service businesses.",
+  },
+  {
+    year: "2021",
+    title: "Unified customer inbox launches",
+    description:
+      "The customer communication workspace ships and reaches 200 paying customers in its first year.",
+  },
+  {
+    year: "2022",
+    title: "London office opens",
+    description:
+      "European expansion begins with EU data residency and GDPR-first architecture.",
+  },
+  {
+    year: "2023",
+    title: "AI agents go production",
+    description:
+      "Grounded retrieval, guardrails and evaluation tooling turn chatbots into dependable coworkers.",
+  },
+  {
+    year: "2024",
+    title: "SOC 2 Type II certified",
+    description:
+      "Enterprise security programme completed; first 1,000-seat deployment goes live.",
+  },
+  {
+    year: "2025",
+    title: "AI voice capability released",
+    description:
+      "Sub-500ms voice agents launch across 30 countries with real-time CRM write-back.",
+  },
+  {
+    year: "2026",
+    title: "2,400 businesses, four continents",
+    description:
+      "The platform now runs revenue, support and operations for teams from 5 to 5,000 people.",
+  },
 ];
 
 export const leadership = [
-  { name: "Elena Vasquez", role: "Co-founder & Chief Technology Officer", bio: "Previously led platform engineering for a global payments network. Builds the systems the rest of us rely on." },
-  { name: "Marcus Chen", role: "Co-founder & Chief Executive Officer", bio: "Spent a decade scaling customer operations before deciding software should do the boring parts." },
-  { name: "Priya Raghunathan", role: "Head of Delivery", bio: "Runs implementation across four regions. Believes every automation needs an owner and an exception path." },
-  { name: "Jonas Ferreira", role: "Head of Growth", bio: "Focused on making complex software understandable in the first thirty seconds." },
-  { name: "Amara Osei", role: "VP Enterprise Solutions", bio: "Bridges clinical, financial and regulated environments with the platform teams that serve them." },
-  { name: "Sofia Almeida", role: "VP People", bio: "Builds the distributed team culture that keeps delivery quality consistent across time zones." },
+  {
+    name: "Elena Vasquez",
+    role: "Co-founder & Chief Technology Officer",
+    bio: "Previously led platform engineering for a global payments network. Builds the systems the rest of us rely on.",
+  },
+  {
+    name: "Marcus Chen",
+    role: "Co-founder & Chief Executive Officer",
+    bio: "Spent a decade scaling customer operations before deciding software should do the boring parts.",
+  },
+  {
+    name: "Priya Raghunathan",
+    role: "Head of Delivery",
+    bio: "Runs implementation across four regions. Believes every automation needs an owner and an exception path.",
+  },
+  {
+    name: "Jonas Ferreira",
+    role: "Head of Growth",
+    bio: "Focused on making complex software understandable in the first thirty seconds.",
+  },
+  {
+    name: "Amara Osei",
+    role: "VP Enterprise Solutions",
+    bio: "Bridges clinical, financial and regulated environments with the platform teams that serve them.",
+  },
+  {
+    name: "Sofia Almeida",
+    role: "VP People",
+    bio: "Builds the distributed team culture that keeps delivery quality consistent across time zones.",
+  },
 ];
 
 export const partners = [
-  "Amazon Web Services", "Google Cloud", "Microsoft Azure", "Stripe", "Twilio", "Snowflake", "HubSpot", "Shopify",
+  "Amazon Web Services",
+  "Google Cloud",
+  "Microsoft Azure",
+  "Stripe",
+  "Twilio",
+  "Snowflake",
+  "HubSpot",
+  "Shopify",
 ];
 
 export const jobs = [
-  { title: "Senior Product Engineer", team: "Engineering", location: "San Francisco / Remote", type: "Full-time" },
-  { title: "AI Solutions Architect", team: "Engineering", location: "London", type: "Full-time" },
-  { title: "Machine Learning Engineer, Voice", team: "Engineering", location: "Remote (EU)", type: "Full-time" },
-  { title: "Product Designer", team: "Design", location: "San Francisco", type: "Full-time" },
-  { title: "Implementation Consultant", team: "Delivery", location: "Dubai", type: "Full-time" },
-  { title: "Enterprise Account Executive", team: "Sales", location: "New York", type: "Full-time" },
-  { title: "Customer Success Manager", team: "Customer", location: "Singapore", type: "Full-time" },
-  { title: "Technical Writer", team: "Product", location: "Remote (Global)", type: "Contract" },
+  {
+    title: "Senior Product Engineer",
+    team: "Engineering",
+    location: "San Francisco / Remote",
+    type: "Full-time",
+  },
+  {
+    title: "AI Solutions Architect",
+    team: "Engineering",
+    location: "London",
+    type: "Full-time",
+  },
+  {
+    title: "Machine Learning Engineer, Voice",
+    team: "Engineering",
+    location: "Remote (EU)",
+    type: "Full-time",
+  },
+  {
+    title: "Product Designer",
+    team: "Design",
+    location: "San Francisco",
+    type: "Full-time",
+  },
+  {
+    title: "Implementation Consultant",
+    team: "Delivery",
+    location: "Dubai",
+    type: "Full-time",
+  },
+  {
+    title: "Enterprise Account Executive",
+    team: "Sales",
+    location: "New York",
+    type: "Full-time",
+  },
+  {
+    title: "Customer Success Manager",
+    team: "Customer",
+    location: "Singapore",
+    type: "Full-time",
+  },
+  {
+    title: "Technical Writer",
+    team: "Product",
+    location: "Remote (Global)",
+    type: "Contract",
+  },
 ];
 
 export const benefitsList = [
-  { title: "Genuinely flexible work", description: "Remote-first with four offices you can use whenever you want the company of other people." },
-  { title: "Equity for everyone", description: "Every employee receives meaningful equity with a ten-year exercise window." },
-  { title: "Health, fully covered", description: "Comprehensive medical, dental and vision for you and your dependants in every region." },
-  { title: "Learning budget", description: "$3,000 per year plus conference travel, with time set aside to actually use it." },
-  { title: "32 days off", description: "Paid holiday plus public holidays, and a mandatory two-week continuous break each year." },
-  { title: "Parental leave", description: "20 weeks fully paid for all parents, with a phased return schedule." },
+  {
+    title: "Genuinely flexible work",
+    description:
+      "Remote-first with four offices you can use whenever you want the company of other people.",
+  },
+  {
+    title: "Equity for everyone",
+    description:
+      "Every employee receives meaningful equity with a ten-year exercise window.",
+  },
+  {
+    title: "Health, fully covered",
+    description:
+      "Comprehensive medical, dental and vision for you and your dependants in every region.",
+  },
+  {
+    title: "Learning budget",
+    description:
+      "$3,000 per year plus conference travel, with time set aside to actually use it.",
+  },
+  {
+    title: "32 days off",
+    description:
+      "Paid holiday plus public holidays, and a mandatory two-week continuous break each year.",
+  },
+  {
+    title: "Parental leave",
+    description:
+      "20 weeks fully paid for all parents, with a phased return schedule.",
+  },
 ];

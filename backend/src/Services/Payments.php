@@ -45,7 +45,14 @@ final class Payments {
                     $this->db->query("UPDATE be_orders SET status='paid' WHERE id=?",[$order['id']]);
                     $this->db->query("UPDATE be_payments SET status='completed',transaction_reference=?,updated_at=UTC_TIMESTAMP() WHERE order_id=?",[$result['transaction_id'],$order['id']]);
                     $from=time();
-                    if ($locked['business_id']) { $current=$this->db->one("SELECT MAX(expires_at) AS until_date FROM be_entitlements WHERE business_id=? AND product_code=? AND status='active'",[$locked['business_id'],$locked['product_code']]); if ($current['until_date']) $from=max($from,strtotime($current['until_date'].' UTC')); }
+                    if ($locked['business_id']) {
+                        // Distinct orders renewing the same business/product must serialize.
+                        // A locking read below sees the latest committed expiry, even under
+                        // MySQL REPEATABLE READ; a snapshot MAX() could miss another renewal.
+                        $this->db->one('SELECT business_id FROM be_business_products WHERE business_id=? AND product_code=? FOR UPDATE',[$locked['business_id'],$locked['product_code']]);
+                        $current=$this->db->one("SELECT expires_at FROM be_entitlements WHERE business_id=? AND product_code=? AND status='active' ORDER BY expires_at DESC LIMIT 1 FOR UPDATE",[$locked['business_id'],$locked['product_code']]);
+                        if ($current) $from=max($from,strtotime($current['expires_at'].' UTC'));
+                    }
                     $this->db->query('INSERT INTO be_entitlements (user_id,product_code,business_id,order_id,expires_at) VALUES (?,?,?,?,?)',[$locked['user_id'],$locked['product_code'],$locked['business_id'],$locked['id'],gmdate('Y-m-d H:i:s',$from+86400*(int)$locked['duration_days'])]);
                     $this->identity->audit('payment_verified',(string)$locked['user_id'],null,$locked['product_code'],(string)$locked['id']);
                 }
