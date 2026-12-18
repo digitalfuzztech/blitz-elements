@@ -39,7 +39,7 @@ for (const path of await filesIn(source)) {
     const content = await readFile(path, "utf8");
     assert.doesNotMatch(
       content,
-      /sourceMappingURL|DB_PASSWORD|DATABASE_URL|AUTH_SECRET|MIGRATION_DB_PASSWORD|cloudflare:|node:fs|env\.server/,
+      /sourceMappingURL|DB_PASSWORD|MAIL_PASSWORD|MFA_ENCRYPTION_KEY|BLITZ_ENV_FILE|DATABASE_URL|AUTH_SECRET|MIGRATION_DB_PASSWORD|cloudflare:|node:fs|env\.server/,
       `Unexpected private/runtime marker in ${path}`,
     );
   }
@@ -89,6 +89,13 @@ const rules = [
   '<Files "api-unavailable.json">',
   "  ForceType application/json",
   "</Files>",
+  "<IfModule mod_headers.c>",
+  '<Files "_shell.html">',
+  'Header always set Cache-Control "no-store"',
+  'Header always set Referrer-Policy "no-referrer"',
+  'Header always set X-Frame-Options "DENY"',
+  "</Files>",
+  "</IfModule>",
   "RewriteEngine On",
   "# Reject private files; preserve host-managed .well-known challenge directories.",
   "RewriteRule (^|/)\\.(?!well-known(?:/|$)) - [F,END]",

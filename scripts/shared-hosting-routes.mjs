@@ -51,3 +51,21 @@ publicPaths.push(
   ].map((s) => "/portfolio/projects/" + s),
 );
 applicationPaths.push("/portfolio/print");
+
+applicationPaths.push(
+  "/activate-account",
+  "/security/verify",
+  "/account/security",
+  ...[
+    "internal_admin",
+    "products_admin",
+    "main_owner",
+    "co_owner",
+    "manager",
+    "staff",
+  ].map((role) => "/account/verify/" + role),
+);
+
+applicationPaths.push("/admin/internal", "/admin/products");
+
+applicationPaths.push("/verify-contact");

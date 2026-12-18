@@ -1,3 +1,4 @@
+import { SessionNavigationLink } from "@/components/platform/SessionNavigationLink";
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { SmartLink, isRouteLive } from "@/components/common/SmartLink";
@@ -202,23 +203,7 @@ export function Navbar({ onOpenSearch }: { onOpenSearch: () => void }) {
           >
             <Search className="h-4 w-4" aria-hidden />
           </button>
-          <Link
-            to="/login"
-            className="hidden h-9 items-center rounded-full px-3 text-sm font-medium hover:bg-accent sm:inline-flex"
-          >
-            Login
-          </Link>
-          <SmartLink
-            to="/book-demo"
-            showBadge={false}
-            className="group hidden h-9 items-center gap-1.5 rounded-full bg-[image:var(--gradient-brand)] px-4 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-elevated)] transition-transform hover:-translate-y-0.5 hover:scale-[1.03] sm:inline-flex"
-          >
-            Book demo
-            <ArrowRight
-              className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-              aria-hidden
-            />
-          </SmartLink>
+          <SessionNavigationLink className="group hidden h-9 items-center gap-1.5 rounded-full bg-[image:var(--gradient-brand)] px-4 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-elevated)] transition-transform hover:-translate-y-0.5 hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:inline-flex" />
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
@@ -382,21 +367,10 @@ export function Navbar({ onOpenSearch }: { onOpenSearch: () => void }) {
                 )}
 
                 <div className="flex flex-col gap-3 pt-6">
-                  <Link
-                    to="/login"
+                  <SessionNavigationLink
                     onClick={() => setMobileOpen(false)}
-                    className="inline-flex h-12 items-center justify-center rounded-full border border-border text-sm font-semibold"
-                  >
-                    Login
-                  </Link>
-                  <SmartLink
-                    to="/book-demo"
-                    showBadge={false}
-                    onClick={() => setMobileOpen(false)}
-                    className="inline-flex h-12 items-center justify-center rounded-full bg-[image:var(--gradient-brand)] text-sm font-semibold text-primary-foreground"
-                  >
-                    Book Demo
-                  </SmartLink>
+                    className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full bg-[image:var(--gradient-brand)] px-4 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-elevated)] transition-transform hover:-translate-y-0.5 hover:scale-[1.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                  />
 
                   <SmartLink
                     to="/contact"

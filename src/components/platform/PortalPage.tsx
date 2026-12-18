@@ -3,7 +3,11 @@ import { Logo } from "@/components/layout/Logo";
 import { Icon } from "@/components/common/Icon";
 import { Button } from "@/components/ui/button";
 import { AccountMenu } from "./AccountMenu";
-import { productCatalog } from "@/lib/product-catalog";
+import {
+  productCatalog,
+  productAppPath,
+  type ProductLifecycle,
+} from "@/lib/product-catalog";
 import { routes } from "@/lib/routes";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -78,7 +82,9 @@ export function PortalPage() {
                   {product.description}
                 </p>
                 <p className="mt-4 text-xs text-muted-foreground">
-                  Entitlement status unavailable
+                  {product.operational
+                    ? "Entitlement status unavailable"
+                    : "Under development · not available for purchase"}
                 </p>
                 <Button
                   disabled
@@ -143,7 +149,15 @@ export function PortalPage() {
 type PortalData = {
   user: { name: string };
   access: Extract<SessionData["access"], { status: "authenticated" }>;
-  products: { code: string; name: string; description: string }[];
+  products: {
+    code: string;
+    name: string;
+    description: string;
+    lifecycle: ProductLifecycle;
+    enabled: number;
+    operational: boolean;
+    purchasable: boolean;
+  }[];
   plans: {
     id: string;
     product_code: string;
@@ -231,10 +245,15 @@ function ConnectedPortal() {
                     m.productId === p.code &&
                     active.some((g) => g.businessId === m.businessId),
                 );
-                const target =
-                  p.code === "task-manager"
-                    ? "/app/task-manager"
-                    : "/app/whatsapp-ai-chatbot";
+                const target = productAppPath(p.code);
+                const canOpen =
+                  p.operational &&
+                  !!p.enabled &&
+                  p.lifecycle !== "disabled" &&
+                  target !== null;
+                const previous = query.data!.access.entitlements.filter(
+                  (g) => g.productId === p.code,
+                );
                 return (
                   <article
                     key={p.code}
@@ -247,18 +266,28 @@ function ConnectedPortal() {
                     <p className="my-4 text-sm">
                       {active.length
                         ? "Active entitlement"
-                        : "No active entitlement"}
+                        : previous.some((g) => g.status === "expired")
+                          ? "Expired subscription"
+                          : "No active entitlement"}
                     </p>
-                    {memberships.map((m) => (
-                      <a
-                        className="mr-4 inline-block text-primary underline"
-                        key={m.businessId}
-                        href={`${target}?business=${m.businessId}`}
-                      >
-                        Open Product · Business {m.businessId}
-                      </a>
-                    ))}
-                    {active.some((g) => g.businessId === null) && (
+                    <p className="my-3 text-sm text-muted-foreground">
+                      {!p.enabled || p.lifecycle === "disabled"
+                        ? "Disabled"
+                        : p.lifecycle === "available" && p.operational
+                          ? "Available"
+                          : `Not available for purchase · ${p.lifecycle}`}
+                    </p>
+                    {canOpen &&
+                      memberships.map((m) => (
+                        <a
+                          className="mr-4 inline-block text-primary underline"
+                          key={m.businessId}
+                          href={`${target}?business=${m.businessId}`}
+                        >
+                          Open Product · Business {m.businessId}
+                        </a>
+                      ))}
+                    {canOpen && active.some((g) => g.businessId === null) && (
                       <a
                         href={`/app/task-manager/setup?product=${p.code}`}
                         className="text-primary underline"
@@ -266,7 +295,11 @@ function ConnectedPortal() {
                         Set up product business
                       </a>
                     )}
-                    {!active.length && <Button disabled>Open Product</Button>}
+                    {(!active.length || !canOpen) && (
+                      <Button disabled>
+                        {canOpen ? "Open Product" : "Not yet available"}
+                      </Button>
+                    )}
                     {query
                       .data!.plans.filter(
                         (plan) => plan.product_code === p.code,
@@ -274,7 +307,7 @@ function ConnectedPortal() {
                       .map((plan) => (
                         <div key={plan.id}>
                           <Button
-                            disabled={busy}
+                            disabled={busy || !p.purchasable}
                             onClick={() => purchase(plan.id)}
                             className="mt-4"
                           >
@@ -291,7 +324,7 @@ function ConnectedPortal() {
                               <Button
                                 key={m.businessId}
                                 variant="outline"
-                                disabled={busy}
+                                disabled={busy || !p.purchasable}
                                 onClick={() => purchase(plan.id, m.businessId)}
                                 className="mt-4 ml-2"
                               >

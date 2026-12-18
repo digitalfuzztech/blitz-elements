@@ -43,11 +43,16 @@ function ServicesPage() {
             <span className="text-gradient">ship</span>
           </>
         }
-        description="Product strategy, design and engineering for companies adopting AI seriously. Fixed scope, named team, agreed metrics — and a handover that leaves your people in control."
+        description="Strategy, design and engineering with clear scope and a practical handover."
       />
 
       <Section>
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          role="region"
+          aria-label="Services cards"
+          tabIndex={0}
+          className="mobile-card-strip grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+        >
           {services.map((service, i) => (
             <Reveal
               key={service.slug}

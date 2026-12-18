@@ -1,5 +1,11 @@
 # Development roadmap
 
+> Owner-approved foundation addendum (2026-12-17): the original roadmap below is retained. Updated future foundation Phase 3 purchase/onboarding, Phases 4–5 team/permissions, Phase 6 industry/widget layouts and Phase 8 investigation requirements are recorded in [updated-future-phase-requirements](../platform-foundation/updated-future-phase-requirements.md). This does not merge or renumber the original roadmap, and none of that future scope was implemented during foundation Phase 2.
+
+Phase 3B local application checkpoint: **roadmap paused; do not begin Phase 4.** Real PHP/XAMPP browser customer/admin login and session/logout/authorization verification passed; see report 24a. Local application remains running for the owner's manual confirmation. This checkpoint adds no shared workspace or commercial product functionality.
+
+Phase 3 complete (2026-12-09): product lifecycle/registration, additive schema, versioned plan definitions, backend feature eligibility/authorization and portal availability are implemented. Final 297-check database suite passed twice, along with all required baseline, portal and portfolio browser checks and local deployment-candidate packaging; evidence is in report 24. Reports 21–24 supersede earlier proposed identifiers/feature names where explicitly documented. Phase 4 remains unstarted and requires explicit instruction and authority/transition decisions. No messaging, CRM, AI or workflow feature implementation occurred.
+
 Final Phase 2B status: **Stage 2 complete for local development/database acceptance.** Verified XAMPP `blitz_dev_test` connection, fresh migrations/reruns, repeated 153-check identity/tenant/Task Manager/payment regressions and all seven npm validation commands including final portfolio verification pass. Evidence and production-verification limits are in report 20. Stage 3 remains unstarted and requires explicit instruction plus commercial decisions. Earlier partial-status notes below are historical evidence superseded by report 20.
 
 Phase 2B: owner has authorized existing XAMPP `blitztesting` / `blitz_test`. MariaDB executable/version identified; isolated database verification awaits private test credentials/configuration. Stage 2 remains partial until report 20 records actual passing database acceptance. No Phase 3 work started.

@@ -9,11 +9,12 @@ try {
     if ($command==='migrations:plan') {
         foreach (Migrator::files() as $file) { echo basename($file).' checksum '.hash_file('sha256',$file)."\n"; echo file_get_contents($file)."\n"; } exit;
     }
-    if ($command==='help') { echo "Commands: config:check db:check migrations:status migrations:plan migrations:apply admin:bootstrap plan:create payments:reconcile\nWrite commands require --allow-write; migrations require --backup-confirmed. Configure privately.\n"; exit; }
+    if ($command==='help') { echo "Commands: config:check db:check migrations:status migrations:plan migrations:apply catalog:inspect admin:bootstrap plan:create plan:configure payments:reconcile\nWrite commands require --allow-write; migrations require --backup-confirmed. Configure privately.\n"; exit; }
     $config=Config::load(); $config->validate(); $db=new Database($config);
     if ($command==='config:check') { $config->privateDirectory('SESSION_PATH'); echo "Required configuration valid (no database connection tested).\n"; exit; }
     if ($command==='db:check') { $row=$db->one('SELECT DATABASE() AS db,VERSION() AS version'); echo 'Database connection verified; selected database: '.$row['db'].'; server: '.$row['version']."\n"; exit; }
     if ($command==='migrations:status') { echo json_encode((new Migrator($db))->inventory(),JSON_PRETTY_PRINT)."\n"; exit; }
+    if ($command==='catalog:inspect') { echo json_encode(['products'=>(new \Blitz\Services\ProductCatalog($db))->all(),'features'=>$db->all('SELECT * FROM be_features'),'plans'=>$db->all('SELECT * FROM be_plans')],JSON_PRETTY_PRINT)."\n"; exit; }
     if (!in_array('--allow-write',$argv,true)) throw new \RuntimeException('Write command requires --allow-write');
     if ($command==='migrations:apply') {
         if (!in_array('--backup-confirmed',$argv,true)) throw new \RuntimeException('Verify a restorable backup and pass --backup-confirmed');
@@ -28,8 +29,16 @@ try {
     }
     if ($command==='plan:create') {
         [$product,$name,$amount,$currency,$days]=array_slice($argv,2,5)+['','','','',''];
-        if (!in_array($product,['task-manager','whatsapp-ai-chatbot'],true) || $name==='' || !ctype_digit($amount) || (int)$amount<1 || !preg_match('/^[A-Z]{3}$/',$currency) || !ctype_digit($days) || (int)$days<1 || (int)$days>3650) throw new \RuntimeException('Usage: plan:create product name amount_minor currency duration_days --allow-write');
-        $db->query('INSERT INTO be_plans (product_code,name,amount_minor,currency,duration_days,enabled) VALUES (?,?,?,?,?,1)',[$product,$name,$amount,$currency,$days]); echo "Approved plan added; no entitlements created.\n"; exit;
+        if (!\Blitz\Services\ProductCatalog::known($product) || $name==='' || !ctype_digit($amount) || (int)$amount<1 || !preg_match('/^[A-Z]{3}$/',$currency) || !ctype_digit($days) || (int)$days<1 || (int)$days>3650) throw new \RuntimeException('Usage: plan:create product name amount_minor currency duration_days --allow-write');
+        $available=(new \Blitz\Services\ProductCatalog($db))->product($product)['purchasable'];
+        $db->query('INSERT INTO be_plans (product_code,name,amount_minor,currency,duration_days,enabled) VALUES (?,?,?,?,?,?)',[$product,$name,$amount,$currency,$days,$available ? 1 : 0]); echo $available ? "Approved plan added; no entitlements created.\n" : "Draft disabled plan added; product is unavailable. No entitlements created.\n"; exit;
+    }
+    if ($command==='plan:configure') {
+        $plan=$argv[2] ?? ''; $file=$argv[3] ?? '';
+        if (!ctype_digit($plan) || !is_file($file)) throw new \RuntimeException('Usage: plan:configure plan_id definition.json --allow-write');
+        $data=json_decode(file_get_contents($file),true,32,JSON_THROW_ON_ERROR);
+        $set=(new \Blitz\Services\PlanConfiguration($db))->publish($plan,$data);
+        echo 'Published append-only feature set '.$set.". Existing orders/grants unchanged.\n"; exit;
     }
     if ($command==='payments:reconcile') {
         // Bounded host cron work: provider lookup, never browser-supplied success.

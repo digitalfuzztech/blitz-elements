@@ -1,0 +1,5 @@
+CREATE TABLE be_contact_assurance (
+ user_id BIGINT UNSIGNED PRIMARY KEY, basis VARCHAR(30) NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES be_users(id), CHECK(basis='local_operator')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { ChevronDown, UserRound } from "lucide-react";
+﻿import { useState } from "react";
+import { UserRound, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,14 +9,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { routes } from "@/lib/routes";
-import { api } from "@/lib/api";
-import { useAccount } from "./useAccount";
-import { useState } from "react";
-
+import { usePublicSession, sessionDestination } from "@/lib/public-session";
+import { authRequest } from "@/lib/central-auth";
 export function AccountMenu() {
-  const account = useAccount();
-  const user = account.data?.user;
+  const state = usePublicSession();
   const [error, setError] = useState("");
   return (
     <div>
@@ -33,44 +29,44 @@ export function AccountMenu() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>
-            {user?.name ?? "Account unavailable"}
+            {state?.stage === "active"
+              ? state.context?.name
+              : state
+                ? "Account access"
+                : "Checking session..."}
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
-            <Link to={routes.portal}>My Products</Link>
+            <a href={sessionDestination(state)}>
+              {state?.stage === "active"
+                ? "Dashboard"
+                : state?.stage === "challenge" || state?.stage === "enroll"
+                  ? "Continue sign-in"
+                  : "Login"}
+            </a>
           </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link to={routes.portal} hash="account">
-              Profile and security
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link to={routes.login}>Login to Blitz Elements</Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link to={routes.home}>Public website</Link>
-          </DropdownMenuItem>
-          {user && (
-            <DropdownMenuItem
-              onSelect={() => {
-                void api("/auth/logout", { method: "POST" })
-                  .then(async () => {
-                    await account.refresh();
-                    window.location.assign("/login");
-                  })
-                  .catch((e: Error) => setError(e.message));
-              }}
-            >
-              Sign out
-            </DropdownMenuItem>
+          {state?.stage === "active" && (
+            <>
+              <DropdownMenuItem asChild>
+                <a href="/account/security">Security settings</a>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => {
+                  void authRequest("/auth/logout", {})
+                    .then(() => window.location.assign("/"))
+                    .catch((e) => setError(e.message));
+                }}
+              >
+                Sign out
+              </DropdownMenuItem>
+            </>
           )}
+          <DropdownMenuItem asChild>
+            <a href="/">Public website</a>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      {error && (
-        <p role="alert" className="mt-2 text-sm">
-          {error}
-        </p>
-      )}
+      {error && <p role="alert">{error}</p>}
     </div>
   );
 }

@@ -46,6 +46,8 @@ try {
     verify($tasks->detail($business,$task)['task']['title']==='Isolated task','task persisted'); $tasks->comment($business,$task,['body'=>'Isolated comment']); verify(count($tasks->detail($business,$task)['comments'])===1,'comment persisted');
     require __DIR__.'/platform-regressions.php';
     platformRegressions($db,$config,$session,$identity,$platform,$tasks,$user,$business,$project,$task);
+    require __DIR__.'/feature-regressions.php';
+    featureRegressions($db,$config,$session,$identity,$platform,$business);
     $db->query("UPDATE be_entitlements SET status='revoked' WHERE user_id=?",[$user['id']]); denied(fn()=>$tasks->detail($business,$task),403);
     $session->logout(); denied(fn()=>$identity->user(),401);
     echo "Passed $count dedicated MySQL integration checks. Unique fixtures retained for inspection; no tables/data reset or dropped.\n";

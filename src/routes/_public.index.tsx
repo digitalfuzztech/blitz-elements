@@ -217,9 +217,8 @@ function Hero() {
             transition={{ duration: 0.7, delay: 0.15 }}
             className="mt-6 max-w-2xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg"
           >
-            Automate customer conversations, manage every lead and run your
-            customer operation with AI. Start with the product you need today,
-            then grow into one connected BlitzElement workspace.
+            Technology and business tools, built around your team. Explore our
+            services and upcoming product ecosystem.
           </motion.p>
 
           <motion.div
@@ -323,9 +322,14 @@ function Features() {
       <SectionHeading
         eyebrow="Platform"
         title="The foundations of an intelligent customer operation"
-        description="Communication, customer data, workflows and team context designed around three clear BlitzElement products."
+        description="A shared foundation for our planned business tools."
       />
-      <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        role="region"
+        aria-label="Explore cards"
+        tabIndex={0}
+        className="mobile-card-strip mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+      >
         {featureGrid.map((feature, i) => (
           <Reveal key={feature.title} delay={i * 0.06} className="h-full">
             <article className="surface-card group h-full p-6">
@@ -386,7 +390,7 @@ function WhySection() {
             align="left"
             eyebrow="Why BlitzElement"
             title="Built for teams that have to show results"
-            description="We are engineers and operators, not a reseller of someone else's model. Everything we ship is designed to survive a finance review."
+            description="Engineering, design and practical support from one team."
           />
           <div className="mt-8 flex flex-wrap gap-3">
             <SmartLink
@@ -429,9 +433,14 @@ function EcosystemSection() {
       <SectionHeading
         eyebrow="Product ecosystem"
         title="Start with what you need. Upgrade when your business grows."
-        description="Choose focused WhatsApp automation, an AI-powered CRM or the complete All In One platform. Your path stays on one BlitzElement business foundation."
+        description="Explore the planned ecosystem. Commercial products are not yet available."
       />
-      <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <div
+        role="region"
+        aria-label="Explore cards"
+        tabIndex={0}
+        className="mobile-card-strip mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+      >
         {products.map((product, i) => (
           <Reveal key={product.slug} delay={(i % 3) * 0.06} className="h-full">
             <Link
@@ -497,9 +506,14 @@ function IndustriesSection() {
       <SectionHeading
         eyebrow="Industries"
         title="Configured for how your industry actually operates"
-        description="Workflows, terminology, compliance and integrations pre-shaped for eleven sectors — then tuned to your business."
+        description="Services shaped around your industry — then tuned to your business."
       />
-      <div className="mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        role="region"
+        aria-label="Industry cards"
+        tabIndex={0}
+        className="mobile-card-strip mt-14 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+      >
         {industries.map((industry, i) => (
           <Reveal key={industry.slug} delay={(i % 4) * 0.05} className="h-full">
             <Link

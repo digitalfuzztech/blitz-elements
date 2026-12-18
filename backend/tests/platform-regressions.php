@@ -87,7 +87,7 @@ function platformRegressions($db, $config, $session, $identity, $platform, $task
     denied(fn()=>$platform->authorize('task-manager',$business),403);
     $session->login($owner);
 
-    verify(array_column($db->all('SELECT code FROM be_products ORDER BY code'),'code')===['task-manager','whatsapp-ai-chatbot'],'legacy product seeds only');
+    verify((int)$db->one('SELECT COUNT(*) AS n FROM be_products')['n']===4,'four stable product records');
     verify(count($db->all("SELECT * FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA=DATABASE() AND TABLE_NAME='be_tasks'"))>=4,'task foreign keys exist');
     verify(count($db->all("SHOW INDEX FROM be_entitlements WHERE Key_name='order_id' AND Non_unique=0"))>0,'order entitlement uniqueness');
     require_once __DIR__.'/renewal-regressions.php';

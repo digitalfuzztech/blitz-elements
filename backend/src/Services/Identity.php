@@ -10,7 +10,7 @@ use Blitz\Security\Policy;
 final class Identity {
     public function __construct(private Database $db, private Config $config, private ?Session $session) {}
     public function audit(string $event, ?string $actor = null, ?string $business = null, ?string $product = null, ?string $resource = null): void { $this->db->query('INSERT INTO be_audit_events (event,actor_id,business_id,product_code,resource_id) VALUES (?,?,?,?,?)',[$event,$actor,$business,$product,$resource]); }
-    public function throttle(string $operation, string $email = ''): void {
+    public function throttle(string $operation, string $email = '', int $maximum = 10): void {
         $bucket = hash('sha256',$operation.'|'.($_SERVER['REMOTE_ADDR'] ?? 'cli').'|'.$email); $now = time();
         $count = $this->db->transaction(function () use ($bucket,$now) {
             $this->db->query('INSERT IGNORE INTO be_rate_limits (bucket,attempts,window_start) VALUES (?,0,?)',[$bucket,$now]);
@@ -18,7 +18,7 @@ final class Identity {
             $count = $row['window_start'] < $now - 900 ? 1 : (int)$row['attempts'] + 1;
             $this->db->query('UPDATE be_rate_limits SET attempts=?,window_start=? WHERE bucket=?',[$count,$row['window_start'] < $now - 900 ? $now : $row['window_start'],$bucket]); return $count;
         });
-        if ($count > 10) throw new ApiError(429,'rate_limited','Too many attempts. Try again later.');
+        if ($count > $maximum) throw new ApiError(429,'rate_limited','Too many attempts. Try again later.');
     }
     public function user(bool $staff = false): array {
         if (!isset($_SESSION['user_id'])) throw new ApiError(401,'authentication_required','Sign in to continue.');

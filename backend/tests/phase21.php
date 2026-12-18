@@ -1,0 +1,31 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/phase2-isolated.php';
+use Blitz\Services\{IdentityProvisioning,CentralAuth,TrustedDevices};
+use Blitz\Security\Session;
+use Blitz\Http\ApiError;
+$n=0;
+function check21(bool $v,string $label):void{global $n;if(!$v)throw new RuntimeException($label);$n++;}
+function denied21(callable $f,int $code):void{try{$f();}catch(ApiError $e){check21($e->status===$code,'Expected denial');return;}throw new RuntimeException('Missing denial');}
+function token21($c,$db,$u):string{$hash=$db->query('SELECT token_hash FROM be_identity_invitations WHERE id=?',[$u['invitationId']])->fetchColumn();foreach(glob($c->privateDirectory('MAIL_SPOOL_PATH').'/*.json')as$f){$m=json_decode(file_get_contents($f),true);parse_str(parse_url($m['body'],PHP_URL_FRAGMENT)??'',$q);if(isset($q['token'])&&hash_equals($hash,hash('sha256',$q['token'])))return $q['token'];}throw new RuntimeException('Missing fixture capture');}
+try{
+ [$c,$db]=phase2Database();$a=new CentralAuth($db,$c,new Session($c));$p=new IdentityProvisioning($db,$c);$devices=new TrustedDevices($db,$c);$run=bin2hex(random_bytes(10));$business=null;$browser=[];
+ foreach(['internal_admin','products_admin','main_owner','co_owner','manager','staff']as$role){
+  $_COOKIE=[];$_SERVER['REMOTE_ADDR']='phase21-'.$run.'-'.$role;$password=bin2hex(random_bytes(20));$data=['role'=>$role,'name'=>'Trust Fixture '.$role,'contactEmail'=>$role.$run.'@example.invalid'];if($role==='main_owner')$data['businessName']='Trust Test '.$run;elseif(in_array($role,['co_owner','manager','staff']))$data['businessId']=$business;
+  $u=$p->invite($data);if($role==='main_owner')$business=$u['businessId'];$a->activate(['token'=>token21($c,$db,$u),'password'=>$password]);
+  $a->login(['identifier'=>$u['identifier'],'password'=>$password,'rememberMe'=>true]);denied21(fn()=>$a->context(),403);$e=$a->enroll();$v=$a->verify(['code'=>OTPHP\TOTP::createFromSecret($e['manualKey'])->now(),'trustDevice'=>true]);check21($v['context']['assurance']==='password+mfa','Actual MFA assurance');
+  $security=$a->security();$sid=$security['currentSession'];$db->query('UPDATE be_auth_sessions SET last_seen=? WHERE id=?',[time()-100,$sid]);$beforeSeen=$db->one('SELECT last_seen FROM be_auth_sessions WHERE id=?',[$sid])['last_seen'];$a->status();check21($db->one('SELECT last_seen FROM be_auth_sessions WHERE id=?',[$sid])['last_seen']===$beforeSeen,'Background session polling cannot renew idle timeout');$policy=$db->one('SELECT * FROM be_session_policy WHERE session_id=?',[$sid]);check21((int)$policy['remember_me']===1,'Remember flag');$device=$db->one('SELECT * FROM be_trusted_devices WHERE id=?',[$policy['trust_id']]);check21($device!==null,'Trust established after MFA');check21(abs((int)$device['expires_at']-time()-(in_array($role,['internal_admin','products_admin'])?7:30)*86400)<5,'Fixed duration');check21(strlen($device['secret_hash'])===64,'Only hashed secret');
+  check21(!str_contains(json_encode($security),$device['secret_hash']),'No hash returned');$expires=$device['expires_at'];$a->logout();check21(!$db->one('SELECT revoked_at FROM be_trusted_devices WHERE id=?',[$device['id']])['revoked_at'],'Ordinary logout preserves trust');
+  // Simulate an HttpOnly browser credential only in this explicitly isolated fixture database.
+  $raw=bin2hex(random_bytes(32));$db->query('UPDATE be_trusted_devices SET secret_hash=? WHERE id=?',[hash('sha256',$raw),$device['id']]);$cookie=$devices->cookieName((string)$device['identifier_id']);$_COOKIE[$cookie]=$device['id'].'.'.$raw;
+  $login=$a->login(['identifier'=>$u['identifier'],'password'=>$password]);check21($login['stage']==='active','Trusted password login');$ctx=$a->context();check21($ctx['assurance']==='password+trusted_device'&&!$ctx['mfaVerified'],'Trust distinct from fresh MFA');check21($ctx['role']===$role,'Role preserved');denied21(fn()=>$a->requireRecent(),403);
+  check21($db->one('SELECT expires_at FROM be_trusted_devices WHERE id=?',[$device['id']])['expires_at']===$expires,'Expiry not extended');check21($db->one('SELECT secret_hash FROM be_trusted_devices WHERE id=?',[$device['id']])['secret_hash']!==hash('sha256',$raw),'Credential rotates');
+  $a->logout();check21($a->login(['identifier'=>$u['identifier'],'password'=>$password])['stage']==='challenge','Stale credential cannot replay');$a->logout();$_COOKIE=[];
+  check21($a->login(['identifier'=>$u['identifier'],'password'=>$password])['stage']==='challenge','New browser requires MFA');$a->verify(['code'=>$v['recoveryCodes'][0]]);$a->manageTrustedDevices(['deviceId'=>$device['id'],'action'=>'rename','name'=>'Personal fixture']);check21($devices->list($db->one('SELECT * FROM be_auth_sessions WHERE id=?',[$a->security()['currentSession']]))[0]['display_name']==='Personal fixture','Rename own device');
+  $a->manageTrustedDevices(['deviceId'=>$device['id'],'action'=>'remove']);check21((bool)$db->one('SELECT revoked_at FROM be_trusted_devices WHERE id=?',[$device['id']])['revoked_at'],'Removal persisted');check21($a->context()['role']===$role,'Trust-only removal retains session');
+  $db->query('UPDATE be_trusted_devices SET revoked_at=NULL,revocation_reason=NULL WHERE id=?',[$device['id']]);$a->changePassword(['currentPassword'=>$password,'password'=>$password.'-changed']);check21((bool)$db->one('SELECT revoked_at FROM be_trusted_devices WHERE id=?',[$device['id']])['revoked_at'],'Password change revokes trust');$a->logout();
+ }
+ // Pending fresh identities for real browser enrollment, no owner database writes.
+ foreach(['internal_admin','products_admin']as$role){$u=$p->invite(['role'=>$role,'name'=>'Browser Trust '.$role,'contactEmail'=>'browser-'.$role.$run.'@example.invalid']);$browser[$role]=$u+['token'=>token21($c,$db,$u),'password'=>bin2hex(random_bytes(20))];}
+ file_put_contents(getenv('LOCALAPPDATA').'/BlitzElements/foundation/phase21-browser-accounts.json',json_encode($browser));session_write_close();echo "Passed $n Phase 2.1 real MariaDB trust, assurance, persistence policy and invalidation assertions.\n";
+}catch(Throwable $e){fwrite(STDERR,'Phase 2.1 failed: '.get_class($e).' '.($e instanceof ApiError?$e->errorCode:($e instanceof PDOException?'database constraint':$e->getMessage()))."\n");exit(1);}

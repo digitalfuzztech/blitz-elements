@@ -1,5 +1,9 @@
 {
   "name": "blitz-elements/platform-api",
   "type": "project",
-  "require": { "php": "^8.2", "ext-pdo": "*", "ext-pdo_mysql": "*", "ext-mbstring": "*", "ext-curl": "*", "ext-fileinfo": "*", "phpmailer/phpmailer": "^6.10" }
+  "require": { "php": "^8.2", "ext-pdo": "*", "ext-pdo_mysql": "*", "ext-mbstring": "*", "ext-curl": "*", "ext-fileinfo": "*", "phpmailer/phpmailer": "~7.0",
+    "spomky-labs/otphp": "~11.6",
+    "endroid/qr-code": "~6.0.0",
+    "ext-sodium": "*",
+    "vlucas/phpdotenv": "~5.8.0" }
 }

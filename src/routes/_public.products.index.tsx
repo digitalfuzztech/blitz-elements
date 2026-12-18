@@ -56,7 +56,12 @@ function ProductsPage() {
           title="Built around the customer operation you need today"
           description="Each product has a clear job. All In One brings both focused products together on one connected BlitzElement foundation."
         />
-        <div className="mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          role="region"
+          aria-label="Products cards"
+          tabIndex={0}
+          className="mobile-card-strip mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+        >
           {products.map((product, index) => (
             <Reveal key={product.slug} delay={index * 0.08} className="h-full">
               <Link

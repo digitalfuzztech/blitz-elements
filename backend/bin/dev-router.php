@@ -13,5 +13,5 @@ $normalized=rtrim($path,'/') ?: '/';
 if (isset($redirects[$normalized])) { header('Location: '.$redirects[$normalized].(isset($_SERVER['QUERY_STRING']) && $_SERVER['QUERY_STRING']!=='' ? '?'.$_SERVER['QUERY_STRING'] : ''),true,307); return true; }
 $page=realpath($root.$normalized.'/index.html');
 if ($page && str_starts_with($page,$root.DIRECTORY_SEPARATOR)) { header('Content-Type: text/html'); readfile($page); return true; }
-if (preg_match('#^/(login|forgot-password|reset-password|auth/complete|portal|admin|app/task-manager(?:/(setup|projects|tasks|reports|settings))?|app/whatsapp-ai-chatbot)$#',$normalized)) { header('Content-Type: text/html'); readfile($root.'/_shell.html'); return true; }
+if (preg_match('#^/(verify-contact|activate-account|security/verify|account/security|account/verify/(?:internal_admin|products_admin|main_owner|co_owner|manager|staff)|login|forgot-password|reset-password|auth/complete|portal|admin(?:/(?:internal|products))?|app/task-manager(?:/(setup|projects|tasks|reports|settings))?|app/whatsapp-ai-chatbot)$#',$normalized)) { header('Content-Type: text/html'); readfile($root.'/_shell.html'); return true; }
 http_response_code(404); header('Content-Type: text/html'); readfile($root.'/404.html'); return true;

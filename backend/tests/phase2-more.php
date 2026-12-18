@@ -1,0 +1,23 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/phase2-isolated.php';
+use Blitz\Services\{CentralAuth,Administration,RecoveryDelivery};use Blitz\Security\Session;use Blitz\Http\ApiError;
+try{
+ [$c,$db]=phase2Database();$root=getenv('LOCALAPPDATA').'/BlitzElements/foundation';$path=$root.'/phase2-browser-accounts.json';$users=json_decode(file_get_contents($path),true);$u=&$users['products_admin'];$_SERVER['REMOTE_ADDR']='phase2-more-'.bin2hex(random_bytes(8));$a=new CentralAuth($db,$c,new Session($c));$a->login(['identifier'=>$u['identifier'],'password'=>$u['password']]);$a->verify(['code'=>array_shift($u['recoveryCodes'])]);file_put_contents($path,json_encode($users,JSON_PRETTY_PRINT));$ad=new Administration($db,$c,$a,str_repeat('d',24));$n=0;
+ $target=$users['staff']['userId'];$before=$db->one('SELECT status,session_version FROM be_users WHERE id=?',[$target]);
+ try{(new Administration($db,$c,$a,str_repeat('x',100)))->statusChange('user',$target,['action'=>'suspend','reason'=>'Atomic audit failure fixture']);throw new RuntimeException('Audit failure expected');}catch(PDOException){}
+ if($before!==$db->one('SELECT status,session_version FROM be_users WHERE id=?',[$target]))throw new RuntimeException('Audit rollback failed');$n++;
+ $count=(int)$db->query('SELECT COUNT(*) FROM be_businesses')->fetchColumn();$recipient='pending-activation-'.bin2hex(random_bytes(8)).'@example.invalid';$r=$ad->invitations(null,['name'=>'Pending Browser Activation','contactEmail'=>$recipient,'phone'=>'','businessNameHint'=>'No workspace','reference'=>'MORE','reason'=>'Pending owner activation test']);
+ $queue=new RecoveryDelivery($db,$c);for($i=0;$i<200;$i++){if(!$queue->deliverOne())break;}
+ $expected=$db->query('SELECT token_hash FROM be_identity_invitations WHERE id=?',[$r['invitationId']])->fetchColumn();$raw=null;foreach(glob($c->privateDirectory('MAIL_SPOOL_PATH').'/*.json')as$f){$m=json_decode(file_get_contents($f),true);if($m['to']===$recipient){parse_str(parse_url($m['body'],PHP_URL_FRAGMENT)??'',$q);if(isset($q['token'])&&hash_equals($expected,hash('sha256',$q['token'])))$raw=$q['token'];}}
+ if(!$raw)throw new RuntimeException('Queued owner delivery missing');$n++;
+ $a->logout();$password=bin2hex(random_bytes(20));$a->activate(['token'=>$raw,'password'=>$password]);try{$a->activate(['token'=>$raw,'password'=>$password]);throw new RuntimeException('Token replay accepted');}catch(ApiError$e){if($e->status!==400)throw$e;}$n++;
+ $a->login(['identifier'=>$recipient,'password'=>$password]);try{$a->context();throw new RuntimeException('MFA bypass');}catch(ApiError$e){if($e->status!==403)throw$e;}$n++;
+ $enrollment=$a->enroll();$a->verify(['code'=>OTPHP\TOTP::createFromSecret($enrollment['manualKey'])->now()]);$ctx=$a->context();if($ctx['role']!=='main_owner'||$ctx['membership']!==null||$ctx['onboardingStatus']!=='pending')throw new RuntimeException('Pending owner obtained business context');$n++;
+ if((int)$db->query('SELECT COUNT(*) FROM be_businesses')->fetchColumn()!==$count)throw new RuntimeException('Invitation activation created business');$n++;
+ try{new Administration($db,$c,$a,str_repeat('e',24));throw new RuntimeException('Pending owner obtained admin');}catch(ApiError$e){if($e->status!==403)throw$e;}$n++;
+ $v=require $root.'/phase2-test.php';$v['MAIL_TRANSPORT']='smtp';$v['MAIL_SENDER_CONFIRMED']='0';$failureQueue=new RecoveryDelivery($db,new Blitz\Config\Config($v));$job=$failureQueue->enqueue('mail-failure@example.invalid','Failure fixture','No sensitive payload');$failureQueue->deliverOne();$row=$db->one('SELECT status,attempts FROM be_security_outbox WHERE id=?',[$job]);if($row['status']!=='pending'||(int)$row['attempts']!==1)throw new RuntimeException('Failure retry missing');$n++;
+ if((int)$db->query("SELECT COUNT(*) FROM be_mail_attempts WHERE outbox_id=? AND outcome='failed'",[$job])->fetchColumn()!==1)throw new RuntimeException('Missing failed delivery attempt');$n++;
+ $db->query('UPDATE be_security_outbox SET expires_at=? WHERE id=?',[time()-1,$job]);$failureQueue->deliverOne();$row=$db->one('SELECT status,payload_cipher FROM be_security_outbox WHERE id=?',[$job]);if($row['status']!=='expired'||$row['payload_cipher']!==null)throw new RuntimeException('Expired payload not erased');$n++;
+ file_put_contents($path,json_encode($users,JSON_PRETTY_PRINT));session_write_close();echo "Passed $n pending-owner, transactional rollback and mail failure/expiry assertions on MariaDB.\n";
+}catch(Throwable$e){fwrite(STDERR,'Phase 2 additional tests failed: '.get_class($e).' '.($e instanceof ApiError?$e->errorCode:($e instanceof PDOException?'database operation':$e->getMessage()))."\n");exit(1);}

@@ -121,7 +121,8 @@
     #fafaf9 62%,
     #fff4eb 100%
   );
-  --shadow-elevated: 0 22px 60px -28px color-mix(in oklab, var(--primary) 42%, transparent);
+  --shadow-elevated: 0 22px 60px -28px
+    color-mix(in oklab, var(--primary) 42%, transparent);
   --shadow-soft: 0 18px 50px -24px rgb(12 17 36 / 22%);
 }
 
@@ -220,19 +221,43 @@
 
 @utility grid-bg {
   background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 6%, transparent) 1px, transparent 1px);
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    );
   background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 20%, transparent 78%);
+  mask-image: radial-gradient(
+    ellipse 80% 60% at 50% 0%,
+    black 20%,
+    transparent 78%
+  );
 }
 
 @utility aurora {
   position: absolute;
   inset: -30%;
   background:
-    radial-gradient(40% 40% at 20% 30%, color-mix(in oklab, var(--primary) 20%, transparent), transparent 72%),
-    radial-gradient(35% 45% at 80% 20%, color-mix(in oklab, var(--accent) 62%, transparent), transparent 72%),
-    radial-gradient(40% 40% at 60% 80%, color-mix(in oklab, var(--secondary) 12%, transparent), transparent 72%);
+    radial-gradient(
+      40% 40% at 20% 30%,
+      color-mix(in oklab, var(--primary) 20%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      35% 45% at 80% 20%,
+      color-mix(in oklab, var(--accent) 62%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      40% 40% at 60% 80%,
+      color-mix(in oklab, var(--secondary) 12%, transparent),
+      transparent 72%
+    );
   filter: blur(72px);
   animation: aurora-drift 18s ease-in-out infinite alternate;
   pointer-events: none;
@@ -244,9 +269,21 @@
 
   & > .aurora {
     background:
-      radial-gradient(40% 40% at 20% 30%, color-mix(in oklab, var(--primary) 45%, transparent), transparent 70%),
-      radial-gradient(35% 45% at 80% 20%, color-mix(in oklab, var(--accent) 40%, transparent), transparent 70%),
-      radial-gradient(40% 40% at 60% 80%, color-mix(in oklab, var(--secondary) 28%, transparent), transparent 70%);
+      radial-gradient(
+        40% 40% at 20% 30%,
+        color-mix(in oklab, var(--primary) 45%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        35% 45% at 80% 20%,
+        color-mix(in oklab, var(--accent) 40%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        40% 40% at 60% 80%,
+        color-mix(in oklab, var(--secondary) 28%, transparent),
+        transparent 70%
+      );
     filter: blur(60px);
     animation: aurora-drift 18s ease-in-out infinite alternate;
     will-change: transform;
@@ -357,5 +394,84 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Document-entry branding; readiness is hydration, never a browser security check. */
+#blitz-app-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #101b33;
+  opacity: 1;
+  transition: opacity 180ms ease;
+  animation: blitz-loader-failsafe 0s 8s forwards;
+  pointer-events: none;
+}
+#blitz-app-loader img {
+  object-fit: contain;
+  animation: blitz-illuminate 180ms ease-out both;
+  filter: drop-shadow(0 0 16px #ff7a1a35);
+}
+#blitz-app-loader[data-ready="true"] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 180ms ease 100ms,
+    visibility 0s 280ms;
+}
+@keyframes blitz-illuminate {
+  0% {
+    opacity: 0.45;
+    filter: brightness(0.65);
+  }
+  20% {
+    opacity: 0.6;
+  }
+  30% {
+    opacity: 0.52;
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1.05) drop-shadow(0 0 16px #ff7a1a45);
+  }
+}
+@keyframes blitz-loader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #blitz-app-loader img {
+    animation: none;
+  }
+  #blitz-app-loader {
+    transition: none;
+  }
+}
+@media (max-width: 639px) {
+  .mobile-card-strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    grid-template-columns: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    padding: 4px 2px 16px;
+    gap: 16px;
+  }
+  .mobile-card-strip > * {
+    min-width: 0;
+    height: 100%;
+    scroll-snap-align: start;
+  }
+  .mobile-card-strip:focus-visible {
+    outline: 2px solid #c94d00;
+    outline-offset: 4px;
   }
 }

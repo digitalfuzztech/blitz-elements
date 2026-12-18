@@ -1,0 +1,88 @@
+{
+  "products": [
+    {
+      "id": "task-manager",
+      "name": "Task Manager",
+      "icon": "FolderKanban",
+      "description": "Projects, tasks and team delivery.",
+      "lifecycle": "available",
+      "operational": true,
+      "appPath": "/app/task-manager"
+    },
+    {
+      "id": "whatsapp-ai-chatbot",
+      "name": "WhatsApp Automation",
+      "icon": "Bot",
+      "description": "Customer messaging automation. Messaging is under development.",
+      "lifecycle": "development",
+      "operational": false,
+      "appPath": "/app/whatsapp-ai-chatbot"
+    },
+    {
+      "id": "ai-powered-crm",
+      "name": "AI Powered CRM",
+      "icon": "Users",
+      "description": "Customer relationship management. Not yet available.",
+      "lifecycle": "planned",
+      "operational": false,
+      "appPath": null
+    },
+    {
+      "id": "all-in-one",
+      "name": "All In One",
+      "icon": "Layers3",
+      "description": "Shared WhatsApp and CRM capabilities with integrated features. Not yet available.",
+      "lifecycle": "planned",
+      "operational": false,
+      "appPath": null
+    }
+  ],
+  "lifecycles": ["planned", "development", "pilot", "available", "disabled"],
+  "features": {
+    "task-manager": ["task_manager.access"],
+    "whatsapp-ai-chatbot": [
+      "whatsapp.access",
+      "whatsapp.ai_chatbot",
+      "whatsapp.shared_inbox",
+      "whatsapp.human_takeover",
+      "whatsapp.knowledge_base",
+      "whatsapp.conversation_history",
+      "whatsapp.inquiry_capture",
+      "whatsapp.multilingual",
+      "whatsapp.analytics"
+    ],
+    "ai-powered-crm": [
+      "crm.access",
+      "crm.contacts",
+      "crm.companies",
+      "crm.leads",
+      "crm.deals",
+      "crm.pipelines",
+      "crm.activities",
+      "crm.followups",
+      "crm.customer_history",
+      "crm.ai_summaries",
+      "crm.ai_lead_insights",
+      "crm.analytics",
+      "crm.import_export"
+    ],
+    "all-in-one": [
+      "integration.access",
+      "integration.conversation_to_crm",
+      "integration.unified_inbox",
+      "integration.customer_journey",
+      "integration.cross_product_workflows",
+      "integration.combined_analytics"
+    ]
+  },
+  "limits": [
+    "team_members",
+    "whatsapp_connections",
+    "ai_requests",
+    "ai_tokens",
+    "messages",
+    "crm_contacts",
+    "storage_bytes",
+    "workflow_executions"
+  ]
+}

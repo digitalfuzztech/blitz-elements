@@ -1,3 +1,4 @@
+import { ApplicationLoader } from "@/components/common/ApplicationLoader";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -148,6 +149,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <ApplicationLoader />
         {children}
         <Scripts />
       </body>

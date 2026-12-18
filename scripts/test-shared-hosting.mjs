@@ -27,7 +27,9 @@ try {
       assert.match(html, /name="description"/);
       assert.match(html, /rel="canonical"/);
       assert.match(html, /property="og:title"/);
-      assert.match(html, /href="\/login"/);
+      assert.match(html, /aria-label="Checking account session"/);
+      assert.doesNotMatch(html, /href="\/admin\/(?:internal|products)"/);
+      assert.doesNotMatch(html, /"csrfToken"|"contactEmail"|"userId"/);
       for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^\"]+)"/g))
         assets.add(match[1]);
     }

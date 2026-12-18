@@ -48,6 +48,9 @@ export function getAccessDecision(
   if (access.status === "platform-staff") return "denied";
   if (area === "portal") return "allow";
   if (!productId) return "denied";
+  // Workspace/bundle authority for new modules is a Phase 4 dependency.
+  if (productId === "ai-powered-crm" || productId === "all-in-one")
+    return "denied";
   const businessId = access.selectedBusinesses[productId];
   const entitled = access.entitlements.some(
     (grant) =>

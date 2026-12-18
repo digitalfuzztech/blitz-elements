@@ -21,8 +21,7 @@ export function Footer() {
           <div className="space-y-6">
             <Logo variant="dark" />
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {site.tagline}. We build the AI systems that run customer
-              engagement, revenue and operations for 2,400+ companies worldwide.
+              {site.tagline}. Technology and business tools, connected.
             </p>
             <div className="space-y-2 text-sm text-muted-foreground">
               <p className="flex items-center gap-2">

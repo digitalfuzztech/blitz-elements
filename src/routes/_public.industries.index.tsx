@@ -43,10 +43,15 @@ function IndustriesPage() {
             <span className="text-gradient">your operating reality</span>
           </>
         }
-        description="A clinic does not run like a restaurant, and neither runs like a factory. Our deployments start from your workflows, vocabulary and regulatory constraints."
+        description="Technology shaped around your workflows, customers and industry requirements."
       />
       <Section>
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div
+          role="region"
+          aria-label="Industries cards"
+          tabIndex={0}
+          className="mobile-card-strip grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+        >
           {industries.map((industry, i) => (
             <Reveal
               key={industry.slug}

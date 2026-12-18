@@ -1,0 +1,1 @@
+CREATE TABLE be_mail_attempts (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,outbox_id CHAR(32) NOT NULL,outcome VARCHAR(20) NOT NULL,error_code VARCHAR(60) NULL,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(outbox_id) REFERENCES be_security_outbox(id),CHECK(outcome IN ('delivered','failed')),INDEX(outbox_id,created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

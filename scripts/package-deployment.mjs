@@ -17,6 +17,7 @@ await mkdir(privateRoot, { recursive: true });
 for (const name of [
   "bootstrap.php",
   "src",
+  "resources",
   "migrations",
   "bin",
   "vendor",
@@ -26,6 +27,37 @@ for (const name of [
   await cp(join(root, "backend", name), join(privateRoot, name), {
     recursive: true,
   });
+// Production artifact has no local database exceptions or development bootstrap commands.
+const bootstrapPath = join(privateRoot, "bootstrap.php");
+await writeFile(
+  bootstrapPath,
+  (await readFile(bootstrapPath, "utf8")).replace(
+    "declare(strict_types=1);",
+    "declare(strict_types=1);\ndefine('BLITZ_DEPLOYMENT_ARTIFACT',true);",
+  ),
+);
+const configPath = join(privateRoot, "src/Config/Config.php");
+const productionConfig = (await readFile(configPath, "utf8")).replace(
+  /public function (localXamppRuntime|foundationLocal)\(\): bool \{[\s\S]*?\n    \}/g,
+  "public function $1(): bool { return false; }",
+);
+assert.doesNotMatch(
+  productionConfig,
+  /FOUNDATION_LOCAL_XAMPP|LOCAL_XAMPP_RUNTIME/,
+);
+await writeFile(configPath, productionConfig);
+for (const name of [
+  "local-setup.php",
+  "foundation-local.php",
+  "foundation-health.php",
+  "owner-local.php",
+  "owner-seed.php",
+  "owner-mail-loop.php",
+  "owner-smtp-probe.php",
+  "dev-router.php",
+]) {
+  await rm(join(privateRoot, "bin", name), { force: true });
+}
 await writeFile(
   join(output, "public/api/index.php"),
   `<?php
@@ -40,6 +72,18 @@ require $backend . '/bootstrap.php';
 (new \\Blitz\\Http\\Application())->run();
 `,
 );
+async function inspectSecrets(dir) {
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    assert.doesNotMatch(
+      entry.name,
+      /^(?:\.env(?:\..*)?|[^/]*\.env|owner(?:-mail)?\.php|private\.php)$/i,
+      "Private configuration in package",
+    );
+    if (entry.isDirectory()) await inspectSecrets(path);
+  }
+}
+await inspectSecrets(output);
 async function inspect(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);

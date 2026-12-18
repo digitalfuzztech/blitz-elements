@@ -24,6 +24,7 @@ function schemaRegressions($db): void {
     }
     $actual=array_column((new \Blitz\Database\Migrator($db))->inventory(),'TABLE_NAME'); sort($actual); sort($expected);
     verify($actual===$expected,'exact expected schema tables');
-    verify(array_column($db->all('SELECT code FROM be_products ORDER BY code'),'code')===['task-manager','whatsapp-ai-chatbot'],'seeded products');
+    $ids=\Blitz\Services\ProductCatalog::ids(); sort($ids);
+    verify(array_column($db->all('SELECT code FROM be_products ORDER BY code'),'code')===$ids,'registered product seeds');
     verify((int)$db->one("SELECT COUNT(*) AS n FROM be_plans WHERE enabled<>0 OR name<>'Isolated renewal'")['n']===0,'no production purchasable plans seeded');
 }

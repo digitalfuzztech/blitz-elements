@@ -32,6 +32,7 @@ const child = spawn(
   },
 );
 let cookie = "";
+let lastCookieHeader = "";
 let csrf = "";
 let checks = 0;
 async function request(path, method = "GET", body, extra = {}) {
@@ -50,8 +51,10 @@ async function request(path, method = "GET", body, extra = {}) {
       ? {}
       : { body: typeof body === "string" ? body : JSON.stringify(body) }),
   });
-  for (const value of response.headers.getSetCookie())
+  for (const value of response.headers.getSetCookie()) {
     cookie = value.split(";")[0];
+    lastCookieHeader = value;
+  }
   assert.match(response.headers.get("content-type"), /application\/json/);
   const data = await response.json();
   assert.ok(data.requestId);
@@ -79,19 +82,22 @@ try {
   assert.equal(r.data.access.status, "anonymous");
   csrf = r.data.csrfToken;
   const firstCookie = cookie;
-  assert.ok(r.response.headers.get("set-cookie").includes("HttpOnly"));
-  assert.ok(r.response.headers.get("set-cookie").includes("SameSite=Lax"));
-  assert.equal((await request("/portal")).response.status, 401);
-  assert.equal((await request("/admin")).response.status, 401);
+  assert.ok(lastCookieHeader.includes("HttpOnly"));
+  assert.ok(lastCookieHeader.includes("SameSite=Lax"));
+  assert.equal((await request("/account/context")).response.status, 401);
+  assert.equal(
+    (await request("/account/verify/internal_admin")).response.status,
+    401,
+  );
   assert.equal(
     (await request("/products/task-manager/businesses/1/tasks")).response
       .status,
-    401,
+    503,
   );
   assert.equal(
     (await request("/products/whatsapp-ai-chatbot/businesses/1/dashboard"))
       .response.status,
-    401,
+    503,
   );
   assert.equal(
     (await request("/auth/login", "POST", {}, { "X-CSRF-Token": "wrong" }))
@@ -143,6 +149,13 @@ try {
   r = await request("/auth/session");
   assert.notEqual(r.data.csrfToken, csrf);
   csrf = r.data.csrfToken;
+  for (const path of [
+    "/businesses/999/features",
+    "/businesses/999/features/whatsapp.access",
+  ]) {
+    assert.equal((await request(path)).response.status, 404);
+  }
+  assert.equal((await request("/catalog/unknown")).response.status, 404);
   // An intentionally unreachable TEST hostname verifies safe connection-error handling.
   r = await request("/catalog");
   assert.equal(r.response.status, 503);

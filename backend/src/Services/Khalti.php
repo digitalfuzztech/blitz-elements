@@ -3,10 +3,6 @@ declare(strict_types=1);
 namespace Blitz\Services;
 use Blitz\Config\Config;
 use Blitz\Http\ApiError;
-interface PaymentProvider {
-    public function initiate(array $order): array;
-    public function lookup(string $reference): array;
-}
 final class Khalti implements PaymentProvider {
     public function __construct(private Config $config) {}
     private function request(string $path,array $data): array {

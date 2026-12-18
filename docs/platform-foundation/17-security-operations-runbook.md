@@ -1,0 +1,5 @@
+# Security Operations Runbook
+
+Keep investigation capabilities unavailable. Never retrieve passwords or bypass MFA. Production account incident response and independent approvals are not yet implemented. Preserve private logs, redact tokens, record incident references, restrict operational access. Do not reset persistent local databases to satisfy fixture checks. Production SMTP, alert destination, retention, restore exercise and independent investigation approvers need configuration before release.
+
+Phase 1: schedule private recovery-worker.php at least once per minute when SMTP is enabled. Monitor pending/processing age, retries and expired jobs without logging payloads. Delivered/expired ciphertext is erased. Protect MFA_ENCRYPTION_KEY separately from DB backups; key replacement without reviewed re-encryption breaks account access. Never use ordinary administration to disable another user's MFA. Account recovery with a saved code followed by recent password/MFA assurance supports self-service reset; loss of all factors stays fail-closed until an independently approved recovery policy exists.

@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/ui/password-input";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useAccount } from "./useAccount";
@@ -57,18 +58,16 @@ export function AccountSettings() {
         <form onSubmit={(e) => void submit(e, true)}>
           <fieldset disabled={busy} className="space-y-3">
             <Label htmlFor="current-password">Current password</Label>
-            <Input
+            <PasswordInput
               id="current-password"
               name="currentPassword"
-              type="password"
               required
               autoComplete="current-password"
             />
             <Label htmlFor="new-password">New password (12–72 bytes)</Label>
-            <Input
+            <PasswordInput
               id="new-password"
               name="password"
-              type="password"
               minLength={12}
               maxLength={72}
               required

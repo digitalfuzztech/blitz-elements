@@ -4,39 +4,20 @@ namespace Blitz\Http;
 use Blitz\Config\Config;
 use Blitz\Database\Database;
 use Blitz\Security\Session;
-use Blitz\Services\{Identity,Platform,Payments,TaskManager,WhatsApp};
+use Blitz\Services\{Identity,Platform,Payments,TaskManager,WhatsApp,FeatureEntitlements,ProductCatalog};
 final class Application {
     private string $requestId;
     public function run(): void {
         $this->requestId=bin2hex(random_bytes(12));
         ini_set('display_errors','0'); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: no-store'); header('X-Content-Type-Options: nosniff'); header('Referrer-Policy: no-referrer'); header('X-Frame-Options: DENY'); header('X-Request-ID: '.$this->requestId);
         try {
-            $request=new Request(); $route=$this->route($request->path,$request->method);
+            $request=new Request();
+            \Blitz\Security\FoundationBoundary::enforce($request->path);
             $config=Config::load(); $config->validate(); $db=new Database($config);
-            if ($route['action']==='whatsappWebhook') { $wa=new WhatsApp($config); if ($request->method==='GET') $wa->challenge(); $this->respond($wa->webhook()); return; }
-            $session=new Session($config); $identity=new Identity($db,$config,$session); $platform=new Platform($db,$identity,$config); $tasks=new TaskManager($db,$platform,$identity,$config); $payments=new Payments($db,$identity,$config);
-            if (!in_array($request->method,['GET','HEAD'],true)) $session->verifyCsrf();
-            $action=$route['action']; $args=$route['args']; $data=[];
-            if (!in_array($request->method,['GET','HEAD'],true) && $action!=='upload') $data=$request->json();
-            $result=match ($action) {
-                'session'=>$this->sessionData($identity,$platform,$session),
-                'catalog'=>$platform->catalog(),
-                'register'=>$identity->register($data), 'login'=>$identity->login($data), 'staffLogin'=>$identity->login($data,true),
-                'forgot'=>$identity->forgot($data), 'reset'=>$identity->consume($data,'reset'), 'verify'=>$identity->consume($data,'verify'),
-                'logout'=>$this->logout($session), 'portal'=>$platform->portal(), 'setup'=>$platform->setup($data),
-                'profile'=>$identity->profile($data), 'password'=>$identity->changePassword($data),
-                'accept'=>$platform->accept($data), 'checkout'=>$payments->create($data), 'reconcile'=>$payments->reconcile($args[0]),
-                'settings'=>$platform->settings($args[0],$args[1]), 'updateSettings'=>$platform->updateSettings($args[0],$args[1],$data),
-                'invite'=>$platform->invite($args[0],$args[1],$data), 'revoke'=>$platform->revoke($args[0],$args[1],$args[2]),
-                'member'=>$platform->member($args[0],$args[1],$args[2],$data), 'transfer'=>$platform->transfer($args[0],$args[1],$data), 'typeRequest'=>$platform->typeRequest($args[0],$args[1],$data),
-                'projects'=>$tasks->projects($args[0]), 'newProject'=>$tasks->saveProject($args[0],$data), 'project'=>$tasks->saveProject($args[0],$data,$args[1]), 'projectMember'=>$tasks->projectMember($args[0],$args[1],$data),
-                'tasks'=>$tasks->tasks($args[0]), 'newTask'=>$tasks->saveTask($args[0],$data), 'task'=>$tasks->detail($args[0],$args[1]), 'updateTask'=>$tasks->saveTask($args[0],$data,$args[1]),
-                'comment'=>$tasks->comment($args[0],$args[1],$data), 'summary'=>$tasks->summary($args[0]), 'upload'=>$tasks->upload($args[0],$args[1]), 'download'=>$tasks->download($args[0],$args[1]),
-                'dependency'=>$tasks->dependency($args[0],$args[1],$data),
-                'chatbot'=>$this->chatbot($platform,$args[0]), 'admin'=>$platform->admin(), 'review'=>$platform->review($args[0],$data),
-                default=>throw new ApiError(404,'not_found','Endpoint not found.')
-            };
+            $session=new Session($config);
+            $result=(new CentralApplication($db,$config,$session,$this->requestId))->handle($request);
             $this->respond($result);
+
         } catch (ApiError $e) { if ($e->status===429) header('Retry-After: 900'); $this->respond(['error'=>['code'=>$e->errorCode,'message'=>$e->getMessage(),'fields'=>(object)$e->fields]],$e->status); }
         catch (\Throwable $e) {
             // Class and correlation only, never exception text, request body or tokens.
@@ -63,6 +44,8 @@ final class Application {
         ];
         if (!str_starts_with($path,'/api/v1/')) throw new ApiError(404,'not_found','Endpoint not found.'); $relative=substr($path,7);
         $routes=$fixed[$relative] ?? null; $args=[];
+        if (!$routes && preg_match('#^/catalog/([^/]+)$#',$relative,$m)) { if (!ProductCatalog::known($m[1])) throw new ApiError(404,'unknown_product','Unknown product.'); $routes=['GET'=>'productAvailability']; $args=[$m[1]]; }
+        if (!$routes && preg_match('#^/businesses/(\d+)/features(?:/([a-z_]+\.[a-z_]+))?$#',$relative,$m)) { $routes=['GET'=>isset($m[2]) ? 'featureEligibility' : 'featureSummary']; $args=isset($m[2]) ? [$m[1],$m[2]] : [$m[1]]; }
         if (!$routes && preg_match('#^/orders/(\d+)/reconcile$#',$relative,$m)) { $routes=['POST'=>'reconcile']; $args=[$m[1]]; }
         if (!$routes && preg_match('#^/admin/requests/(\d+)$#',$relative,$m)) { $routes=['PATCH'=>'review']; $args=[$m[1]]; }
         if (!$routes && preg_match('#^/products/(task-manager|whatsapp-ai-chatbot)/businesses/(\d+)/(settings|invitations|transfer-owner|type-request)(?:/(\d+))?$#',$relative,$m)) {

@@ -8,7 +8,7 @@ use Blitz\Http\Request;
 use Blitz\Security\Policy;
 final class Platform {
     public function __construct(private Database $db, private Identity $identity, private Config $config) {}
-    public function catalog(): array { return ['products'=>$this->db->all('SELECT code,name,description FROM be_products WHERE enabled=1'), 'plans'=>$this->db->all('SELECT id,product_code,name,amount_minor,currency,duration_days FROM be_plans WHERE enabled=1')]; }
+    public function catalog(): array { $catalog=new ProductCatalog($this->db); return ['products'=>$catalog->all(),'plans'=>$catalog->plans()]; }
     public function access(array $user): array {
         $memberships=$this->db->all("SELECT m.id,m.business_id,m.product_code,m.role,b.name,bp.owner_membership_id FROM be_product_memberships m JOIN be_business_products bp ON bp.business_id=m.business_id AND bp.product_code=m.product_code JOIN be_businesses b ON b.id=m.business_id WHERE m.user_id=? AND m.status='active'",[$user['id']]);
         $owned=$this->db->all('SELECT product_code,business_id,status,expires_at FROM be_entitlements WHERE user_id=?',[$user['id']]);
@@ -23,16 +23,23 @@ final class Platform {
     }
     public function authorize(string $product, string $business, array $roles = []): array {
         $user=$this->identity->user();
+        $definition=(new ProductCatalog($this->db))->product($product);
+        if (!(bool)$definition['enabled'] || $definition['lifecycle']==='disabled' || !in_array($product,['task-manager','whatsapp-ai-chatbot'],true)) throw new ApiError(403,'product_access_denied','Product workspace access is unavailable.');
         $membership=$this->db->one("SELECT m.*,bp.owner_membership_id FROM be_product_memberships m JOIN be_business_products bp ON bp.business_id=m.business_id AND bp.product_code=m.product_code WHERE m.user_id=? AND m.business_id=? AND m.product_code=? AND m.status='active'",[$user['id'],$business,$product]);
         $grant=$this->db->one("SELECT id FROM be_entitlements e JOIN be_products p ON p.code=e.product_code WHERE e.business_id=? AND e.product_code=? AND e.status='active' AND e.expires_at>UTC_TIMESTAMP() AND p.enabled=1 LIMIT 1",[$business,$product]);
         if (!$membership || !$grant) throw new ApiError(403,'product_access_denied','Active product access and matching business membership are required.');
-        $role=Policy::effectiveRole($membership,$membership); if ($roles) Policy::requireRole($role,$roles); return ['user'=>$user,'role'=>$role,'membership'=>$membership];
+        $role=Policy::effectiveRole($membership,$membership); if ($roles) Policy::requireRole($role,$roles);
+        if ($product==='task-manager') (new FeatureEntitlements($this->db,$this->identity))->requireFeature($business,'task_manager.access');
+        return ['user'=>$user,'role'=>$role,'membership'=>$membership];
     }
     public function portal(): array {
         $user=$this->identity->user(); return $this->catalog()+['user'=>$user,'access'=>$this->access($user), 'orders'=>$this->db->all('SELECT id,product_code,amount_minor,currency,status,created_at FROM be_orders WHERE user_id=? ORDER BY id DESC LIMIT 100',[$user['id']])];
     }
     public function setup(array $data): array {
-        $user=$this->identity->user(); $product=Request::choice($data,'product',['task-manager','whatsapp-ai-chatbot']);
+        $user=$this->identity->user(); $product=Request::choice($data,'product',ProductCatalog::ids());
+        if (!in_array($product,['task-manager','whatsapp-ai-chatbot'],true)) throw new ApiError(403,'setup_unavailable','This product workspace is not available yet.');
+        $definition=(new ProductCatalog($this->db))->product($product);
+        if (!(bool)$definition['enabled'] || $definition['lifecycle']==='disabled') throw new ApiError(403,'setup_unavailable','This product is disabled.');
         $name=Request::text($data,'name',120); $type=Request::text($data,'businessType',80); $currency=Request::text($data,'currency',3);
         if (!preg_match('/^[A-Z]{3}$/',$currency)) throw new ApiError(422,'validation_failed','Use a three-letter currency code.');
         $amount=Request::integer($data,'annualAmountMinor',0,PHP_INT_MAX); $staff=Request::integer($data,'staffCount',1,100000); $timezone=Request::text($data,'timezone',80);

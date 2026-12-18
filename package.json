@@ -21,7 +21,11 @@
     "format": "prettier --write .",
     "generate:portfolio-pdf": "node scripts/generate-portfolio.mjs",
     "test:portfolio": "node scripts/verify-portfolio.mjs",
-    "generate:sitemap": "node scripts/generate-sitemap.mjs"
+    "generate:sitemap": "node scripts/generate-sitemap.mjs",
+    "test:foundation": "php backend/tests/foundation-migrations.php --isolated-data-approved && php backend/tests/foundation.php --isolated-data-approved && php backend/tests/foundation-negative.php --isolated-data-approved && php backend/tests/foundation-concurrency.php --isolated-data-approved",
+    "test:foundation:browser": "node scripts/test-foundation-browser.mjs",
+    "test:phase2": "php backend/tests/phase2.php --isolated-data-approved",
+    "test:phase2:browser": "node scripts/test-phase2-browser.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
