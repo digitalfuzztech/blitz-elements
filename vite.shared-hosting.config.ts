@@ -1,4 +1,4 @@
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { defineConfig } from "./scripts/vite-config";
 import { publicPaths } from "./scripts/shared-hosting-routes.mjs";
 
 // Separate from vite.config.ts: build-time SSR only, no production worker/server.

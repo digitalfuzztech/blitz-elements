@@ -14,6 +14,8 @@ foreach ($port in @($FrontendPort, $BackendPort)) {
     }
 }
 $env:BLITZ_FOUNDATION_LOCAL = '1'
+$env:BLITZ_LEGACY_PHP = '1'
+$env:BLITZ_NODE_RUNTIME = $null
 $env:BLITZ_LOCAL_RUNTIME = $null
 $env:BLITZ_CONFIG_FILE = $configPath
 $env:BLITZ_LOCAL_PHP_PORT = [string]$BackendPort

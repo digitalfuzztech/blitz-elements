@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/backend/**/*.ts",
+    "scripts/backend.ts",
+    "scripts/test-database-foundation.ts",
+    "scripts/test-auth-artifact.ts",
+    "scripts/test-identity-foundation.ts",
+    "scripts/test-completed-services.ts",
+    "scripts/test-task-domain.ts",
+    "scripts/test-session-authority.ts",
+    "scripts/test-identity-browser.ts",
+    "scripts/verify-native-schema.ts",
+    "scripts/test-entitlement-matrix.ts",
+    "scripts/test-platform-domain.ts",
+    "scripts/schema-check-expression.ts",
+    "scripts/cutover-owner-database.ts",
+    "scripts/export-native-owner-environment.ts",
+    "scripts/verify-owner-preservation.ts",
+    "scripts/inspect-owner-database.ts",
+    "tests/backend-foundation.test.ts"
+  ],
+  "compilerOptions": { "types": ["node"] }
+}

@@ -13,11 +13,19 @@ public sealed class BlitzDevSession : IDisposable
     readonly List<IntPtr> children = new List<IntPtr>();
     readonly List<int> ids = new List<int>();
     readonly Process parent;
+    readonly List<Process> additionalOwners = new List<Process>();
     readonly Handler handler;
     volatile bool stopping;
     public string JobName { get; private set; }
     public int[] ProcessIds { get { return ids.ToArray(); } }
     public bool StopRequested { get { return stopping; } }
+    public void WatchOwner(int processId)
+    {
+        if (processId == parent.Id) return;
+        var owner = Process.GetProcessById(processId);
+        var identity = owner.Handle;
+        additionalOwners.Add(owner);
+    }
     public BlitzDevSession(int parentId)
     {
         parent = Process.GetProcessById(parentId);
@@ -85,6 +93,7 @@ public sealed class BlitzDevSession : IDisposable
     {
         while (!stopping) {
             if (parent.HasExited) return 0;
+            foreach (var owner in additionalOwners) if (owner.HasExited) return 0;
             if (!ChildrenRunning()) { Console.Error.WriteLine("A development child exited; stopping the entire application session."); return 1; }
             Thread.Sleep(100);
         }
@@ -96,6 +105,8 @@ public sealed class BlitzDevSession : IDisposable
         stopping = true; TerminateJobObject(job, 0); CloseHandle(job); job = IntPtr.Zero;
         foreach (IntPtr child in children) { WaitForSingleObject(child, 5000); CloseHandle(child); }
         children.Clear(); SetConsoleCtrlHandler(handler, false); parent.Dispose();
+        foreach (var owner in additionalOwners) owner.Dispose();
+        additionalOwners.Clear();
     }
     public static void Stop(string name)
     {

@@ -1,0 +1,84 @@
+﻿# Hostinger production deployment
+
+Deployment is not approved. Local Node 22 artifact verification passes; actual Hostinger MySQL, proxy topology, account paths and SMTP delivery remain unverified. No production database writes, deployment or push occurred.
+
+## Settings
+
+| Setting | Value |
+|---|---|
+| Website type | Existing Node.js Web App |
+| Framework | Nitro |
+| Node | 22.x |
+| Build | npm run build |
+| Output | .output |
+| Entry | server/index.mjs |
+| Root | ./ |
+| Domain | blitzelement.com |
+| Repository | digitalfuzztech/blitz-elements |
+
+npm ci and npm run build succeed. The ordinary build emits the actual native API handlers. Local startup is node .output/server/index.mjs. Nitro consumes runtime PORT/NITRO_PORT and HOST/NITRO_HOST; preserve the host-provided values ([Nitro Node documentation](https://nitro.build/deploy/runtimes/node)).
+
+## Runtime environment
+
+Set these through hPanel runtime environment, not VITE variables or build-only substitution. Examples contain no real credentials. DB_NAME is canonical; DB_DATABASE is an alias and conflicting values fail. DATABASE_URL may replace the database tuple, with conflicts rejected.
+
+    APP_ENV=production
+    APP_URL=https://blitzelement.com
+    APP_TIMEZONE=Asia/Kathmandu
+    DB_HOST=ACTUAL_HOSTINGER_MYSQL_HOST
+    DB_PORT=3306
+    DB_NAME=ACTUAL_PREFIXED_DATABASE
+    DB_USERNAME=ACTUAL_NON_ROOT_DATABASE_USER
+    DB_PASSWORD=PRIVATE_NONEMPTY_PASSWORD
+    MFA_ENCRYPTION_KEY=ORIGINAL_PRIVATE_BASE64_KEY
+    TRUSTED_PROXY_IPS=VERIFIED_EXACT_PROXY_PEER_IPS
+    SESSION_IDLE_SECONDS=1800
+    SESSION_ABSOLUTE_SECONDS=43200
+    REMEMBER_IDLE_SECONDS=604800
+    REMEMBER_ABSOLUTE_SECONDS=2592000
+    ADMIN_REMEMBER_IDLE_SECONDS=43200
+    ADMIN_REMEMBER_ABSOLUTE_SECONDS=604800
+    TRUST_ADMIN_ENABLED=0
+    TRUST_ADMIN_DAYS=7
+    TRUST_SUBSCRIBER_DAYS=30
+    MAIL_TRANSPORT=smtp
+    MAIL_HOST=smtp.hostinger.com
+    MAIL_PORT=465
+    MAIL_ENCRYPTION=ssl
+    MAIL_USERNAME=products@blitzelement.com
+    MAIL_PASSWORD=PRIVATE_SMTP_PASSWORD
+    MAIL_FROM=registration@blitzelement.com
+    MAIL_FROM_NAME="Blitz Elements Registration"
+    MAIL_REPLY_TO=products@blitzelement.com
+    MAIL_REPLY_TO_NAME="Blitz Elements"
+    MAIL_SENDER_CONFIRMED=1
+    MAIL_QUEUE_ENABLED=1
+    MAIL_TIMEOUT=30
+    MAIL_MAX_ATTEMPTS=5
+    MAIL_RETRY_DELAY_SECONDS=300
+
+MAIL_SENDER_CONFIRMED=1 is appropriate only after Hostinger authorizes registration@ as a sender for the authenticated account. Preserve the original MFA key because MFA and pending mail share encryption. DB_TLS_CA optionally selects a private MySQL CA file. UPLOAD_PATH must be a persistent private directory outside the deployed project for retained attachments. Legacy SESSION_PATH/MAIL_SPOOL_PATH/LOG_PATH are unnecessary for native production operation. Provider configuration remains dormant; no unfinished provider routes are enabled.
+
+Forwarded headers are accepted only when the socket peer belongs to TRUSTED_PROXY_IPS. Do not guess those addresses or use wildcards. Confirm actual hPanel proxy behavior before rollout; otherwise production HTTPS/host checks correctly reject requests.
+
+## Bounded mail scheduling
+
+[Hostinger's Node cron instructions](https://www.hostinger.com/support/how-to-run-cron-jobs-for-node-js-websites-at-hostinger/) document UTC scheduling, explicit environment loading, a 255-character command limit and a 30-minute cap. This plan uses short-lived CLI processing of at most 20 jobs per invocation. No persistent worker daemon or public setup/cron endpoint is required.
+
+After account verification and scheduling approval, add BLITZ_MAIL_WORKER_AUTHORIZED=1 to the private scheduler environment. Replace ACCOUNT with the real account, and verify the deployed script path:
+
+    /opt/alt/alt-nodejs22/root/bin/node --env-file=/home/ACCOUNT/domains/blitzelement.com/hbuilds/config/.env --experimental-strip-types /home/ACCOUNT/domains/blitzelement.com/hbuilds/current/nodejs/scripts/mail.mjs
+
+This is 217 characters for an account name like u123456789. Choose the frequency supported by the actual plan and anticipated backlog; start with every five minutes if supported. Commands run in UTC and do not inherit the web app environment automatically. The wrapper requires explicit authorization and dispatches the same guarded CLI. Confirm actual hPanel command/path and SSH availability before enabling it.
+
+## Approved rollout procedure
+
+1. Complete unresolved coverage in backend-migration-verification.md and verify actual proxy/SMTP/MySQL/account capabilities.
+2. Review the diff, immutable migrations, private runtime configuration and tested full backup. Obtain explicit push/deploy/production-write approval.
+3. Run configuration/connection/status commands privately. Apply migrations with exact target, --allow-write, --backup-confirmed and --production-approved as documented in database-migration-guide.md. Never put migration execution in npm build/startup.
+4. Provision administrators only if absent using admin-provisioning-guide.md; do not reset existing accounts. Keep pending jobs and encryption keys.
+5. Deploy the reviewed branch through the existing connected repository using unchanged settings. Verify anonymous JSON bootstrap, cookie flags, fresh administrator login/MFA, authorization denials, account security, administration, public SSR/assets/PDF and logout.
+6. Enable the approved bounded scheduler, inspect attempts/backlog and verify one controlled authorized recipient. Monitor sanitized errors and audit records.
+
+Rollback uses the previous application build and retained PHP reference where its prior runtime is available. The original Hostinger Node deployment did not execute PHP authentication, so reverting that artifact alone restores public pages, not working PHP authentication. Do not claim it as a working authentication fallback. Pause queue processing during rollback and preserve pending rows. Additive SQL tables remain; no automatic down migration or destructive recovery is allowed.
+

@@ -1,13 +1,12 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
-//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
-//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
-// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
-import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { defineConfig } from "./scripts/vite-config.ts";
 
 export default defineConfig({
+  // Hostinger production target. Release remains gated on complete backend parity.
+  nitro: { preset: "node-server" },
   vite: {
+    // Native secrets come from the private runtime loader. A retained legacy
+    // repository .env must not inject conflicting database aliases or keys.
+    envDir: process.env["BLITZ_LEGACY_PHP"] === "1" ? "." : false,
     plugins: [
       {
         name: "canonical-local-origin",
@@ -17,6 +16,13 @@ export default defineConfig({
             const port =
               typeof address === "object" && address ? address.port : 0;
             const host = req.headers.host ?? "";
+            if (
+              process.env["BLITZ_NODE_RUNTIME"] === "1" &&
+              process.env["APP_ENV"] === "test"
+            ) {
+              next();
+              return;
+            }
             const loopback = /^(?:localhost|127\.0\.0\.1):\d+$/.test(host);
             if (!loopback) {
               res.writeHead(421, { "Content-Type": "text/plain" });
@@ -27,6 +33,7 @@ export default defineConfig({
               process.env["BLITZ_LOCAL_PHP_PORT"] ?? "8083",
             );
             const isolated =
+              process.env["BLITZ_LEGACY_PHP"] === "1" &&
               port === 3002 &&
               backendPort !== 8082 &&
               backendPort !== 8083 &&
@@ -84,12 +91,15 @@ export default defineConfig({
     ],
     server: {
       host: "127.0.0.1",
-      proxy: {
-        "^/api(?:/|$)": {
-          target: `http://127.0.0.1:${Number(process.env["BLITZ_LOCAL_PHP_PORT"] ?? "8083")}`,
-          changeOrigin: false,
-        },
-      },
+      proxy:
+        process.env["BLITZ_LEGACY_PHP"] === "1"
+          ? {
+              "^/api(?:/|$)": {
+                target: `http://127.0.0.1:${Number(process.env["BLITZ_LOCAL_PHP_PORT"] ?? "8083")}`,
+                changeOrigin: false,
+              },
+            }
+          : {},
     },
   },
   tanstackStart: {
