@@ -1,5 +1,37 @@
 # Backend migration verification
 
+## Reverse-proxy correction — 2026-12-19
+
+The focused [Hostinger proxy runbook](hostinger-reverse-proxy-security.md)
+supersedes the older TCP-only deployment guidance. Node 22 production artifact
+tests verify raw IncomingMessage retention, exact-peer TCP forwarding, genuine
+TLS, spoofed URL/header rejection, protocol/host validation, verified client-IP
+requirements and rejection of an actual unverified Windows pipe. Linux socket
+proof is implemented but its positive integration branch cannot run on this
+Windows workstation (no installed WSL/Docker). Hostinger must confirm actual
+listener metadata, socket/ACL/group isolation and header overwrite on all ingress
+before enabling Unix mode. Production behavior has not been verified or deployed.
+
+Current focused results: 32/32 TypeScript tests, both strict typechecks, lint with
+zero errors/seven existing warnings, full/runtime npm audit with zero findings,
+224 PHP reference checks (no database/provider access), Node 22 build, production transport probes, and database-backed Chromium flows
+through a real controlled TLS proxy. Products-admin tests include activation,
+recovery/reset/contact verification, MFA, dashboard reads/writes, role boundaries,
+CSRF/logout, 49 public/portfolio routes, print/PDF/assets and two screen widths.
+Internal-admin tests include dashboard/security pages, products-role denials,
+remember-me, trusted-device lower assurance and fresh-MFA enforcement. Distinct
+real TLS socket clients have separate persistent rate-limit buckets, with no
+unknown-client bucket. Fixtures are confined to `blitz_typescript_migration_test`;
+no schema, owner/production account, encryption, dependency or UI changes.
+The existing session-authority artifact regression also passes for role/version,
+account/member/business suspension, expiry, revocation and single-use MFA.
+See the focused runbook for remaining host verification and reproduction commands.
+Final process audit for this correction: zero application/test/worker processes
+and zero listeners on 3001/3197/3198; a connection to localhost:3001 is refused.
+The verified development session was stopped through its existing owner/Job
+Object supervision; stale session metadata was removed. MariaDB remains running.
+No commit, push or deployment occurred.
+
 The approved controlled local cutover is complete: owner migrations 013/014 passed full private backup/restore and preservation checks, and npm run dev now starts native Node with Windows Job Object supervision. Production readiness/deployment remain unapproved. Actual owner password/MFA login is left for manual verification.
 
 See [controlled local cutover evidence](local-native-cutover-verification.md) for the backup location, restored database, 519 preserved records, process lifecycle results, configuration correction and handover. No production changes, commits or pushes occurred.
@@ -12,7 +44,7 @@ Final handover process audit: zero application listeners/processes/supervisors, 
 |---|---|
 | Baseline | 14 frontend tests; 220 PHP checks |
 | Earlier native checkpoint | 16 TypeScript tests |
-| Current npm test | 25 passed, zero failed |
+| Migration-checkpoint npm test | 25 passed, zero failed; proxy follow-up above: 32 passed |
 | PHP reference | 224 passed, no database/provider connections |
 | npm ci | Passed; 527 packages audited, zero findings |
 | Full/runtime npm audit | Zero reported vulnerabilities |

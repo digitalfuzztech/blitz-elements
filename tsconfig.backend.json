@@ -7,6 +7,7 @@
     "tests/password-compatibility.test.ts",
     "scripts/test-database-foundation.ts",
     "scripts/test-auth-artifact.ts",
+    "scripts/test-proxy-artifact.ts",
     "scripts/test-identity-foundation.ts",
     "scripts/test-completed-services.ts",
     "scripts/test-task-domain.ts",
@@ -20,7 +21,8 @@
     "scripts/export-native-owner-environment.ts",
     "scripts/verify-owner-preservation.ts",
     "scripts/inspect-owner-database.ts",
-    "tests/backend-foundation.test.ts"
+    "tests/backend-foundation.test.ts",
+    "tests/request-security.test.ts"
   ],
   "compilerOptions": { "types": ["node"] }
 }

@@ -15,10 +15,33 @@ import {
 import type { ResultSetHeader } from "mysql2/promise";
 import { publicPaths } from "./shared-hosting-routes.mjs";
 import { identityBrowser } from "./test-identity-browser.ts";
+import { testTlsProxy } from "./test-tls-proxy.ts";
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const httpsProxy = process.argv.includes("--https-proxy");
+let privateTestDirectory: string | undefined;
+const originalTestPath = process.env["BLITZ_TEST_CONFIG_FILE"];
+if (httpsProxy) {
+  // Validate the original exact isolated database tuple BEFORE copying it.
+  testConfiguration();
+  privateTestDirectory = mkdtempSync(join(tmpdir(), "blitz-https-fixture-"));
+  const path = join(privateTestDirectory, "test.json");
+  writeFileSync(
+    path,
+    JSON.stringify({
+      ...JSON.parse(readFileSync(originalTestPath!, "utf8")),
+      APP_URL: "https://localhost:3198",
+    }),
+    { mode: 0o600 },
+  );
+  process.env["BLITZ_TEST_CONFIG_FILE"] = path;
+}
 
 const config = testConfiguration();
 const base = config.origin;
-const port = new URL(base).port;
+const port = httpsProxy ? "3197" : new URL(base).port;
 const key = Buffer.alloc(32, 7).toString("base64"); // Dedicated non-production fixture key.
 const nonce = Buffer.alloc(24, 9);
 const plaintext = "MFA compatibility fixture";
@@ -142,9 +165,10 @@ const child = spawn(
         : {}),
       MFA_ENCRYPTION_KEY: key,
       BLITZ_NODE_RUNTIME: "1",
-      HOST: "127.0.0.1",
+      ...(httpsProxy ? { TRUSTED_PROXY_IPS: "::1" } : {}),
+      HOST: httpsProxy ? "::1" : "127.0.0.1",
       PORT: port,
-      NITRO_HOST: "127.0.0.1",
+      NITRO_HOST: httpsProxy ? "::1" : "127.0.0.1",
       NITRO_PORT: port,
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -157,12 +181,19 @@ child.stdout.on("data", (b) => {
 child.stderr.on("data", (b) => {
   output += String(b);
 });
+let proxy: Awaited<ReturnType<typeof testTlsProxy>> | undefined;
 try {
+  if (httpsProxy)
+    proxy = await testTlsProxy({ hostname: "::1", port: Number(port) });
   let ready = false;
   for (let i = 0; i < 100; i++) {
     if (child.exitCode !== null) throw new Error(output);
     try {
-      await fetch(base);
+      const response = proxy
+        ? await proxy.get("/api/v1/auth/session")
+        : await fetch(base);
+      if (proxy && response.status !== 200)
+        throw Error("HTTPS fixture not ready");
       ready = true;
       break;
     } catch {
@@ -172,13 +203,35 @@ try {
   assert.ok(ready, "server starts");
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ ignoreHTTPSErrors: httpsProxy });
+    if (proxy) {
+      const spoof = await proxy.get("/api/v1/auth/session", {
+        "x-forwarded-proto": "http",
+        "x-forwarded-for": "203.0.113.99",
+        "x-forwarded-host": "evil.invalid",
+      });
+      assert.equal(
+        spoof.status,
+        200,
+        "controlled TLS proxy overwrites untrusted client forwarding metadata",
+      );
+      console.log(
+        "PASS: real TLS proxy, strict HTTPS origin, verified raw Node peer and overwritten external forwarding headers.",
+      );
+    }
     // tsx preserves nested function names with an esbuild helper. Supply it only
     // in the test page when serializing those callbacks through Playwright.
     await page.addInitScript("globalThis.__name = (fn) => fn;");
     if (process.argv.includes("--identity"))
       await identityBrowser(page, config, key);
     if (process.argv.includes("--public")) {
+      const readPublic = async (path: string) => {
+        if (!proxy) return fetch(base + path);
+        const response = await proxy.get(path);
+        return new Response(new Uint8Array(response.buffer), {
+          status: response.status,
+        });
+      };
       const failedAssets = new Set<string>();
       page.on("response", (response) => {
         const url = new URL(response.url());
@@ -190,14 +243,14 @@ try {
           failedAssets.add(url.pathname);
       });
       for (const path of [...publicPaths, "/portfolio/print"]) {
-        const response = await fetch(base + path);
+        const response = await readPublic(path);
         assert.equal(response.status, 200, path);
         const html = await response.text();
         assert.match(html, /<title>/, path + " title");
         assert.match(html, /<h1[\s>]/, path + " heading");
       }
-      const pdf = await fetch(
-        base + "/downloads/Blitz-Elements-Company-Portfolio.pdf",
+      const pdf = await readPublic(
+        "/downloads/Blitz-Elements-Company-Portfolio.pdf",
       );
       assert.equal(pdf.status, 200);
       assert.equal(
@@ -206,7 +259,7 @@ try {
           .toString(),
         "%PDF-",
       );
-      assert.equal((await fetch(base + "/not-a-real-route")).status, 404);
+      assert.equal((await readPublic("/not-a-real-route")).status, 404);
       for (const width of [390, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(base + "/");
@@ -289,6 +342,11 @@ try {
     );
     assert.equal(result.status, 200);
     if (process.argv.includes("--peer")) {
+      if (proxy)
+        assert.equal(
+          (await proxy.get("/api/v1/auth/session", {}, "127.0.0.2")).status,
+          200,
+        );
       const probe = database(config);
       const client = await probe.connection();
       try {
@@ -301,6 +359,27 @@ try {
           rows.length,
           "Node peer metadata reaches the API security boundary",
         );
+        if (proxy) {
+          const [second] = await client.execute<
+            import("mysql2/promise").RowDataPacket[]
+          >("SELECT attempts FROM be_rate_limits WHERE bucket=?", [
+            digest("node-anonymous-bootstrap|127.0.0.2"),
+          ]);
+          assert.ok(
+            second.length,
+            "a second genuine TLS socket client has its own persisted rate-limit bucket",
+          );
+          const [unknown] = await client.execute<
+            import("mysql2/promise").RowDataPacket[]
+          >("SELECT attempts FROM be_rate_limits WHERE bucket=?", [
+            digest("node-anonymous-bootstrap|unknown"),
+          ]);
+          assert.equal(
+            unknown.length,
+            0,
+            "no shared unknown client rate-limit bucket",
+          );
+        }
       } finally {
         client.release();
         await probe.close();
@@ -808,4 +887,9 @@ try {
 } finally {
   child.kill();
   if (child.exitCode === null) await once(child, "exit");
+  await proxy?.close();
+  if (privateTestDirectory)
+    rmSync(privateTestDirectory, { recursive: true, force: true });
+  if (originalTestPath)
+    process.env["BLITZ_TEST_CONFIG_FILE"] = originalTestPath;
 }

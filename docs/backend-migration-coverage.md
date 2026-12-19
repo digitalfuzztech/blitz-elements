@@ -1,5 +1,17 @@
 # Backend migration coverage
 
+Reverse-proxy follow-up (2026-12-19): native request security now verifies the raw
+Node transport, retaining exact-IP TCP trust and adding an opt-in Linux Unix
+socket proof with listener/path/permissions and explicit operator confirmation.
+HTTPS, canonical origin, CSRF/cookies and all role/tenant boundaries remain in
+force. Tests cover malformed/spoofed headers, missing peer/client metadata,
+Unix permission policy, bounded sanitized diagnostics, Node 22 TCP/TLS artifact
+probes, actual untrusted Windows pipes, and real isolated-database browser flows
+for both administrator roles over TLS. Positive Linux socket execution and actual
+Hostinger proxy isolation/header sanitization remain blocked on the hosting
+environment; Unix trust must stay disabled until confirmed. See
+[proxy compatibility and verification](hostinger-reverse-proxy-security.md).
+
 Controlled local cutover: approved owner migrations 013/014 applied after full backup/restore verification. All 14 ledgers and original records verified; npm run dev now selects native Node with Windows Job Object containment. Actual owner password/MFA login remains manual. Production changes remain unapproved.
 
 Generated from current source by `node scripts/audit-backend.mjs`. Partial implementations do not imply full method parity.

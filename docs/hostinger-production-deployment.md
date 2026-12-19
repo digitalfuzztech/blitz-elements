@@ -61,7 +61,7 @@ Set these through hPanel runtime environment, not VITE variables or build-only s
 
 MAIL_SENDER_CONFIRMED=1 is appropriate only after Hostinger authorizes registration@ as a sender for the authenticated account. Preserve the original MFA key because MFA and pending mail share encryption. DB_TLS_CA optionally selects a private MySQL CA file. UPLOAD_PATH must be a persistent private directory outside the deployed project for retained attachments. Legacy SESSION_PATH/MAIL_SPOOL_PATH/LOG_PATH are unnecessary for native production operation. Provider configuration remains dormant; no unfinished provider routes are enabled.
 
-Forwarded headers are accepted only when the socket peer belongs to TRUSTED_PROXY_IPS. Do not guess those addresses or use wildcards. Confirm actual hPanel proxy behavior before rollout; otherwise production HTTPS/host checks correctly reject requests.
+Forwarded headers require an exact TCP peer in TRUSTED_PROXY_IPS, or explicitly verified Linux Unix-socket transport. Do not guess addresses or enable Unix trust from an absent peer alone. Follow the [reverse-proxy diagnostic and verification runbook](hostinger-reverse-proxy-security.md) before configuring either mode. In particular, a socket listener banner does not establish proxy exclusivity or header sanitization.
 
 ## Bounded mail scheduling
 
