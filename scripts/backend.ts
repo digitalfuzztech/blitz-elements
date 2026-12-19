@@ -1,4 +1,10 @@
 import { configuration } from "../src/backend/config.ts";
+import {
+  randomHex,
+  passwordHash,
+  passwordVerify,
+  passwordNeedsRehash,
+} from "../src/backend/crypto.ts";
 import { loadNativeEnvironment } from "./native-environment.mjs";
 import { database } from "../src/backend/database.ts";
 import { deliverOne } from "../src/backend/mail.ts";
@@ -22,10 +28,27 @@ import {
 const [command, ...flags] = process.argv.slice(2);
 loadNativeEnvironment();
 try {
-  if (command === "migrations:plan")
+  if (command === "crypto:check") {
+    const password = randomHex(),
+      hash = await passwordHash(password);
+    if (
+      passwordNeedsRehash(hash) ||
+      !(await passwordVerify(hash, password)) ||
+      (await passwordVerify(hash, password + "wrong"))
+    )
+      throw Error("Password compatibility check failed.");
+    console.log(
+      "Portable Argon2id check passed: v=19, m=65536 KiB, t=3, p=1. No database accessed.",
+    );
+  } else if (command === "migrations:plan")
     console.log(JSON.stringify(await migrationPlan(), null, 2));
   else {
-    const config = configuration();
+    const config =
+      process.env["APP_ENV"] === "test" &&
+      process.env["BLITZ_MIGRATION_TEST_AUTHORIZED"] === "1" &&
+      flags.includes("--isolated-test-approved")
+        ? (await import("./migration-test-config.ts")).testConfiguration()
+        : configuration();
     const supported = [
       "config:check",
       "db:check",

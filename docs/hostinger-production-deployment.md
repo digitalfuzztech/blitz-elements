@@ -2,6 +2,8 @@
 
 Deployment is not approved. Local Node 22 artifact verification passes; actual Hostinger MySQL, proxy topology, account paths and SMTP delivery remain unverified. No production database writes, deployment or push occurred.
 
+Argon2/glibc update: native node-argon2 is replaced by portable hash-wasm in bounded Node workers. npm run build now also packages plain-JavaScript private operator tools under server/operators inside .output. See [compatibility results](hostinger-argon2-compatibility.md) and [empty-database initialization](hostinger-production-initialization.md). The following historical paths must be resolved against the actual deployed artifact, not a presumed source checkout.
+
 ## Settings
 
 | Setting | Value |
@@ -67,9 +69,9 @@ Forwarded headers are accepted only when the socket peer belongs to TRUSTED_PROX
 
 After account verification and scheduling approval, add BLITZ_MAIL_WORKER_AUTHORIZED=1 to the private scheduler environment. Replace ACCOUNT with the real account, and verify the deployed script path:
 
-    /opt/alt/alt-nodejs22/root/bin/node --env-file=/home/ACCOUNT/domains/blitzelement.com/hbuilds/config/.env --experimental-strip-types /home/ACCOUNT/domains/blitzelement.com/hbuilds/current/nodejs/scripts/mail.mjs
+    ACTUAL_NODE22_EXECUTABLE --env-file=ACTUAL_PRIVATE_ENV ACTUAL_ARTIFACT_ROOT/server/operators/mail.mjs
 
-This is 217 characters for an account name like u123456789. Choose the frequency supported by the actual plan and anticipated backlog; start with every five minutes if supported. Commands run in UTC and do not inherit the web app environment automatically. The wrapper requires explicit authorization and dispatches the same guarded CLI. Confirm actual hPanel command/path and SSH availability before enabling it.
+Copy the actual Node executable and artifact/private-env paths from hPanel and ensure the final command is at most 255 characters. Choose a supported frequency for the actual backlog. Commands use UTC and do not inherit the web app environment automatically. The wrapper requires explicit authorization. No TypeScript strip flag is needed for the packaged .mjs tool. Confirm actual hPanel command/path and SSH availability before enabling it.
 
 ## Approved rollout procedure
 

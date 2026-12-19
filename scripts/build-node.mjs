@@ -10,6 +10,14 @@ const child = spawn(
 child.on("error", () => {
   process.exitCode = 1;
 });
-child.on("exit", (code) => {
+child.on("exit", async (code) => {
   process.exitCode = code ?? 1;
+  if (code === 0) {
+    try {
+      await import("./package-native-runtime.mjs");
+    } catch {
+      console.error("Native runtime packaging failed.");
+      process.exitCode = 1;
+    }
+  }
 });

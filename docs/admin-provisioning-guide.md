@@ -2,6 +2,8 @@
 
 Preserve admin@blitzelement.com as internal_admin with /admin/internal and products@blitzelement.com as products_admin with /admin/products. Internal administrators do not gain products permissions. Existing accounts are reused without resetting passwords, MFA, contacts or roles; conflicting identities fail for operator review.
 
+For Hostinger's artifact-only publication, use [the packaged operator initialization procedure](hostinger-production-initialization.md). Its server/operators/*.mjs commands replace the source scripts/backend.ts paths below on that host; no TypeScript loader/source checkout is required.
+
 ## Production invitation activation
 
 After production-write approval, with the actual prefixed database and private runtime file:

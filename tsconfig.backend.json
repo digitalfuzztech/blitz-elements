@@ -3,6 +3,8 @@
   "include": [
     "src/backend/**/*.ts",
     "scripts/backend.ts",
+    "scripts/test-packaged-operators.ts",
+    "tests/password-compatibility.test.ts",
     "scripts/test-database-foundation.ts",
     "scripts/test-auth-artifact.ts",
     "scripts/test-identity-foundation.ts",

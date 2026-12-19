@@ -2,7 +2,7 @@
 
 Native API requests enter src/server.ts before TanStack SSR and dispatch through src/backend/api.server.ts. The framework server-only boundary prevents client imports. React 19, TanStack Start/Router, Nitro, Vite, Tailwind and existing UI routes remain. The production target is Node 22, with one HTTP server and same-origin APIs.
 
-Verified installed versions: React 19.2.8, TanStack Start 1.170.1, Router 1.171.0, Nitro 3.0.261211-rc, Vite 8.4.4, Tailwind 4.3.3, mysql2 3.27.0, Argon2 0.45.3, bcryptjs 3.0.3, libsodium-wrappers 0.8.4, otplib 13.6.0, Nodemailer 10.6.7, Zod 4.6.7 and file-type 22.4.0. package-lock.json records the complete graph; Nitro remains a prerelease dependency.
+Verified installed versions: React 19.2.8, TanStack Start 1.170.1, Router 1.171.0, Nitro 3.0.261211-rc, Vite 8.4.4, Tailwind 4.3.3, mysql2 3.27.0, hash-wasm 4.13.0 (Argon2id in bounded Node workers), bcryptjs 3.0.3, libsodium-wrappers 0.8.4, otplib 13.6.0, Nodemailer 10.6.7, Zod 4.6.7 and file-type 22.4.0. Native node-argon2 was removed for CloudLinux compatibility; see hostinger-argon2-compatibility.md. package-lock.json records the complete graph; Nitro remains a prerelease dependency.
 
 ## Modules
 

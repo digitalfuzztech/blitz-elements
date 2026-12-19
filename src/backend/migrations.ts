@@ -1,9 +1,13 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 
 export async function migrationPlan() {
-  const directory = new URL("../../backend/migrations/", import.meta.url);
+  const packaged = new URL("./migrations/", import.meta.url);
+  const directory = existsSync(packaged)
+    ? packaged
+    : new URL("../../backend/migrations/", import.meta.url);
   const files = (await readdir(directory))
     .filter((name) => /^\d+_[a-z_]+\.sql$/.test(name))
     .sort();

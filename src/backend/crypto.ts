@@ -1,44 +1,58 @@
-import argon2 from "argon2";
 import sodium from "libsodium-wrappers";
-import bcrypt from "bcryptjs";
 import { randomBytes, createHash } from "node:crypto";
+import {
+  passwordPolicy,
+  parseArgon2id,
+  validPassword,
+  validBcryptHash,
+} from "./password-policy.ts";
+import { passwordWork } from "./password-work.ts";
 export const randomHex = (bytes = 32) => randomBytes(bytes).toString("hex");
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
-export const passwordHash = (value: string) =>
-  argon2.hash(value, {
-    type: argon2.argon2id,
-    memoryCost: 65536,
-    timeCost: 3,
-    parallelism: 1,
+export async function passwordHash(value: string): Promise<string> {
+  if (!validPassword(value)) throw Error("Invalid password input.");
+  const result = await passwordWork({
+    kind: "hash",
+    password: Buffer.from(value, "utf8"),
+    memory: passwordPolicy.memory,
+    iterations: passwordPolicy.iterations,
+    parallelism: passwordPolicy.parallelism,
   });
+  if (typeof result !== "string" || !parseArgon2id(result))
+    throw Error("Password hashing unavailable.");
+  return result;
+}
 export function passwordNeedsRehash(hash: string) {
-  try {
-    return (
-      !hash.startsWith("$argon2id$") ||
-      argon2.needsRehash(hash, {
-        memoryCost: 65536,
-        timeCost: 3,
-        parallelism: 1,
-      })
-    );
-  } catch {
-    return true;
-  }
+  // Preserve stronger supported records instead of downgrading costs on login.
+  const parsed = parseArgon2id(hash);
+  return (
+    !parsed ||
+    parsed.memory < passwordPolicy.memory ||
+    parsed.iterations < passwordPolicy.iterations ||
+    parsed.expected.length < passwordPolicy.hashBytes ||
+    parsed.salt.length < passwordPolicy.saltBytes
+  );
 }
 export async function passwordVerify(hash: string, password: unknown) {
-  if (
-    typeof password !== "string" ||
-    Buffer.byteLength(password) > 1024 ||
-    password.includes("\0")
-  )
-    return false;
-  try {
-    if (/^\$2[aby]\$/.test(hash)) return await bcrypt.compare(password, hash);
-    return await argon2.verify(hash, password);
-  } catch {
-    return false;
-  }
+  if (!validPassword(password)) return false;
+  if (validBcryptHash(hash))
+    return (
+      (await passwordWork({
+        kind: "bcrypt",
+        hash,
+        password: Buffer.from(password, "utf8"),
+      })) === true
+    );
+  const parsed = parseArgon2id(hash);
+  if (!parsed) return false;
+  return (
+    (await passwordWork({
+      kind: "verify",
+      password: Buffer.from(password, "utf8"),
+      ...parsed,
+    })) === true
+  );
 }
 function key(value: string) {
   const bytes = Buffer.from(value, "base64");

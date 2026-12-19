@@ -17,6 +17,7 @@ if (!inside.startsWith("..") && !isAbsolute(inside))
 const request = JSON.parse(await readFile(resolved, "utf8"));
 const allowed = [
   "config:check",
+  "crypto:check",
   "db:check",
   "migrations:plan",
   "migrations:status",
