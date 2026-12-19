@@ -4,14 +4,14 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
+    "dev": "powershell -NoProfile -File scripts/dev-foundation.ps1",
     "build": "vite build",
     "build:shared-hosting": "vite build --config vite.shared-hosting.config.ts && node scripts/package-shared-hosting.mjs",
     "preview:shared-hosting": "node scripts/preview-shared-hosting.mjs",
     "test:shared-hosting": "node scripts/test-shared-hosting.mjs",
     "package:deployment": "node scripts/package-deployment.mjs",
     "test:backend": "php backend/tests/run.php && node scripts/test-backend-http.mjs",
-    "preview:php": "php -S 127.0.0.1:8081 -t dist/shared-hosting backend/bin/dev-router.php",
+    "preview:php": "powershell -NoProfile -File scripts/dev-foundation.ps1",
     "build:dev": "vite build --mode development",
     "preview": "wrangler dev --config .output/server/wrangler.json --local --compatibility-date 2026-10-06",
     "lint": "eslint .",
@@ -25,7 +25,8 @@
     "test:foundation": "php backend/tests/foundation-migrations.php --isolated-data-approved && php backend/tests/foundation.php --isolated-data-approved && php backend/tests/foundation-negative.php --isolated-data-approved && php backend/tests/foundation-concurrency.php --isolated-data-approved",
     "test:foundation:browser": "node scripts/test-foundation-browser.mjs",
     "test:phase2": "php backend/tests/phase2.php --isolated-data-approved",
-    "test:phase2:browser": "node scripts/test-phase2-browser.mjs"
+    "test:phase2:browser": "node scripts/test-phase2-browser.mjs",
+    "dev:vite": "vite dev"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

@@ -1,3 +1,4 @@
+import { readAuthenticationSession } from "./auth-session";
 import { useSyncExternalStore } from "react";
 import type { AuthState } from "./central-auth";
 let snapshot: AuthState | undefined;
@@ -18,27 +19,17 @@ export function sessionDestination(state: AuthState | undefined): string {
   return "/login";
 }
 let generation = 0;
-let controller: AbortController | undefined;
 export function refreshPublicSession(force = false): Promise<void> {
   if (inflight && !force) return inflight;
   if (!force && snapshot && Date.now() - checked < 15000)
     return Promise.resolve();
   const version = ++generation;
   if (force) {
-    controller?.abort();
     snapshot = undefined;
     listeners.forEach((f) => f());
   }
-  controller = new AbortController();
-  inflight = fetch("/api/v1/auth/session", {
-    credentials: "same-origin",
-    cache: "no-store",
-    signal: controller.signal,
-    headers: { Accept: "application/json" },
-  })
-    .then(async (r) => {
-      if (!r.ok) throw new Error("Session unavailable");
-      const result = (await r.json()) as AuthState;
+  inflight = readAuthenticationSession()
+    .then((result) => {
       if (version === generation) {
         snapshot = result;
         checked = Date.now();

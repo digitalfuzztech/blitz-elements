@@ -93,7 +93,10 @@ export function AuthPage({ mode, role }: { mode: Mode; role?: string }) {
   useEffect(() => {
     load().catch((e) => setMessage(e.message));
   }, [load]);
+  const submitting = useRef(false);
   async function run(action: () => Promise<void>) {
+    if (submitting.current) return;
+    submitting.current = true;
     setBusy(true);
     setMessage("");
     try {
@@ -103,6 +106,7 @@ export function AuthPage({ mode, role }: { mode: Mode; role?: string }) {
         e instanceof Error ? e.message : "Unable to complete this request.",
       );
     } finally {
+      submitting.current = false;
       setBusy(false);
     }
   }

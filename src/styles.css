@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./brand-fonts.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -397,59 +398,234 @@
   }
 }
 
-/* Document-entry branding; readiness is hydration, never a browser security check. */
+/* Document entry only: indeterminate energy, never browser verification or fake progress. */
 #blitz-app-loader {
   position: fixed;
   inset: 0;
   z-index: 9999;
   display: grid;
   place-items: center;
-  background: #101b33;
+  background:
+    radial-gradient(ellipse 34% 30% at 12% 91%, #ffb24d17, transparent 76%),
+    radial-gradient(
+      ellipse 67% 71% at -2% 108%,
+      var(--brand-dark) 0%,
+      #101b33 19%,
+      #9da6b3 39%,
+      #eef0f3 56%,
+      transparent 74%
+    ),
+    linear-gradient(125deg, #fff 42%, #fffdf9 79%, #fff);
   opacity: 1;
-  transition: opacity 180ms ease;
+  visibility: visible;
+  transition:
+    opacity 160ms ease,
+    visibility 0s 160ms;
   animation: blitz-loader-failsafe 0s 8s forwards;
-  pointer-events: none;
+  touch-action: none;
+  overscroll-behavior: contain;
 }
-#blitz-app-loader img {
+#blitz-app-loader .blitz-loader-watermark {
+  position: absolute;
+  right: -14vmin;
+  top: 6%;
+  width: min(90vmin, 1000px);
+  height: auto;
+  max-width: none;
+  opacity: 0.045;
+  pointer-events: none;
   object-fit: contain;
-  animation: blitz-illuminate 180ms ease-out both;
-  filter: drop-shadow(0 0 16px #ff7a1a35);
+  transform: rotate(-10deg);
+}
+@media (max-width: 639px) {
+  #blitz-app-loader .blitz-loader-watermark {
+    width: 100vw;
+    right: -32vw;
+    top: 14%;
+  }
+}
+.blitz-loader-composition {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  transform: translateY(-3vh);
+  max-width: 90vw;
+}
+#blitz-app-loader .blitz-loader-mark {
+  display: block;
+  width: clamp(132px, 15vw, 180px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  animation: blitz-ignite 760ms ease-out both;
+}
+#blitz-app-loader .blitz-loader-mark[hidden] {
+  display: none;
+}
+.blitz-loader-name {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--brand-dark);
+  margin: 0;
+}
+.blitz-energy {
+  position: relative;
+  width: clamp(180px, 24vw, 300px);
+  height: 12px;
+  overflow: hidden;
+}
+.blitz-energy::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0;
+  background: linear-gradient(90deg, #dadde1, #eee9e2);
+  border-radius: 1px;
+}
+.blitz-energy-pulse {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 44%;
+  background: linear-gradient(
+    90deg,
+    #ff6a0060,
+    var(--brand-orange) 45%,
+    #ffba51
+  );
+  clip-path: polygon(
+    0 38%,
+    85% 38%,
+    82% 16%,
+    100% 47%,
+    86% 82%,
+    88% 62%,
+    0 62%
+  );
+  filter: drop-shadow(0 0 3px #ff8a3050);
+  animation: blitz-energy-travel 1300ms cubic-bezier(0.45, 0, 0.3, 1) infinite;
 }
 #blitz-app-loader[data-ready="true"] {
   opacity: 0;
   visibility: hidden;
-  transition:
-    opacity 180ms ease 100ms,
-    visibility 0s 280ms;
+  pointer-events: none;
 }
-@keyframes blitz-illuminate {
+#blitz-app-loader[data-ready="true"] .blitz-loader-mark {
+  animation: blitz-energized 160ms ease-out both;
+}
+#blitz-app-loader[data-ready="true"] .blitz-energy-pulse {
+  width: 100%;
+  animation: blitz-energy-finish 200ms ease-out both;
+  clip-path: none;
+  inset: 4px 0;
+  height: 4px;
+}
+html:has(#blitz-app-loader[data-ready="false"]),
+body:has(#blitz-app-loader[data-ready="false"]) {
+  overflow: hidden;
+  animation: blitz-scroll-release 0s 8s forwards;
+}
+@keyframes blitz-ignite {
   0% {
-    opacity: 0.45;
-    filter: brightness(0.65);
+    opacity: 0.3;
+    transform: scale(0.97);
   }
   20% {
-    opacity: 0.6;
+    opacity: 0.65;
   }
-  30% {
-    opacity: 0.52;
+  32% {
+    opacity: 0.5;
+  }
+  55% {
+    filter: drop-shadow(0 0 6px #ffab2725);
+    opacity: 0.85;
+  }
+  68% {
+    opacity: 0.76;
   }
   100% {
     opacity: 1;
-    filter: brightness(1.05) drop-shadow(0 0 16px #ff7a1a45);
+    transform: scale(1);
+  }
+}
+@keyframes blitz-energized {
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 10px #ff9a2430);
+  }
+}
+@keyframes blitz-energy-travel {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(230%);
+    opacity: 0;
+  }
+}
+@keyframes blitz-energy-finish {
+  from {
+    opacity: 0.7;
+    transform: scaleX(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
   }
 }
 @keyframes blitz-loader-failsafe {
   to {
     opacity: 0;
     visibility: hidden;
+    pointer-events: none;
+  }
+}
+@keyframes blitz-scroll-release {
+  to {
+    overflow: visible;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #blitz-app-loader img {
+  #blitz-app-loader .blitz-loader-mark,
+  .blitz-energy-pulse {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  #blitz-app-loader[data-ready="true"] .blitz-loader-mark,
+  #blitz-app-loader[data-ready="true"] .blitz-energy-pulse {
     animation: none;
   }
-  #blitz-app-loader {
+  #blitz-app-loader,
+  #blitz-app-loader[data-ready="true"] {
     transition: none;
+  }
+  .blitz-energy-pulse {
+    inset: 4px 0;
+    height: 4px;
+    width: 100%;
+    clip-path: none;
+  }
+}
+@media print {
+  #blitz-app-loader {
+    display: none !important;
+  }
+  html,
+  body {
+    overflow: visible !important;
+    animation: none !important;
   }
 }
 @media (max-width: 639px) {

@@ -287,7 +287,7 @@ export function AdministrationPage({
       <aside
         className={`fixed inset-y-0 left-0 z-30 hidden overflow-y-auto bg-[#101b33] p-4 lg:block ${collapsed ? "w-24" : "w-64"}`}
       >
-        <Logo variant="dark" compact={collapsed} />
+        <Logo variant="dark-background" compact={collapsed} />
         <p className="mb-5 mt-4 text-xs font-semibold uppercase tracking-wider text-slate-400">
           {collapsed
             ? "Admin"
@@ -811,7 +811,7 @@ export function AdministrationPage({
       </div>
       <Dialog open={mobile} onOpenChange={setMobile}>
         <DialogContent className="max-h-[90dvh] overflow-y-auto border-slate-700 bg-[#101b33] text-white">
-          <Logo variant="dark" />
+          <Logo variant="dark-background" />
           <DialogTitle>Administration navigation</DialogTitle>
           <DialogDescription className="text-slate-300">
             Authorized workspace modules

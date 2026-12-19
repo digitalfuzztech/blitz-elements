@@ -52,6 +52,8 @@ export default function ScreenshotGallery({
           Close preview
         </button>
         <img
+          loading="lazy"
+          decoding="async"
           src={asset("/projects/" + slug + "/" + device + ".webp")}
           alt={name + " expanded " + device + " interface"}
         />

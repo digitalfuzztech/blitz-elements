@@ -1,3 +1,9 @@
+import {
+  readAuthenticationSession,
+  invalidateAuthenticationObservation,
+  decodeAuthenticationResponse,
+  AuthenticationError,
+} from "./auth-session.ts";
 export type AuthContext = {
   userId: string;
   accountStatus: string;
@@ -28,38 +34,70 @@ export async function authRequest<T>(
   path: string,
   data?: Record<string, unknown>,
 ): Promise<T> {
-  let csrf = "";
-  if (data) {
-    const response = await fetch("/api/v1/auth/session", {
-      credentials: "same-origin",
-      cache: "no-store",
-    });
-    if (!response.ok) throw new Error("The account service is unavailable.");
-    csrf = (await response.json()).csrfToken;
-  }
-  const response = await fetch("/api/v1" + path, {
-    method: data ? "POST" : "GET",
-    credentials: "same-origin",
-    cache: "no-store",
-    headers: data
-      ? { "Content-Type": "application/json", "X-CSRF-Token": csrf }
-      : { Accept: "application/json" },
-    ...(data ? { body: JSON.stringify(data) } : {}),
-  });
-  const body = await response.json();
-  if (
-    response.status === 401 ||
-    (data &&
-      /^\/(?:auth\/|account\/(?:password|mfa|sessions|trusted))/.test(path))
-  ) {
-    window.dispatchEvent(new Event("blitz-session-changed"));
-    if (typeof BroadcastChannel !== "undefined") {
-      const channel = new BroadcastChannel("blitz-session-events");
-      channel.postMessage("session-changed");
-      channel.close();
+  if (!data && path === "/auth/session")
+    return readAuthenticationSession() as Promise<T>;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const state = data ? await readAuthenticationSession() : undefined;
+    let response: Response;
+    try {
+      response = await fetch("/api/v1" + path, {
+        method: data ? "POST" : "GET",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: data
+          ? {
+              "Content-Type": "application/json",
+              "X-CSRF-Token": state!.csrfToken,
+            }
+          : { Accept: "application/json" },
+        ...(data ? { body: JSON.stringify(data) } : {}),
+      });
+    } catch {
+      throw new AuthenticationError(
+        0,
+        "network_failure",
+        "Unable to connect. Check your internet connection and try again.",
+      );
+    }
+    try {
+      const body = await decodeAuthenticationResponse(response);
+      if (
+        data &&
+        /^\/(?:auth\/|account\/(?:password|mfa|sessions|trusted))/.test(path)
+      ) {
+        invalidateAuthenticationObservation();
+        window.dispatchEvent(new Event("blitz-session-changed"));
+        if (typeof BroadcastChannel !== "undefined") {
+          const channel = new BroadcastChannel("blitz-session-events");
+          channel.postMessage("session-changed");
+          channel.close();
+        }
+      }
+      return body as T;
+    } catch (error) {
+      if (error instanceof AuthenticationError) {
+        // Only CSRF-rejected login is safe to retry: the backend has not authenticated or mutated it.
+        if (
+          path === "/auth/login" &&
+          error.code === "csrf_failed" &&
+          attempt === 0
+        ) {
+          invalidateAuthenticationObservation();
+          continue;
+        }
+        if (
+          ["session_expired", "authentication_required"].includes(error.code)
+        ) {
+          invalidateAuthenticationObservation();
+          window.dispatchEvent(new Event("blitz-session-changed"));
+        }
+      }
+      throw error;
     }
   }
-  if (!response.ok)
-    throw new Error(body.error?.message ?? "Unable to complete this request.");
-  return body as T;
+  throw new AuthenticationError(
+    403,
+    "csrf_failed",
+    "Your session has expired. Please try again.",
+  );
 }

@@ -5,7 +5,7 @@ export function AuthLayout() {
   return (
     <div className="min-h-dvh bg-[#faf9f6] lg:grid lg:grid-cols-[45%_55%]">
       <aside className="relative overflow-hidden bg-[#101b33] px-6 py-5 text-white sm:px-10 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:px-12 lg:py-10 xl:px-16">
-        <Logo variant="dark" />
+        <Logo variant="dark-background" className="h-28 w-28 lg:h-40 lg:w-40" />
         <div
           aria-hidden
           className="pointer-events-none absolute -bottom-48 -right-48 hidden h-[600px] w-[600px] rounded-full border border-white/10 lg:block"
@@ -53,7 +53,7 @@ export function AuthLayout() {
           reserved.
         </p>
       </aside>
-      <section className="relative flex min-h-[calc(100dvh-184px)] flex-col lg:min-h-dvh">
+      <section className="relative flex min-h-[calc(100dvh-152px)] flex-col lg:min-h-dvh">
         <header className="px-6 py-5 text-sm sm:px-10 lg:px-12 lg:py-8">
           <Link
             to="/"

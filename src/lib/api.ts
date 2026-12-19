@@ -1,3 +1,4 @@
+import { readAuthenticationSession } from "./auth-session.ts";
 import type { AccessContext } from "./route-access";
 
 export type SessionData = {
@@ -125,7 +126,15 @@ export async function getSession(force = false): Promise<SessionData> {
   if (force) clearSession();
   if (session) return selected(session);
   if (!pending)
-    pending = api<Omit<SessionData, "available">>("/auth/session")
+    pending = readAuthenticationSession()
+      .then((data) => {
+        const legacy = data as typeof data & Partial<SessionData>;
+        return {
+          access: legacy.access ?? ({ status: "anonymous" } as AccessContext),
+          user: legacy.user ?? null,
+          csrfToken: data.csrfToken,
+        };
+      })
       .then((data) => (session = { ...data, available: true }))
       .catch(() => ({
         access: { status: "unconfigured" } as AccessContext,

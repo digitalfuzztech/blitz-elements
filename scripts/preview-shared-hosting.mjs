@@ -21,6 +21,8 @@ const types = {
   ".svg": "image/svg+xml",
   ".txt": "text/plain",
   ".woff2": "font/woff2",
+  ".webp": "image/webp",
+  ".pdf": "application/pdf",
 };
 
 // Local test tooling only. This emulates the proposed route policy, not Apache/PHP.
@@ -40,7 +42,10 @@ export function createStaticPreview() {
         return;
       }
       if (path === "/api" || path.startsWith("/api/")) {
-        response.writeHead(503, { "content-type": "application/json" });
+        response.writeHead(503, {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+        });
         response.end(
           await readFile(resolve(directory, "api-unavailable.json")),
         );
@@ -73,8 +78,19 @@ export function createStaticPreview() {
         }
       }
       const body = await readFile(file);
+      const immutable =
+        /^\/assets\/[^/]+-[\w-]{8}\.[a-z0-9]+$/.test(pathname) ||
+        /^\/fonts\/[^/]+-[a-f0-9]{12}\.woff2$/.test(pathname);
       response.writeHead(status, {
         "content-type": types[extname(file)] ?? "application/octet-stream",
+        "cache-control":
+          applicationPaths.includes(path) ||
+          path === "/_shell.html" ||
+          path === "/api-unavailable.json"
+            ? "no-store"
+            : immutable
+              ? "public, max-age=31536000, immutable"
+              : "no-cache",
       });
       response.end(request.method === "HEAD" ? undefined : body);
     } catch {

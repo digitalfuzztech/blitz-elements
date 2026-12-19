@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { SmartLink, isRouteLive } from "@/components/common/SmartLink";
 import { ArrowRight, ChevronDown, Menu, Search, X } from "lucide-react";
-import { Logo } from "./Logo";
+import { HeaderBrand } from "./Logo";
 import { Icon } from "@/components/common/Icon";
 import { products } from "@/data/products";
 import { services } from "@/data/services";
@@ -148,7 +148,7 @@ export function Navbar({ onOpenSearch }: { onOpenSearch: () => void }) {
         className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-5 sm:px-8"
         aria-label="Main"
       >
-        <Logo />
+        <HeaderBrand />
 
         <ul className="ml-6 hidden flex-1 items-center gap-1 xl:flex">
           {menus
@@ -296,7 +296,7 @@ export function Navbar({ onOpenSearch }: { onOpenSearch: () => void }) {
             <div className="absolute top-0 right-0 h-full w-[85%] max-w-sm overflow-y-auto border-l border-border bg-background shadow-2xl">
               {/* Header */}
               <div className="sticky top-0 flex h-16 items-center justify-between border-b border-border bg-background px-5">
-                <Logo />
+                <HeaderBrand />
 
                 <button
                   type="button"

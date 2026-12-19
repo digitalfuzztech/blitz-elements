@@ -16,11 +16,63 @@ export default defineConfig({
             const address = server.httpServer?.address();
             const port =
               typeof address === "object" && address ? address.port : 0;
-            if (port && req.headers.host === `127.0.0.1:${port}`) {
-              const base = `http://localhost:${port}`;
+            const host = req.headers.host ?? "";
+            const loopback = /^(?:localhost|127\.0\.0\.1):\d+$/.test(host);
+            if (!loopback) {
+              res.writeHead(421, { "Content-Type": "text/plain" });
+              res.end("Local development requires a loopback hostname.");
+              return;
+            }
+            const backendPort = Number(
+              process.env["BLITZ_LOCAL_PHP_PORT"] ?? "8083",
+            );
+            const isolated =
+              port === 3002 &&
+              backendPort !== 8082 &&
+              backendPort !== 8083 &&
+              Boolean(process.env["BLITZ_LOCAL_PHP_PORT"]);
+            if (req.url === "/__blitz-local-runtime") {
+              res.writeHead(200, {
+                "Content-Type": "application/json",
+                "Cache-Control": "no-store",
+              });
+              res.end(
+                JSON.stringify({
+                  project: "blitz-elements-foundation",
+                  port,
+                  canonicalOrigin: "http://localhost:3001",
+                  isolated,
+                }),
+              );
+              return;
+            }
+            if (
+              loopback &&
+              port &&
+              ((!isolated && port !== 3001) || host === `127.0.0.1:${port}`)
+            ) {
+              const base = isolated
+                ? "http://localhost:3002"
+                : "http://localhost:3001";
               const url = new URL(req.url ?? "/", base);
+              if (!["GET", "HEAD"].includes(req.method ?? "GET")) {
+                res.writeHead(409, {
+                  "Content-Type": "application/json",
+                  "Cache-Control": "no-store",
+                });
+                res.end(
+                  JSON.stringify({
+                    error: {
+                      code: "canonical_origin_required",
+                      message: "Open http://localhost:3001 to sign in.",
+                    },
+                  }),
+                );
+                return;
+              }
               res.writeHead(307, {
                 Location: url.origin === base ? url.href : base,
+                "Cache-Control": "no-store",
               });
               res.end();
               return;
@@ -31,9 +83,10 @@ export default defineConfig({
       },
     ],
     server: {
+      host: "127.0.0.1",
       proxy: {
         "^/api(?:/|$)": {
-          target: `http://127.0.0.1:${Number(process.env["BLITZ_LOCAL_PHP_PORT"] ?? "8082")}`,
+          target: `http://127.0.0.1:${Number(process.env["BLITZ_LOCAL_PHP_PORT"] ?? "8083")}`,
           changeOrigin: false,
         },
       },

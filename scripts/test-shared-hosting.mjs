@@ -38,6 +38,7 @@ try {
     for (let pass = 0; pass < 2; pass++) {
       const response = await fetch(origin + path);
       assert.equal(response.status, 200, path);
+      assert.equal(response.headers.get("cache-control"), "no-store", path);
       const html = await response.text();
       assert.match(html, /noindex, nofollow/);
       assert.doesNotMatch(html, /userId|businessId|<table|<fieldset/);
@@ -65,6 +66,7 @@ try {
   for (const path of ["/api", "/api/v1/session", "/api/unknown"]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 503);
+    assert.equal(response.headers.get("cache-control"), "no-store");
     assert.match(response.headers.get("content-type"), /application\/json/);
     assert.equal((await response.json()).error.code, "api_unconfigured");
   }
@@ -84,8 +86,24 @@ try {
   for (const path of [...assets, "/favicon.ico", "/robots.txt"]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 200, path);
+    if (/^\/assets\/[^/]+-[\w-]{8}\.[a-z0-9]+$/.test(path))
+      assert.match(
+        response.headers.get("cache-control"),
+        /max-age=31536000, immutable/,
+      );
+    else
+      assert.doesNotMatch(
+        response.headers.get("cache-control") ?? "",
+        /immutable/,
+      );
     assert.ok((await response.arrayBuffer()).byteLength > 0);
   }
+  const pdf = await fetch(
+    origin + "/portfolio/downloads/Blitz-Elements-Company-Portfolio.pdf",
+    { method: "HEAD" },
+  );
+  assert.equal(pdf.status, 200);
+  assert.doesNotMatch(pdf.headers.get("cache-control") ?? "", /immutable/);
   async function inspect(directory) {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
       const path = join(directory, entry.name);
