@@ -1,6 +1,8 @@
 ﻿# Hostinger production deployment
 
-Deployment is not approved. Local Node 22 artifact verification passes; actual Hostinger MySQL, proxy topology, account paths and SMTP delivery remain unverified. No production database writes, deployment or push occurred.
+Current production is the owner's Ubuntu VPS with Nginx, Cloudflare Full (strict), private Node/MariaDB and systemd. Use the [current Phase 3.1 VPS handover](platform-foundation/phase-03/vps-deployment-handover.md). The shared-hosting/hPanel sections below are historical migration context, not a description of or authorization to change current production.
+
+Deployment of this phase is not approved. The current review does not access production; no production database writes, infrastructure changes, deployment or push occurred.
 
 Argon2/glibc update: native node-argon2 is replaced by portable hash-wasm in bounded Node workers. npm run build now also packages plain-JavaScript private operator tools under server/operators inside .output. See [compatibility results](hostinger-argon2-compatibility.md) and [empty-database initialization](hostinger-production-initialization.md). The following historical paths must be resolved against the actual deployed artifact, not a presumed source checkout.
 

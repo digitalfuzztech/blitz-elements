@@ -82,123 +82,126 @@ export async function applyPayment(
   order: RowDataPacket,
   result: Record<string, unknown>,
 ) {
-  return transaction(c, async () => {
-    const locked = (
-      await rows(c, "SELECT * FROM be_orders WHERE id=? FOR UPDATE", [
-        order["id"],
-      ])
-    )[0];
-    if (!locked) throw new ApiError(404, "not_found", "Order unavailable.");
-    if (verifiedPayment(result, locked, String(order["provider_reference"]))) {
-      if (!["pending", "paid"].includes(String(locked["status"])))
-        throw new ApiError(
-          409,
-          "payment_state_conflict",
-          "This payment requires review.",
-        );
-      if (locked["status"] !== "paid") {
-        await c.execute("UPDATE be_orders SET status='paid' WHERE id=?", [
-          order["id"],
-        ]);
-        await c.execute(
-          "UPDATE be_payments SET status='completed',transaction_reference=?,updated_at=UTC_TIMESTAMP() WHERE order_id=?",
-          [result["transaction_id"], order["id"]],
-        );
-        let from = Math.floor(Date.now() / 1000);
-        if (locked["business_id"]) {
-          await rows(
-            c,
-            "SELECT business_id FROM be_business_products WHERE business_id=? AND product_code=? FOR UPDATE",
-            [locked["business_id"], locked["product_code"]],
-          );
-          const current = (
-            await rows(
-              c,
-              "SELECT expires_at FROM be_entitlements WHERE business_id=? AND product_code=? AND status='active' ORDER BY expires_at DESC LIMIT 1 FOR UPDATE",
-              [locked["business_id"], locked["product_code"]],
-            )
-          )[0];
-          if (current)
-            from = Math.max(
-              from,
-              Date.parse(String(current["expires_at"]) + "Z") / 1000,
-            );
-        }
-        const [grant] = await c.execute<ResultSetHeader>(
-          "INSERT INTO be_entitlements(user_id,product_code,business_id,order_id,expires_at) VALUES (?,?,?,?,?)",
-          [
-            locked["user_id"],
-            locked["product_code"],
-            locked["business_id"],
-            locked["id"],
-            new Date((from + 86400 * Number(locked["duration_days"])) * 1000)
-              .toISOString()
-              .slice(0, 19)
-              .replace("T", " "),
-          ],
-        );
-        const snapshot = (
-          await rows(
-            c,
-            "SELECT s.feature_set_id FROM be_order_feature_sets s JOIN be_plan_feature_sets fs ON fs.id=s.feature_set_id WHERE s.order_id=? AND fs.plan_id=? AND fs.status='published'",
-            [locked["id"], locked["plan_id"]],
-          )
-        )[0];
-        if (snapshot)
-          await c.execute(
-            "INSERT INTO be_entitlement_feature_sets(entitlement_id,feature_set_id) VALUES (?,?)",
-            [grant.insertId, snapshot["feature_set_id"]],
-          );
-        await c.execute(
-          "INSERT INTO be_audit_events(event,actor_id,product_code,resource_id) VALUES ('payment_verified',?,?,?)",
-          [locked["user_id"], locked["product_code"], locked["id"]],
-        );
-      }
-      await c.execute(
-        "UPDATE be_payments SET updated_at=UTC_TIMESTAMP() WHERE order_id=?",
-        [locked["id"]],
-      );
-      return { status: "paid" };
-    }
-    if (result["pidx"] !== order["provider_reference"])
-      throw new ApiError(
-        502,
-        "payment_mismatch",
-        "Provider reference mismatch.",
-      );
-    const status = String(result["status"] ?? "");
-    if (
-      ["Refunded", "Partially refunded", "User canceled", "Expired"].includes(
-        status,
-      )
-    ) {
-      const next = ["Refunded", "Partially refunded"].includes(status)
-        ? "refunded"
-        : "canceled";
-      await c.execute("UPDATE be_orders SET status=? WHERE id=?", [
-        next,
-        locked["id"],
-      ]);
-      await c.execute(
-        "UPDATE be_entitlements SET status='revoked' WHERE order_id=?",
-        [locked["id"]],
-      );
-      await c.execute(
-        "UPDATE be_payments SET status=?,updated_at=UTC_TIMESTAMP() WHERE order_id=?",
-        [next, locked["id"]],
-      );
-      return { status: next };
-    }
-    if (status === "Completed")
+  return transaction(c, () => applyPaymentInTransaction(c, order, result));
+}
+// Caller must own a transaction; shared by verified-provider reconciliation and
+// the explicitly isolated development gateway. Never an HTTP provider bypass.
+export async function applyPaymentInTransaction(
+  c: PoolConnection,
+  order: RowDataPacket,
+  result: Record<string, unknown>,
+) {
+  const locked = (
+    await rows(c, "SELECT * FROM be_orders WHERE id=? FOR UPDATE", [
+      order["id"],
+    ])
+  )[0];
+  if (!locked) throw new ApiError(404, "not_found", "Order unavailable.");
+  if (verifiedPayment(result, locked, String(order["provider_reference"]))) {
+    if (!["pending", "paid"].includes(String(locked["status"])))
       throw new ApiError(
         409,
-        "payment_mismatch",
-        "Payment amount or currency does not match.",
+        "payment_state_conflict",
+        "This payment requires review.",
       );
+    if (locked["status"] !== "paid") {
+      await c.execute("UPDATE be_orders SET status='paid' WHERE id=?", [
+        order["id"],
+      ]);
+      await c.execute(
+        "UPDATE be_payments SET status='completed',transaction_reference=?,updated_at=UTC_TIMESTAMP() WHERE order_id=?",
+        [result["transaction_id"], order["id"]],
+      );
+      let from = Math.floor(Date.now() / 1000);
+      if (locked["business_id"]) {
+        await rows(
+          c,
+          "SELECT business_id FROM be_business_products WHERE business_id=? AND product_code=? FOR UPDATE",
+          [locked["business_id"], locked["product_code"]],
+        );
+        const current = (
+          await rows(
+            c,
+            "SELECT expires_at FROM be_entitlements WHERE business_id=? AND product_code=? AND status='active' ORDER BY expires_at DESC LIMIT 1 FOR UPDATE",
+            [locked["business_id"], locked["product_code"]],
+          )
+        )[0];
+        if (current)
+          from = Math.max(
+            from,
+            Date.parse(String(current["expires_at"]) + "Z") / 1000,
+          );
+      }
+      const [grant] = await c.execute<ResultSetHeader>(
+        "INSERT INTO be_entitlements(user_id,product_code,business_id,order_id,expires_at) VALUES (?,?,?,?,?)",
+        [
+          locked["user_id"],
+          locked["product_code"],
+          locked["business_id"],
+          locked["id"],
+          new Date((from + 86400 * Number(locked["duration_days"])) * 1000)
+            .toISOString()
+            .slice(0, 19)
+            .replace("T", " "),
+        ],
+      );
+      const snapshot = (
+        await rows(
+          c,
+          "SELECT s.feature_set_id FROM be_order_feature_sets s JOIN be_plan_feature_sets fs ON fs.id=s.feature_set_id WHERE s.order_id=? AND fs.plan_id=? AND fs.status='published'",
+          [locked["id"], locked["plan_id"]],
+        )
+      )[0];
+      if (snapshot)
+        await c.execute(
+          "INSERT INTO be_entitlement_feature_sets(entitlement_id,feature_set_id) VALUES (?,?)",
+          [grant.insertId, snapshot["feature_set_id"]],
+        );
+      await c.execute(
+        "INSERT INTO be_audit_events(event,actor_id,product_code,resource_id) VALUES ('payment_verified',?,?,?)",
+        [locked["user_id"], locked["product_code"], locked["id"]],
+      );
+    }
     await c.execute(
       "UPDATE be_payments SET updated_at=UTC_TIMESTAMP() WHERE order_id=?",
       [locked["id"]],
     );
-    return { status: "pending" };
-  });
+    return { status: "paid" };
+  }
+  if (result["pidx"] !== order["provider_reference"])
+    throw new ApiError(502, "payment_mismatch", "Provider reference mismatch.");
+  const status = String(result["status"] ?? "");
+  if (
+    ["Refunded", "Partially refunded", "User canceled", "Expired"].includes(
+      status,
+    )
+  ) {
+    const next = ["Refunded", "Partially refunded"].includes(status)
+      ? "refunded"
+      : "canceled";
+    await c.execute("UPDATE be_orders SET status=? WHERE id=?", [
+      next,
+      locked["id"],
+    ]);
+    await c.execute(
+      "UPDATE be_entitlements SET status='revoked' WHERE order_id=?",
+      [locked["id"]],
+    );
+    await c.execute(
+      "UPDATE be_payments SET status=?,updated_at=UTC_TIMESTAMP() WHERE order_id=?",
+      [next, locked["id"]],
+    );
+    return { status: next };
+  }
+  if (status === "Completed")
+    throw new ApiError(
+      409,
+      "payment_mismatch",
+      "Payment amount or currency does not match.",
+    );
+  await c.execute(
+    "UPDATE be_payments SET updated_at=UTC_TIMESTAMP() WHERE order_id=?",
+    [locked["id"]],
+  );
+  return { status: "pending" };
 }

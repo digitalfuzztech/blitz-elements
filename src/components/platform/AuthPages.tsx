@@ -77,6 +77,10 @@ export function AuthPage({ mode, role }: { mode: Mode; role?: string }) {
   const load = useCallback(async () => {
     const next = await authRequest<AuthState>("/auth/session");
     setState(next);
+    if (mode === "verify" && next.setupRequired) {
+      window.location.replace("/onboarding");
+      return;
+    }
     if (mode === "login" && next.stage !== "anonymous") {
       window.location.replace(sessionDestination(next));
       return;
@@ -245,13 +249,40 @@ export function AuthPage({ mode, role }: { mode: Mode; role?: string }) {
           <Link to="/forgot-password" className="text-primary underline">
             Forgot password
           </Link>
+          {(state.phase3 || state.phase35) && (
+            <a
+              href="/request-password"
+              className="ml-5 text-sm text-primary underline"
+            >
+              Request Password
+            </a>
+          )}
           <p className="text-sm text-muted-foreground">
-            Registration is invitation-only. Business Login IDs are not email
-            mailboxes. Initial two-factor authentication is required for every
-            account.
+            {state.phase3 || state.phase35 ? (
+              <>
+                Have an invitation or purchase?{" "}
+                <a href="/purchase/continue" className="text-primary underline">
+                  Continue your setup
+                </a>
+                .{" "}
+              </>
+            ) : (
+              "Registration is invitation-only. "
+            )}{" "}
+            Business Login IDs are not email mailboxes. Initial two-factor
+            authentication is required for every account.
           </p>
         </>
       )}
+      {state?.phase34 &&
+        ["login", "forgot", "reset", "verify"].includes(mode) && (
+          <a
+            href="/recovery-assistance"
+            className="block text-sm text-primary underline"
+          >
+            Need help recovering your account?
+          </a>
+        )}
       {mode === "forgot" && !recoverySent && (
         <form
           className="space-y-4"

@@ -7,7 +7,8 @@ export function testConfiguration(
 ) {
   if (
     !path ||
-    process.env["BLITZ_MIGRATION_TEST_AUTHORIZED"] !== "1" ||
+    (process.env["BLITZ_MIGRATION_TEST_AUTHORIZED"] !== "1" &&
+      process.env["BLITZ_PHASE3_TEST_AUTHORIZED"] !== "1") ||
     process.platform !== "win32"
   )
     throw new Error("Explicit isolated local test authorization required.");
@@ -18,7 +19,22 @@ export function testConfiguration(
   const env = JSON.parse(readFileSync(resolved, "utf8")) as Environment;
   if (
     env["APP_ENV"] !== "test" ||
-    env["DB_NAME"] !== "blitz_typescript_migration_test" ||
+    !(
+      ([
+        "blitz_typescript_migration_test",
+        "blitz_typescript_final_complete_test",
+      ].includes(env["DB_NAME"] ?? "") &&
+        process.env["BLITZ_MIGRATION_TEST_AUTHORIZED"] === "1") ||
+      ([
+        "blitz_phase3_test",
+        "blitz_phase3_regression_test",
+        "blitz_phase34_test",
+        "blitz_phase35_test",
+        "blitz_phase35_regression_test",
+        "blitz_phase3_final_regression_test",
+      ].includes(env["DB_NAME"] ?? "") &&
+        process.env["BLITZ_PHASE3_TEST_AUTHORIZED"] === "1")
+    ) ||
     env["DB_HOST"] !== "127.0.0.1" ||
     env["DB_PORT"] !== "3306" ||
     env["DB_USERNAME"] !== "root" ||

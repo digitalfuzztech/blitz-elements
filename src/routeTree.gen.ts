@@ -13,15 +13,22 @@ import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as PublicRouteImport } from './routes/_public'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AppRouteImport } from './routes/app'
+import { Route as BusinessRouteImport } from './routes/business'
 import { Route as PortalRouteImport } from './routes/portal'
+import { Route as TestingRouteImport } from './routes/testing'
+import { Route as AuthAccountActivationRouteImport } from './routes/_auth.account-activation'
 import { Route as AuthActivateAccountRouteImport } from './routes/_auth.activate-account'
 import { Route as AuthForgotPasswordRouteImport } from './routes/_auth.forgot-password'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
+import { Route as AuthOnboardingRouteImport } from './routes/_auth.onboarding'
+import { Route as AuthRecoveryAssistanceRouteImport } from './routes/_auth.recovery-assistance'
+import { Route as AuthRequestPasswordRouteImport } from './routes/_auth.request-password'
 import { Route as AuthResetPasswordRouteImport } from './routes/_auth.reset-password'
 import { Route as AuthVerifyContactRouteImport } from './routes/_auth.verify-contact'
 import { Route as PublicIndexRouteImport } from './routes/_public.index'
 import { Route as PublicBookDemoRouteImport } from './routes/_public.book-demo'
 import { Route as PublicContactRouteImport } from './routes/_public.contact'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminInternalRouteImport } from './routes/admin.internal'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AppIndexRouteImport } from './routes/app.index'
@@ -35,12 +42,15 @@ import { Route as AppWhatsappAiChatbotRouteImport } from './routes/app.whatsapp-
 import { Route as PortfolioPrintRouteImport } from './routes/portfolio.print'
 import { Route as AuthAccountSecurityRouteImport } from './routes/_auth.account.security'
 import { Route as AuthAuthCompleteRouteImport } from './routes/_auth.auth.complete'
+import { Route as AuthPurchaseContinueRouteImport } from './routes/_auth.purchase.continue'
+import { Route as AuthPurchaseVerifyRouteImport } from './routes/_auth.purchase.verify'
 import { Route as AuthSecurityVerifyRouteImport } from './routes/_auth.security.verify'
 import { Route as PublicIndustriesIndexRouteImport } from './routes/_public.industries.index'
 import { Route as PublicIndustriesSlugRouteImport } from './routes/_public.industries.$slug'
 import { Route as PublicPortfolioIndexRouteImport } from './routes/_public.portfolio.index'
 import { Route as PublicProductsIndexRouteImport } from './routes/_public.products.index'
 import { Route as PublicProductsSlugRouteImport } from './routes/_public.products.$slug'
+import { Route as PublicPurchaseIndexRouteImport } from './routes/_public.purchase.index'
 import { Route as PublicServicesIndexRouteImport } from './routes/_public.services.index'
 import { Route as PublicServicesSlugRouteImport } from './routes/_public.services.$slug'
 import { Route as PublicSolutionsIndexRouteImport } from './routes/_public.solutions.index'
@@ -73,10 +83,25 @@ const AppRoute = AppRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BusinessRoute = BusinessRouteImport.update({
+  id: '/business',
+  path: '/business',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalRoute = PortalRouteImport.update({
   id: '/portal',
   path: '/portal',
   getParentRoute: () => rootRouteImport,
+} as any)
+const TestingRoute = TestingRouteImport.update({
+  id: '/testing',
+  path: '/testing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthAccountActivationRoute = AuthAccountActivationRouteImport.update({
+  id: '/account-activation',
+  path: '/account-activation',
+  getParentRoute: () => AuthRoute,
 } as any)
 const AuthActivateAccountRoute = AuthActivateAccountRouteImport.update({
   id: '/activate-account',
@@ -91,6 +116,21 @@ const AuthForgotPasswordRoute = AuthForgotPasswordRouteImport.update({
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthOnboardingRoute = AuthOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthRecoveryAssistanceRoute = AuthRecoveryAssistanceRouteImport.update({
+  id: '/recovery-assistance',
+  path: '/recovery-assistance',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthRequestPasswordRoute = AuthRequestPasswordRouteImport.update({
+  id: '/request-password',
+  path: '/request-password',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthResetPasswordRoute = AuthResetPasswordRouteImport.update({
@@ -117,6 +157,11 @@ const PublicContactRoute = PublicContactRouteImport.update({
   id: '/contact',
   path: '/contact',
   getParentRoute: () => PublicRoute,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminInternalRoute = AdminInternalRouteImport.update({
   id: '/internal',
@@ -183,6 +228,16 @@ const AuthAuthCompleteRoute = AuthAuthCompleteRouteImport.update({
   path: '/auth/complete',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthPurchaseContinueRoute = AuthPurchaseContinueRouteImport.update({
+  id: '/purchase/continue',
+  path: '/purchase/continue',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthPurchaseVerifyRoute = AuthPurchaseVerifyRouteImport.update({
+  id: '/purchase/verify',
+  path: '/purchase/verify',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthSecurityVerifyRoute = AuthSecurityVerifyRouteImport.update({
   id: '/security/verify',
   path: '/security/verify',
@@ -211,6 +266,11 @@ const PublicProductsIndexRoute = PublicProductsIndexRouteImport.update({
 const PublicProductsSlugRoute = PublicProductsSlugRouteImport.update({
   id: '/products/$slug',
   path: '/products/$slug',
+  getParentRoute: () => PublicRoute,
+} as any)
+const PublicPurchaseIndexRoute = PublicPurchaseIndexRouteImport.update({
+  id: '/purchase/',
+  path: '/purchase/',
   getParentRoute: () => PublicRoute,
 } as any)
 const PublicServicesIndexRoute = PublicServicesIndexRouteImport.update({
@@ -288,10 +348,16 @@ export interface FileRoutesByFullPath {
   '/': typeof PublicIndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/app': typeof AppRouteWithChildren
+  '/business': typeof BusinessRoute
   '/portal': typeof PortalRoute
+  '/testing': typeof TestingRoute
+  '/account-activation': typeof AuthAccountActivationRoute
   '/activate-account': typeof AuthActivateAccountRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
+  '/onboarding': typeof AuthOnboardingRoute
+  '/recovery-assistance': typeof AuthRecoveryAssistanceRoute
+  '/request-password': typeof AuthRequestPasswordRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/verify-contact': typeof AuthVerifyContactRoute
   '/book-demo': typeof PublicBookDemoRoute
@@ -306,9 +372,12 @@ export interface FileRoutesByFullPath {
   '/app/tasks': typeof AppTasksRoute
   '/app/whatsapp-ai-chatbot': typeof AppWhatsappAiChatbotRoute
   '/portfolio/print': typeof PortfolioPrintRoute
+  '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
   '/account/security': typeof AuthAccountSecurityRoute
   '/auth/complete': typeof AuthAuthCompleteRoute
+  '/purchase/continue': typeof AuthPurchaseContinueRoute
+  '/purchase/verify': typeof AuthPurchaseVerifyRoute
   '/security/verify': typeof AuthSecurityVerifyRoute
   '/industries/$slug': typeof PublicIndustriesSlugRoute
   '/products/$slug': typeof PublicProductsSlugRoute
@@ -318,6 +387,7 @@ export interface FileRoutesByFullPath {
   '/industries/': typeof PublicIndustriesIndexRoute
   '/portfolio/': typeof PublicPortfolioIndexRoute
   '/products/': typeof PublicProductsIndexRoute
+  '/purchase/': typeof PublicPurchaseIndexRoute
   '/services/': typeof PublicServicesIndexRoute
   '/solutions/': typeof PublicSolutionsIndexRoute
   '/account/verify/$role': typeof AuthAccountVerifyRoleRoute
@@ -330,11 +400,16 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof PublicIndexRoute
-  '/admin': typeof AdminRouteWithChildren
+  '/business': typeof BusinessRoute
   '/portal': typeof PortalRoute
+  '/testing': typeof TestingRoute
+  '/account-activation': typeof AuthAccountActivationRoute
   '/activate-account': typeof AuthActivateAccountRoute
   '/forgot-password': typeof AuthForgotPasswordRoute
   '/login': typeof AuthLoginRoute
+  '/onboarding': typeof AuthOnboardingRoute
+  '/recovery-assistance': typeof AuthRecoveryAssistanceRoute
+  '/request-password': typeof AuthRequestPasswordRoute
   '/reset-password': typeof AuthResetPasswordRoute
   '/verify-contact': typeof AuthVerifyContactRoute
   '/book-demo': typeof PublicBookDemoRoute
@@ -349,9 +424,12 @@ export interface FileRoutesByTo {
   '/app/tasks': typeof AppTasksRoute
   '/app/whatsapp-ai-chatbot': typeof AppWhatsappAiChatbotRoute
   '/portfolio/print': typeof PortfolioPrintRoute
+  '/admin': typeof AdminIndexRoute
   '/app': typeof AppIndexRoute
   '/account/security': typeof AuthAccountSecurityRoute
   '/auth/complete': typeof AuthAuthCompleteRoute
+  '/purchase/continue': typeof AuthPurchaseContinueRoute
+  '/purchase/verify': typeof AuthPurchaseVerifyRoute
   '/security/verify': typeof AuthSecurityVerifyRoute
   '/industries/$slug': typeof PublicIndustriesSlugRoute
   '/products/$slug': typeof PublicProductsSlugRoute
@@ -361,6 +439,7 @@ export interface FileRoutesByTo {
   '/industries': typeof PublicIndustriesIndexRoute
   '/portfolio': typeof PublicPortfolioIndexRoute
   '/products': typeof PublicProductsIndexRoute
+  '/purchase': typeof PublicPurchaseIndexRoute
   '/services': typeof PublicServicesIndexRoute
   '/solutions': typeof PublicSolutionsIndexRoute
   '/account/verify/$role': typeof AuthAccountVerifyRoleRoute
@@ -376,10 +455,16 @@ export interface FileRoutesById {
   '/_public': typeof PublicRouteWithChildren
   '/admin': typeof AdminRouteWithChildren
   '/app': typeof AppRouteWithChildren
+  '/business': typeof BusinessRoute
   '/portal': typeof PortalRoute
+  '/testing': typeof TestingRoute
+  '/_auth/account-activation': typeof AuthAccountActivationRoute
   '/_auth/activate-account': typeof AuthActivateAccountRoute
   '/_auth/forgot-password': typeof AuthForgotPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
+  '/_auth/onboarding': typeof AuthOnboardingRoute
+  '/_auth/recovery-assistance': typeof AuthRecoveryAssistanceRoute
+  '/_auth/request-password': typeof AuthRequestPasswordRoute
   '/_auth/reset-password': typeof AuthResetPasswordRoute
   '/_auth/verify-contact': typeof AuthVerifyContactRoute
   '/_public/book-demo': typeof PublicBookDemoRoute
@@ -395,9 +480,12 @@ export interface FileRoutesById {
   '/app/whatsapp-ai-chatbot': typeof AppWhatsappAiChatbotRoute
   '/portfolio/print': typeof PortfolioPrintRoute
   '/_public/': typeof PublicIndexRoute
+  '/admin/': typeof AdminIndexRoute
   '/app/': typeof AppIndexRoute
   '/_auth/account/security': typeof AuthAccountSecurityRoute
   '/_auth/auth/complete': typeof AuthAuthCompleteRoute
+  '/_auth/purchase/continue': typeof AuthPurchaseContinueRoute
+  '/_auth/purchase/verify': typeof AuthPurchaseVerifyRoute
   '/_auth/security/verify': typeof AuthSecurityVerifyRoute
   '/_public/industries/$slug': typeof PublicIndustriesSlugRoute
   '/_public/products/$slug': typeof PublicProductsSlugRoute
@@ -408,6 +496,7 @@ export interface FileRoutesById {
   '/_public/industries/': typeof PublicIndustriesIndexRoute
   '/_public/portfolio/': typeof PublicPortfolioIndexRoute
   '/_public/products/': typeof PublicProductsIndexRoute
+  '/_public/purchase/': typeof PublicPurchaseIndexRoute
   '/_public/services/': typeof PublicServicesIndexRoute
   '/_public/solutions/': typeof PublicSolutionsIndexRoute
   '/_auth/account/verify/$role': typeof AuthAccountVerifyRoleRoute
@@ -424,10 +513,16 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/app'
+    | '/business'
     | '/portal'
+    | '/testing'
+    | '/account-activation'
     | '/activate-account'
     | '/forgot-password'
     | '/login'
+    | '/onboarding'
+    | '/recovery-assistance'
+    | '/request-password'
     | '/reset-password'
     | '/verify-contact'
     | '/book-demo'
@@ -442,9 +537,12 @@ export interface FileRouteTypes {
     | '/app/tasks'
     | '/app/whatsapp-ai-chatbot'
     | '/portfolio/print'
+    | '/admin/'
     | '/app/'
     | '/account/security'
     | '/auth/complete'
+    | '/purchase/continue'
+    | '/purchase/verify'
     | '/security/verify'
     | '/industries/$slug'
     | '/products/$slug'
@@ -454,6 +552,7 @@ export interface FileRouteTypes {
     | '/industries/'
     | '/portfolio/'
     | '/products/'
+    | '/purchase/'
     | '/services/'
     | '/solutions/'
     | '/account/verify/$role'
@@ -466,11 +565,16 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/admin'
+    | '/business'
     | '/portal'
+    | '/testing'
+    | '/account-activation'
     | '/activate-account'
     | '/forgot-password'
     | '/login'
+    | '/onboarding'
+    | '/recovery-assistance'
+    | '/request-password'
     | '/reset-password'
     | '/verify-contact'
     | '/book-demo'
@@ -485,9 +589,12 @@ export interface FileRouteTypes {
     | '/app/tasks'
     | '/app/whatsapp-ai-chatbot'
     | '/portfolio/print'
+    | '/admin'
     | '/app'
     | '/account/security'
     | '/auth/complete'
+    | '/purchase/continue'
+    | '/purchase/verify'
     | '/security/verify'
     | '/industries/$slug'
     | '/products/$slug'
@@ -497,6 +604,7 @@ export interface FileRouteTypes {
     | '/industries'
     | '/portfolio'
     | '/products'
+    | '/purchase'
     | '/services'
     | '/solutions'
     | '/account/verify/$role'
@@ -511,10 +619,16 @@ export interface FileRouteTypes {
     | '/_public'
     | '/admin'
     | '/app'
+    | '/business'
     | '/portal'
+    | '/testing'
+    | '/_auth/account-activation'
     | '/_auth/activate-account'
     | '/_auth/forgot-password'
     | '/_auth/login'
+    | '/_auth/onboarding'
+    | '/_auth/recovery-assistance'
+    | '/_auth/request-password'
     | '/_auth/reset-password'
     | '/_auth/verify-contact'
     | '/_public/book-demo'
@@ -530,9 +644,12 @@ export interface FileRouteTypes {
     | '/app/whatsapp-ai-chatbot'
     | '/portfolio/print'
     | '/_public/'
+    | '/admin/'
     | '/app/'
     | '/_auth/account/security'
     | '/_auth/auth/complete'
+    | '/_auth/purchase/continue'
+    | '/_auth/purchase/verify'
     | '/_auth/security/verify'
     | '/_public/industries/$slug'
     | '/_public/products/$slug'
@@ -543,6 +660,7 @@ export interface FileRouteTypes {
     | '/_public/industries/'
     | '/_public/portfolio/'
     | '/_public/products/'
+    | '/_public/purchase/'
     | '/_public/services/'
     | '/_public/solutions/'
     | '/_auth/account/verify/$role'
@@ -559,7 +677,9 @@ export interface RootRouteChildren {
   PublicRoute: typeof PublicRouteWithChildren
   AdminRoute: typeof AdminRouteWithChildren
   AppRoute: typeof AppRouteWithChildren
+  BusinessRoute: typeof BusinessRoute
   PortalRoute: typeof PortalRoute
+  TestingRoute: typeof TestingRoute
   PortfolioPrintRoute: typeof PortfolioPrintRoute
 }
 
@@ -593,12 +713,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/business': {
+      id: '/business'
+      path: '/business'
+      fullPath: '/business'
+      preLoaderRoute: typeof BusinessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portal': {
       id: '/portal'
       path: '/portal'
       fullPath: '/portal'
       preLoaderRoute: typeof PortalRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/testing': {
+      id: '/testing'
+      path: '/testing'
+      fullPath: '/testing'
+      preLoaderRoute: typeof TestingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_auth/account-activation': {
+      id: '/_auth/account-activation'
+      path: '/account-activation'
+      fullPath: '/account-activation'
+      preLoaderRoute: typeof AuthAccountActivationRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/_auth/activate-account': {
       id: '/_auth/activate-account'
@@ -619,6 +760,27 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof AuthLoginRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/onboarding': {
+      id: '/_auth/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthOnboardingRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/recovery-assistance': {
+      id: '/_auth/recovery-assistance'
+      path: '/recovery-assistance'
+      fullPath: '/recovery-assistance'
+      preLoaderRoute: typeof AuthRecoveryAssistanceRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/request-password': {
+      id: '/_auth/request-password'
+      path: '/request-password'
+      fullPath: '/request-password'
+      preLoaderRoute: typeof AuthRequestPasswordRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/reset-password': {
@@ -655,6 +817,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/contact'
       preLoaderRoute: typeof PublicContactRouteImport
       parentRoute: typeof PublicRoute
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/internal': {
       id: '/admin/internal'
@@ -747,6 +916,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAuthCompleteRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/purchase/continue': {
+      id: '/_auth/purchase/continue'
+      path: '/purchase/continue'
+      fullPath: '/purchase/continue'
+      preLoaderRoute: typeof AuthPurchaseContinueRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/_auth/purchase/verify': {
+      id: '/_auth/purchase/verify'
+      path: '/purchase/verify'
+      fullPath: '/purchase/verify'
+      preLoaderRoute: typeof AuthPurchaseVerifyRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/security/verify': {
       id: '/_auth/security/verify'
       path: '/security/verify'
@@ -787,6 +970,13 @@ declare module '@tanstack/react-router' {
       path: '/products/$slug'
       fullPath: '/products/$slug'
       preLoaderRoute: typeof PublicProductsSlugRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/_public/purchase/': {
+      id: '/_public/purchase/'
+      path: '/purchase'
+      fullPath: '/purchase/'
+      preLoaderRoute: typeof PublicPurchaseIndexRouteImport
       parentRoute: typeof PublicRoute
     }
     '/_public/services/': {
@@ -884,25 +1074,37 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthRouteChildren {
+  AuthAccountActivationRoute: typeof AuthAccountActivationRoute
   AuthActivateAccountRoute: typeof AuthActivateAccountRoute
   AuthForgotPasswordRoute: typeof AuthForgotPasswordRoute
   AuthLoginRoute: typeof AuthLoginRoute
+  AuthOnboardingRoute: typeof AuthOnboardingRoute
+  AuthRecoveryAssistanceRoute: typeof AuthRecoveryAssistanceRoute
+  AuthRequestPasswordRoute: typeof AuthRequestPasswordRoute
   AuthResetPasswordRoute: typeof AuthResetPasswordRoute
   AuthVerifyContactRoute: typeof AuthVerifyContactRoute
   AuthAccountSecurityRoute: typeof AuthAccountSecurityRoute
   AuthAuthCompleteRoute: typeof AuthAuthCompleteRoute
+  AuthPurchaseContinueRoute: typeof AuthPurchaseContinueRoute
+  AuthPurchaseVerifyRoute: typeof AuthPurchaseVerifyRoute
   AuthSecurityVerifyRoute: typeof AuthSecurityVerifyRoute
   AuthAccountVerifyRoleRoute: typeof AuthAccountVerifyRoleRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthAccountActivationRoute: AuthAccountActivationRoute,
   AuthActivateAccountRoute: AuthActivateAccountRoute,
   AuthForgotPasswordRoute: AuthForgotPasswordRoute,
   AuthLoginRoute: AuthLoginRoute,
+  AuthOnboardingRoute: AuthOnboardingRoute,
+  AuthRecoveryAssistanceRoute: AuthRecoveryAssistanceRoute,
+  AuthRequestPasswordRoute: AuthRequestPasswordRoute,
   AuthResetPasswordRoute: AuthResetPasswordRoute,
   AuthVerifyContactRoute: AuthVerifyContactRoute,
   AuthAccountSecurityRoute: AuthAccountSecurityRoute,
   AuthAuthCompleteRoute: AuthAuthCompleteRoute,
+  AuthPurchaseContinueRoute: AuthPurchaseContinueRoute,
+  AuthPurchaseVerifyRoute: AuthPurchaseVerifyRoute,
   AuthSecurityVerifyRoute: AuthSecurityVerifyRoute,
   AuthAccountVerifyRoleRoute: AuthAccountVerifyRoleRoute,
 }
@@ -920,6 +1122,7 @@ interface PublicRouteChildren {
   PublicIndustriesIndexRoute: typeof PublicIndustriesIndexRoute
   PublicPortfolioIndexRoute: typeof PublicPortfolioIndexRoute
   PublicProductsIndexRoute: typeof PublicProductsIndexRoute
+  PublicPurchaseIndexRoute: typeof PublicPurchaseIndexRoute
   PublicServicesIndexRoute: typeof PublicServicesIndexRoute
   PublicSolutionsIndexRoute: typeof PublicSolutionsIndexRoute
   PublicPortfolioProjectsSlugRoute: typeof PublicPortfolioProjectsSlugRoute
@@ -936,6 +1139,7 @@ const PublicRouteChildren: PublicRouteChildren = {
   PublicIndustriesIndexRoute: PublicIndustriesIndexRoute,
   PublicPortfolioIndexRoute: PublicPortfolioIndexRoute,
   PublicProductsIndexRoute: PublicProductsIndexRoute,
+  PublicPurchaseIndexRoute: PublicPurchaseIndexRoute,
   PublicServicesIndexRoute: PublicServicesIndexRoute,
   PublicSolutionsIndexRoute: PublicSolutionsIndexRoute,
   PublicPortfolioProjectsSlugRoute: PublicPortfolioProjectsSlugRoute,
@@ -947,11 +1151,13 @@ const PublicRouteWithChildren =
 interface AdminRouteChildren {
   AdminInternalRoute: typeof AdminInternalRoute
   AdminProductsRoute: typeof AdminProductsRoute
+  AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminInternalRoute: AdminInternalRoute,
   AdminProductsRoute: AdminProductsRoute,
+  AdminIndexRoute: AdminIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
@@ -1021,7 +1227,9 @@ const rootRouteChildren: RootRouteChildren = {
   PublicRoute: PublicRouteWithChildren,
   AdminRoute: AdminRouteWithChildren,
   AppRoute: AppRouteWithChildren,
+  BusinessRoute: BusinessRoute,
   PortalRoute: PortalRoute,
+  TestingRoute: TestingRoute,
   PortfolioPrintRoute: PortfolioPrintRoute,
 }
 export const routeTree = rootRouteImport

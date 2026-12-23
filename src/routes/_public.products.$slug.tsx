@@ -1,3 +1,4 @@
+import { PurchaseAction } from "@/components/products/PurchaseAction";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Section, SectionHeading } from "@/components/common/Section";
@@ -71,6 +72,7 @@ function ProductDetail() {
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
                 {product.description}
               </p>
+              <PurchaseAction slug={product.slug} />
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Link
                   to="/products"
@@ -248,6 +250,9 @@ function ProductDetail() {
         </Section>
       )}
 
+      <div className="mx-auto max-w-6xl px-6 pb-6">
+        <PurchaseAction slug={product.slug} />
+      </div>
       <CTASection
         title={product.relatedPrompt}
         description="Explore the planned capabilities and choose the right fit for your team. Availability and pricing will be confirmed before launch."

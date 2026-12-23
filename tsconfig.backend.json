@@ -3,6 +3,35 @@
   "include": [
     "src/backend/**/*.ts",
     "scripts/backend.ts",
+    "scripts/phase3.ts",
+    "scripts/phase3-mail-worker.ts",
+    "scripts/test-phase31-delivery.ts",
+    "scripts/phase31-live-smtp.ts",
+    "scripts/phase31-existing-account-mail.ts",
+    "scripts/test-native-worker-probe.ts",
+    "scripts/audit-development-consolidation.ts",
+    "scripts/consolidate-development.ts",
+    "scripts/configure-consolidated-development.ts",
+    "scripts/prepare-phase3-regression.ts",
+    "scripts/native-dev-preflight.ts",
+    "scripts/verify-consolidated-runtime.ts",
+    "scripts/verify-development-preservation.ts",
+    "scripts/authorize-development-recipient.ts",
+    "scripts/prepare-phase35-native-profile.ts",
+    "scripts/test-phase35.ts",
+    "scripts/test-phase35-browser.ts",
+    "tests/phase35-policy.test.ts",
+    "scripts/prepare-artifact-test-profile.ts",
+    "tests/phase34-policy.test.ts",
+    "scripts/exclude-imported-qa-mail-history.ts",
+    "tests/development-consolidation.test.ts",
+    "scripts/backup-development-preservation.ts",
+    "scripts/reproduce-development-checkout.ts",
+    "scripts/rehearse-development-migrations.ts",
+    "scripts/audit-phase31.ts",
+    "tests/phase31-security.test.ts",
+    "scripts/test-phase3-domain.ts",
+    "scripts/test-phase3-browser.ts",
     "scripts/test-packaged-operators.ts",
     "tests/password-compatibility.test.ts",
     "scripts/test-database-foundation.ts",
@@ -22,7 +51,11 @@
     "scripts/verify-owner-preservation.ts",
     "scripts/inspect-owner-database.ts",
     "tests/backend-foundation.test.ts",
-    "tests/request-security.test.ts"
+    "tests/request-security.test.ts",
+    "scripts/inspect-mail-capture.ts",
+    "scripts/resend-checkout-mail.ts"
   ],
-  "compilerOptions": { "types": ["node"] }
+  "compilerOptions": {
+    "types": ["node"]
+  }
 }

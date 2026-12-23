@@ -55,10 +55,21 @@ def job_pids(name):
 state_path=Path(os.environ['LOCALAPPDATA'])/'BlitzElements/native/session.json'
 report=[]
 owner_smoke='--owner-smoke' in sys.argv
-if not owner_smoke:
+consolidated_smoke='--consolidated-smoke' in sys.argv
+if consolidated_smoke: owner_smoke=True
+phase3_smoke='--phase3-profile-smoke' in sys.argv
+if phase3_smoke:
+    profile=Path(os.environ['BLITZ_NATIVE_ENV_FILE']).resolve()
+    expected=(Path(os.environ['LOCALAPPDATA'])/'BlitzElements/phase3/development.json').resolve()
+    assert profile==expected and not os.environ.get('BLITZ_TEST_CONFIG_FILE')
+    private=json.loads(profile.read_text(encoding='utf-8'))
+    assert private['DB_NAME']=='blitz_phase3_test' and private['APP_ENV']=='test' and private['APP_URL']=='http://localhost:3001'
+if not owner_smoke and not phase3_smoke:
     assert os.environ.get('BLITZ_MIGRATION_TEST_AUTHORIZED')=='1' and os.environ.get('BLITZ_TEST_CONFIG_FILE')
     os.environ['APP_ENV']='test'
-modes=['ctrl-c','ctrl-c','ctrl-c','terminal-close','kill-supervisor','kill-npm-owner'] if not owner_smoke else ['ctrl-c']
+if not owner_smoke or phase3_smoke:
+    os.environ['BLITZ_DEV_ISOLATED_AUTHORIZED']='1'
+modes=['ctrl-c','ctrl-c','ctrl-c','terminal-close','kill-supervisor','kill-npm-owner'] if consolidated_smoke or not (owner_smoke or phase3_smoke) or (phase3_smoke and '--full-lifecycle' in sys.argv) else ['ctrl-c']
 for mode in modes:
     assert not port(),'Port 3001 is occupied; refusing to interfere.'
     reader,writer,outreader,outwriter=HANDLE(),HANDLE(),HANDLE(),HANDLE()
@@ -99,7 +110,7 @@ for mode in modes:
                 except OSError:pass
             time.sleep(.2)
         else:raise RuntimeError('Native npm workflow did not become ready.')
-        if owner_smoke:
+        if owner_smoke or phase3_smoke:
             login=urllib.request.Request('http://127.0.0.1:3001/login',headers={'Host':'localhost:3001'})
             with urllib.request.urlopen(login,timeout=20) as response:
                 assert response.status==200 and b'Welcome back' in response.read()
@@ -111,7 +122,26 @@ for mode in modes:
                 except urllib.error.HTTPError as error:assert error.code==status
             pdf=urllib.request.Request('http://127.0.0.1:3001/downloads/Blitz-Elements-Company-Portfolio.pdf',headers={'Host':'localhost:3001'})
             with urllib.request.urlopen(pdf,timeout=20) as response:assert response.status==200 and response.read(5)==b'%PDF-'
+        if phase3_smoke or consolidated_smoke:
+            request=urllib.request.Request('http://127.0.0.1:3001/api/v1/phase3/plans',headers={'Host':'localhost:3001'})
+            with urllib.request.urlopen(request,timeout=10) as response:
+                payload=json.load(response);assert response.status==200 and payload['mock'] and len(payload['plans'])>=(1 if consolidated_smoke else 2)
         owned=job_pids(state['jobName']);assert owned and all(alive(pid) for pid in owned)
+        if phase3_smoke or consolidated_smoke:
+            if phase3_smoke:
+                probe=subprocess.check_output(['node','--import','tsx','scripts/test-native-worker-probe.ts'],text=True,creationflags=0x08000000,timeout=30)
+                assert 'foreground worker delivered its private capture probe' in probe
+            worker_query="Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -like '*scripts/phase3-mail-worker.ts*' } | Select-Object -ExpandProperty ProcessId"
+            worker_output=subprocess.check_output(['powershell.exe','-NoProfile','-Command',worker_query],text=True,creationflags=0x08000000)
+            workers=[int(value) for value in worker_output.split() if value.isdigit()]
+            owned=job_pids(state['jobName'])
+            assert any(pid in owned for pid in workers),'Phase 3 mail worker is missing from the owned Windows Job Object.'
+        if consolidated_smoke and not report and '--skip-recovery-probe' not in sys.argv:
+            # Exercise actual browser routes and request one legitimate recovery;
+            # no password, MFA code or reset token is returned in evidence.
+            subprocess.check_call(['node','--import','tsx','scripts/verify-consolidated-runtime.ts'],creationflags=0x08000000,timeout=100)
+        if owner_smoke and not report and '--capture-evidence' in sys.argv:
+            subprocess.check_call(['node','--import','tsx','scripts/verify-consolidated-runtime.ts','--capture-only'],creationflags=0x08000000,timeout=100)
         started=time.monotonic()
         if mode=='ctrl-c':
             count=w.DWORD();assert k.WriteFile(writer,c.c_char_p(b'\x03'),1,c.byref(count),None)
@@ -125,7 +155,7 @@ for mode in modes:
             if not port() and not any(alive(pid) for pid in owned):break
             time.sleep(.1)
         else:raise RuntimeError('Owned application processes/listener survived shutdown.')
-        report.append({'mode':mode,'scope':'owner anonymous smoke' if owner_smoke else 'isolated database','ownedProcessesStopped':len(owned),'listenerReleased':True,'seconds':round(time.monotonic()-started,2)})
+        report.append({'mode':mode,'scope':'phase3 private profile' if phase3_smoke else 'owner anonymous smoke' if owner_smoke else 'isolated database','ownedProcessesStopped':len(owned),'listenerReleased':True,'seconds':round(time.monotonic()-started,2)})
         print(json.dumps(report[-1]),flush=True)
     finally:
         if state:
@@ -136,5 +166,7 @@ for mode in modes:
         k.CloseHandle(process.process);k.CloseHandle(writer);k.CloseHandle(outreader)
     assert not port() and not any(alive(pid) for pid in owned)
 private=Path(os.environ['LOCALAPPDATA'])/'BlitzElements/native'
-(private/('owner-smoke-lifecycle.json' if owner_smoke else 'lifecycle-verification.json')).write_text(json.dumps(report,indent=2))
+(private/('consolidated-lifecycle.json' if consolidated_smoke else 'phase3-profile-lifecycle.json' if phase3_smoke else 'owner-smoke-lifecycle.json' if owner_smoke else 'lifecycle-verification.json')).write_text(json.dumps(report,indent=2))
+if consolidated_smoke:
+    (private.parent/'consolidation/lifecycle-six-cycles.json').write_text(json.dumps(report,indent=2))
 print('PASS: all owned consoles/jobs stopped; MariaDB was not controlled or stopped.')

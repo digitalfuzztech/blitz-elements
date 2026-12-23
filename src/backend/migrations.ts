@@ -27,6 +27,25 @@ export async function migrationPlan() {
   );
 }
 export function safeStatement(statement: string) {
+  // Exact reviewed retirement statements. DROP additionally requires empty tables.
+  if (
+    [
+      "DELETE FROM be_platform_permission_overrides WHERE permission='platform.testers.manage'",
+      "DELETE FROM be_platform_role_permissions WHERE permission='platform.testers.manage'",
+      "DELETE FROM be_platform_permission_definitions WHERE permission='platform.testers.manage'",
+      "DROP TABLE be_testing_selection",
+      "DROP TABLE be_testing_workspaces",
+      "DROP TABLE be_product_testers",
+      "ALTER TABLE be_account_setup_grants DROP CONSTRAINT CONSTRAINT_1, ADD CHECK(purpose='recovery')",
+    ].includes(statement)
+  )
+    return true;
+  // Reviewed forward-only funding extension; no general ALTER permission.
+  if (
+    statement ===
+    "ALTER TABLE be_purchase_onboarding MODIFY order_id BIGINT UNSIGNED NULL, ADD complimentary_grant_id CHAR(32) NULL UNIQUE, ADD FOREIGN KEY(complimentary_grant_id) REFERENCES be_complimentary_grants(id), ADD CHECK((order_id IS NOT NULL AND complimentary_grant_id IS NULL) OR (order_id IS NULL AND complimentary_grant_id IS NOT NULL))"
+  )
+    return true;
   let inspection = statement;
   if (
     /^CREATE TRIGGER be_trust_[a-z_]+ AFTER DELETE ON be_(?:platform_roles|platform_permission_overrides) FOR EACH ROW UPDATE be_trusted_devices /.test(
@@ -83,6 +102,40 @@ export async function applyMigrations(client: PoolConnection) {
         throw new Error(
           "Migration requires separate destructive-statement review.",
         );
+    }
+    if (
+      plan.some((f) => f.version === "019_remove_standalone_testing.sql") &&
+      !ledger.some((r) => r["version"] === "019_remove_standalone_testing.sql")
+    ) {
+      for (const name of [
+        "be_testing_selection",
+        "be_testing_workspaces",
+        "be_product_testers",
+      ]) {
+        const [exists] = await client.query<RowDataPacket[]>(
+          "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?",
+          [name],
+        );
+        if (exists.length) {
+          const [count] = await client.query<RowDataPacket[]>(
+            "SELECT COUNT(*) AS n FROM `" + name + "`",
+          );
+          if (Number(count[0]?.["n"]))
+            throw Error(
+              "Remove reviewed obsolete identities/workspaces before schema retirement.",
+            );
+        }
+      }
+      const [exists] = await client.query<RowDataPacket[]>(
+        "SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='be_account_setup_grants'",
+      );
+      if (exists.length) {
+        const [count] = await client.query<RowDataPacket[]>(
+          "SELECT COUNT(*) AS n FROM be_account_setup_grants WHERE purpose<>'recovery'",
+        );
+        if (Number(count[0]?.["n"]))
+          throw Error("Obsolete setup grants require reviewed cleanup.");
+      }
     }
     const [objects] = await client.query<RowDataPacket[]>(
       "SELECT TABLE_NAME AS name FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() UNION SELECT TRIGGER_NAME AS name FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE()",

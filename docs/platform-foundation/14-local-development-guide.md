@@ -1,5 +1,12 @@
 # Local Development Guide
 
+Current instructions: [final Phase 3 manual](phase-03/final-manual.md) and
+[implementation report](phase-03/final-report.md). Ordinary `npm run dev` uses
+`blitz-new-dev-testing`, migrations 001-019, the native TypeScript server and its
+supervised worker at http://localhost:3001. No temporary profile switch is required.
+Startup never applies migrations. Personal credential entry and inbox receipt are
+owner-only acceptance checks. The PHP/port instructions below are historical notes.
+
 ## Current owner runtime — Phase 2
 
 Use one frontend URL: **http://localhost:3001/login**. Backend: http://127.0.0.1:8083 (diagnostic session endpoint /api/v1/auth/session). Persistent database: **blitz-new-dev-testing**. Private runtime is foundation/owner.php, not the old dev.php. Existing databases remain preserved. The 127.0.0.1 frontend alias redirects to localhost; do not browse the backend as the frontend.

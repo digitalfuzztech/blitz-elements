@@ -39,6 +39,7 @@ const artifact = join(staged, "server", "operators", "backend.mjs");
 const key = Buffer.alloc(32, 7).toString("base64");
 const env = {
   ...process.env,
+  BLITZ_MIGRATION_TEST_AUTHORIZED: "1",
   APP_ENV: "test",
   MFA_ENCRYPTION_KEY: key,
   MAIL_TRANSPORT: "spool",
@@ -66,8 +67,12 @@ try {
     version: string;
     checksum: string;
   }[];
-  assert.equal(plan.length, 14);
-  const write = ["--allow-write", "--database=blitz_typescript_migration_test"];
+  assert.equal(plan.length, 19);
+  const write = ["--allow-write", "--database=" + config.database];
+  await assert.rejects(
+    run("tester:provision", write),
+    "Retired standalone provisioning must be unavailable in the artifact.",
+  );
   await run("migrations:apply", [...write, "--backup-confirmed"]);
   const ledger = JSON.parse(await run("migrations:status")) as {
     version: string;
@@ -172,7 +177,7 @@ try {
     },
     encoding: "utf8",
   });
-  assert.equal(JSON.parse(output).length, 14);
+  assert.equal(JSON.parse(output).length, 19);
   console.log(
     "PASS: artifact-only migration plan/status/rerun, native invitation creation/idempotency/resend/revoke and controlled queue delivery from an unrelated working directory; all writes confined to isolated DB.",
   );
@@ -191,7 +196,10 @@ try {
   );
   await rm(staged, { recursive: true, force: true });
   for (const name of await readdir(temporary)) {
-    assert.ok(name === "request.json" || /^[a-f0-9]{32}\.json$/.test(name));
+    assert.ok(
+      ["request.json", "tester-definition.json"].includes(name) ||
+        /^[a-f0-9]{32}\.json$/.test(name),
+    );
     await unlink(join(temporary, name));
   }
   await rmdir(temporary);

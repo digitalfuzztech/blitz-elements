@@ -6,6 +6,7 @@ import { generate } from "otplib";
 import type { ResultSetHeader } from "mysql2/promise";
 import { database } from "../src/backend/database.ts";
 import { testConfiguration } from "./migration-test-config.ts";
+import { assertArtifactPort } from "./assert-artifact-port.ts";
 import {
   passwordHash,
   seal,
@@ -13,8 +14,9 @@ import {
   digest,
 } from "../src/backend/crypto.ts";
 const config = testConfiguration(),
-  db = database(config),
-  c = await db.connection();
+  db = database(config);
+await assertArtifactPort(config.origin);
+const c = await db.connection();
 const password = "Authority-fixture-" + randomHex(8),
   key = Buffer.alloc(32, 7).toString("base64"),
   secret = "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",

@@ -5,6 +5,7 @@ import { chromium } from "playwright";
 import { generate } from "otplib";
 import { database } from "../src/backend/database.ts";
 import { testConfiguration } from "./migration-test-config.ts";
+import { assertArtifactPort } from "./assert-artifact-port.ts";
 import {
   passwordVerify,
   seal,
@@ -40,6 +41,7 @@ if (httpsProxy) {
 }
 
 const config = testConfiguration();
+if (!httpsProxy) await assertArtifactPort(config.origin);
 const base = config.origin;
 const port = httpsProxy ? "3197" : new URL(base).port;
 const key = Buffer.alloc(32, 7).toString("base64"); // Dedicated non-production fixture key.
@@ -473,6 +475,17 @@ try {
       product: 503,
     });
     if (!products) {
+      if (
+        config.database === "blitz_phase3_test" &&
+        process.env["BLITZ_PHASE3_MOCK_ENABLED"] === "1"
+      )
+        assert.equal(
+          await page.evaluate(
+            async () =>
+              (await fetch("/api/v1/administration/mock-purchases")).status,
+          ),
+          403,
+        );
       const denied = await page.evaluate(async () => {
         const statuses: number[] = [];
         for (const path of [
@@ -553,7 +566,7 @@ try {
     const dashboardViews: [string, string][] = products
       ? [
           ["overview", "Overview"],
-          ["subscribers", "Subscribers"],
+          ["subscribers", "Customers"],
           ["businesses", "Businesses"],
           ["invitations", "Owner Invitations"],
           ["catalogue", "Product Catalogue"],
@@ -567,6 +580,12 @@ try {
           ["notifications", "Notifications"],
           ["profile", "My Profile"],
         ];
+    if (
+      products &&
+      config.database === "blitz_phase3_test" &&
+      process.env["BLITZ_PHASE3_MOCK_ENABLED"] === "1"
+    )
+      dashboardViews.push(["mock-purchases", "Development Purchases"]);
     for (const [view, heading] of dashboardViews) {
       await page.goto(
         base +

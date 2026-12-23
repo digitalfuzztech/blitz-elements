@@ -28,7 +28,7 @@ test("private operator execution requires explicit authority and an external rev
     assert.notEqual(run(false).status, 0);
     const valid = run(true);
     assert.equal(valid.status, 0, valid.stderr);
-    assert.equal(JSON.parse(valid.stdout).length, 14);
+    assert.equal(JSON.parse(valid.stdout).length, 19);
     assert.notEqual(
       run(true, resolve("package.json")).status,
       0,

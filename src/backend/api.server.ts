@@ -25,6 +25,19 @@ import { rateLimit as throttle } from "./rate-limits.ts";
 import { authorityFingerprint } from "./authority.ts";
 import { text } from "./admin-common.ts";
 import { browserCookieName, browserCookie } from "./cookies.ts";
+import { Phase34, phase34Ready } from "./phase34.ts";
+import { Phase35 } from "./phase35.ts";
+import {
+  phase35Ready,
+  availableProducts,
+  complimentaryAccess,
+} from "./access-grants.ts";
+import {
+  PurchaseOnboarding,
+  onboardingCredentialValid,
+  phase3Enabled,
+  requirePhase3,
+} from "./purchase-onboarding.ts";
 const now = () => Math.floor(Date.now() / 1000);
 const same = (a: string, b: string) => {
   const first = Buffer.from(a);
@@ -70,7 +83,8 @@ async function getRuntime() {
   return (runtime ??= (async () => {
     const config =
       process.env["APP_ENV"] === "test" &&
-      process.env["BLITZ_MIGRATION_TEST_AUTHORIZED"] === "1"
+      (process.env["BLITZ_MIGRATION_TEST_AUTHORIZED"] === "1" ||
+        process.env["BLITZ_PHASE3_TEST_AUTHORIZED"] === "1")
         ? (
             await import("../../scripts/migration-test-config.ts")
           ).testConfiguration()
@@ -136,10 +150,12 @@ export async function handleApi(request: Request): Promise<Response> {
     new Response(JSON.stringify({ ...data, requestId }), { status, headers });
   let c: PoolConnection | undefined;
   try {
-    const path =
+    let path =
       new URL(request.url).pathname
         .replace(/^\/api\/v1/, "")
         .replace(/\/+$/, "") || "/";
+    const commonOnboarding = path.startsWith("/onboarding/");
+    if (commonOnboarding) path = path.replace(/^\/onboarding\//, "/phase3/");
     if (path === "/auth/register")
       throw new ApiError(
         403,
@@ -155,6 +171,11 @@ export async function handleApi(request: Request): Promise<Response> {
         "This workflow is not available yet.",
       );
     const { config, db } = await getRuntime();
+    if (
+      (!commonOnboarding && path.startsWith("/phase3/")) ||
+      path === "/administration/mock-purchases"
+    )
+      requirePhase3(config);
     const security = requestSecurity(request, config);
     c = await db.connection();
     const cookieName = browserCookieName(config);
@@ -354,10 +375,30 @@ export async function handleApi(request: Request): Promise<Response> {
           now(),
           r["id"],
         ]);
+      const sensitiveProof = (await phase34Ready(c!))
+        ? await one(
+            c!,
+            "SELECT UNIX_TIMESTAMP(created_at) AS verified_at FROM be_security_events WHERE user_id=? AND event='administrator_sensitive_reauthentication' AND result='success' AND correlation_id=? AND created_at>DATE_SUB(UTC_TIMESTAMP(),INTERVAL 5 MINUTE) ORDER BY created_at DESC LIMIT 1",
+            [
+              r["user_id"],
+              digest("sensitive-session:" + String(r["id"])).slice(0, 24),
+            ],
+          )
+        : undefined;
       return {
         ...r,
+        explicit_reauth_at: sensitiveProof?.["verified_at"] ?? null,
         membership: s.membership,
         role: s.platform ?? s.membership?.["role"] ?? "main_owner",
+        purchaseOnboarding:
+          (phase3Enabled(config) || (await phase35Ready(c!))) &&
+          !!(await one(
+            c!,
+            "SELECT user_id FROM be_purchase_onboarding WHERE user_id=?",
+            [r["user_id"]],
+          )),
+        accountClassification: s.platform ? "platform_admin" : "customer",
+        workspaceReady: await phase34Ready(c!),
       };
     };
     const context = (r: Awaited<ReturnType<typeof current>>) => ({
@@ -367,6 +408,7 @@ export async function handleApi(request: Request): Promise<Response> {
       contactEmail: r["email"],
       accountStatus: r["user_status"],
       role: r.role,
+      accountClassification: r["accountClassification"],
       platformRole: r["platform_role"],
       membership: r.membership,
       emailVerified: !!r["verified_at"],
@@ -378,7 +420,14 @@ export async function handleApi(request: Request): Promise<Response> {
           : "password",
       onboardingStatus:
         !r.membership && !r["platform_role"] ? "pending" : "not_applicable",
-      destination: destination(String(r.role)),
+      destination:
+        r["workspaceReady"] && r.membership && !r["platform_role"]
+          ? "/business"
+          : r["purchaseOnboarding"] && r.role === "main_owner"
+            ? r.membership
+              ? "/business"
+              : "/onboarding"
+            : destination(String(r.role)),
     });
     const routes: Record<string, string[]> = {
       "/auth/activate": ["POST"],
@@ -402,7 +451,27 @@ export async function handleApi(request: Request): Promise<Response> {
       "/auth/mfa/enroll": ["POST"],
       "/auth/mfa/verify": ["POST"],
       "/auth/context": ["GET"],
+      "/auth/recovery-assistance": ["POST"],
+      "/auth/setup-activate": ["POST"],
+      "/workspace/overview": ["GET"],
+      "/workspace/profile": ["POST"],
+      "/workspace/notifications": ["GET"],
       "/account/context": ["GET"],
+      "/phase3/plans": ["GET"],
+      "/phase3/businesses": ["GET"],
+      "/phase3/checkout": ["POST"],
+      "/phase3/payment": ["POST"],
+      "/phase3/order": ["POST"],
+      "/phase3/revise": ["POST"],
+      "/phase3/resend": ["POST"],
+      "/phase3/verify": ["POST"],
+      "/phase3/reissue": ["POST"],
+      "/phase3/onboarding": ["GET"],
+      "/phase3/draft": ["POST"],
+      "/phase3/logo": ["POST"],
+      "/phase3/password": ["POST"],
+      "/phase3/complete": ["POST"],
+      "/phase3/dashboard": ["GET"],
     };
     if (
       /^\/account\/verify\/(internal_admin|products_admin|main_owner|co_owner|manager|staff)$/.test(
@@ -435,7 +504,260 @@ export async function handleApi(request: Request): Promise<Response> {
           "csrf_failed",
           "Refresh the page and try again.",
         );
-      data = await requestBody(request);
+      data = await requestBody(
+        request,
+        path === "/phase3/logo" || path === "/administration/testing"
+          ? 1048576
+          : 65536,
+      );
+    }
+    if (
+      path === "/auth/recovery-assistance" ||
+      path === "/auth/setup-activate"
+    ) {
+      await throttle(
+        c,
+        "assistance-ip|" + security.clientIp,
+        path.endsWith("setup-activate") ? 30 : 5,
+      );
+      await throttle(
+        c,
+        "assistance-account|" +
+          digest(
+            String(data["identifier"] ?? data["token"] ?? "")
+              .trim()
+              .toLowerCase(),
+          ),
+        5,
+      );
+      const service = new Phase34(c, config);
+      return respond(
+        path === "/auth/setup-activate"
+          ? await service.activate(data)
+          : await service.request(data),
+      );
+    }
+    if (path === "/workspace/profile" || path === "/workspace/notifications") {
+      const r = await current();
+      if (path === "/workspace/notifications")
+        return respond({
+          items: await all(
+            c,
+            "SELECT title,body,created_at,read_at FROM be_admin_notifications WHERE user_id=? ORDER BY created_at DESC LIMIT 30",
+            [r["user_id"]],
+          ),
+        });
+      const name = text(data, "name", 120);
+      if (Object.keys(data).some((k) => k !== "name"))
+        throw new ApiError(
+          422,
+          "validation_failed",
+          "Only the profile name may be changed here.",
+        );
+      await c.execute("UPDATE be_users SET name=? WHERE id=?", [
+        name,
+        r["user_id"],
+      ]);
+      await event("profile_name_changed", r["user_id"]);
+      return respond({ message: "Profile updated." });
+    }
+    if (path === "/workspace/overview") {
+      const r = await current();
+      if (r["platform_role"] || !r.membership)
+        throw new ApiError(
+          403,
+          "forbidden",
+          "An active customer membership is required.",
+        );
+      const business = await one(
+        c,
+        "SELECT b.*,bp.industry_key,bp.address,bp.contact_email,bp.contact_phone FROM be_businesses b LEFT JOIN be_business_profiles bp ON bp.business_id=b.id WHERE b.id=?",
+        [r.membership["business_id"]],
+      );
+      const purchases = await all(
+        c,
+        "SELECT e.product_code,p.name,e.status,e.expires_at,o.created_at,o.amount_minor,o.currency,pl.name AS plan_name,pay.provider FROM be_entitlements e JOIN be_products p ON p.code=e.product_code LEFT JOIN be_orders o ON o.id=e.order_id LEFT JOIN be_plans pl ON pl.id=o.plan_id LEFT JOIN be_payments pay ON pay.order_id=o.id WHERE e.business_id=?" +
+          (["main_owner", "co_owner"].includes(r.role)
+            ? ""
+            : " AND EXISTS(SELECT 1 FROM be_product_memberships pm WHERE pm.user_id=? AND pm.business_id=e.business_id AND pm.product_code=e.product_code AND pm.status='active')"),
+        [
+          r.membership["business_id"],
+          ...(["main_owner", "co_owner"].includes(r.role)
+            ? []
+            : [r["user_id"]]),
+        ],
+      );
+      if (await phase35Ready(c))
+        for (const p of await availableProducts(c)) {
+          const grant = await complimentaryAccess(
+            c,
+            String(r["user_id"]),
+            String(r.membership["business_id"]),
+            String(p["code"]),
+          );
+          if (grant)
+            purchases.push({
+              ...p,
+              product_code: p["code"],
+              status: "active",
+              expires_at: grant["expires_at"],
+              plan_name: "Complimentary access",
+              provider: "complimentary",
+              accessLabel: "Complimentary business access",
+            } as RowDataPacket);
+        }
+      const logo = await one(
+        c,
+        "SELECT l.png FROM be_onboarding_logos l JOIN be_business_profiles bp ON bp.logo_id=l.id AND bp.owner_user_id=l.user_id WHERE bp.business_id=?",
+        [r.membership["business_id"]],
+      );
+      return respond({
+        context: context(r),
+        business: business
+          ? {
+              ...business,
+              logo: logo?.["png"]
+                ? "data:image/png;base64," +
+                  (logo["png"] as Buffer).toString("base64")
+                : null,
+            }
+          : null,
+        products: purchases.map((p) => ({
+          ...(["main_owner", "co_owner"].includes(r.role)
+            ? p
+            : {
+                product_code: p["product_code"],
+                name: p["name"],
+                status: p["status"],
+                expires_at: p["expires_at"],
+              }),
+          executable: false,
+          executionReason: "Product execution is not released.",
+        })),
+        activity: await all(
+          c,
+          "SELECT event,created_at FROM be_audit_events WHERE business_id=? ORDER BY created_at DESC LIMIT 15",
+          [r.membership["business_id"]],
+        ),
+      });
+    }
+    if (
+      path.startsWith("/phase3/") ||
+      path === "/administration/mock-purchases"
+    ) {
+      const service = new PurchaseOnboarding(c, config);
+      await throttle(c, "phase3-ip|" + security.clientIp, 120);
+      if (path === "/phase3/plans") return respond(await service.plans());
+      if (path === "/phase3/businesses") {
+        if (commonOnboarding)
+          throw new ApiError(404, "not_found", "Endpoint not available.");
+        const actor = await current();
+        if (actor["platform_role"] || actor.role !== "main_owner")
+          throw new ApiError(
+            403,
+            "forbidden",
+            "An authenticated business owner is required.",
+          );
+        return respond({
+          items: await all(
+            c,
+            "SELECT m.business_id,b.name FROM be_memberships m JOIN be_ownership o ON o.business_id=m.business_id AND o.membership_id=m.id JOIN be_businesses b ON b.id=m.business_id JOIN be_business_identity bi ON bi.business_id=b.id WHERE m.user_id=? AND m.status='active' AND bi.status='active'",
+            [actor["user_id"]],
+          ),
+        });
+      }
+      if (path === "/phase3/verify") return respond(await service.verify(data));
+      if (path === "/phase3/reissue") {
+        await throttle(
+          c,
+          "phase3-reissue|" + String(data["email"]).trim().toLowerCase(),
+          5,
+        );
+        return respond(await service.reissue(data["email"]));
+      }
+      if (
+        [
+          "/phase3/checkout",
+          "/phase3/payment",
+          "/phase3/order",
+          "/phase3/revise",
+          "/phase3/resend",
+        ].includes(path)
+      ) {
+        if (commonOnboarding)
+          throw new ApiError(404, "not_found", "Endpoint not available.");
+        const actor = browser["auth_session_id"] ? await current() : null;
+        if (path === "/phase3/checkout")
+          return respond(await service.checkout(data, digest(token), actor));
+        if (path === "/phase3/payment")
+          return respond(await service.payment(data, digest(token), actor));
+        if (path === "/phase3/revise")
+          return respond(await service.revise(data, digest(token)));
+        if (path === "/phase3/resend")
+          return respond(await service.resend(data, digest(token)));
+        return respond(
+          await service.order(text(data, "checkoutId", 32), digest(token)),
+        );
+      }
+      const r = await current(
+        path === "/phase3/complete" ||
+          path === "/phase3/draft" ||
+          path === "/phase3/logo" ||
+          path === "/phase3/dashboard" ||
+          path === "/administration/mock-purchases",
+      );
+      const user = String(r["user_id"]);
+      if (path === "/administration/mock-purchases")
+        return respond(
+          await service.administration(
+            { userId: user, platformRole: r["platform_role"] },
+            new URL(request.url),
+          ),
+        );
+      if (r["platform_role"] || r.role !== "main_owner")
+        throw new ApiError(
+          403,
+          "forbidden",
+          "Subscriber setup authority is required.",
+        );
+      if (path === "/phase3/onboarding")
+        return respond(await service.status(user));
+      if (path === "/phase3/draft")
+        return respond(await service.draft(user, data));
+      if (path === "/phase3/logo") {
+        await throttle(c, "phase3-logo|" + user, 10);
+        return respond(await service.logo(user, data));
+      }
+      if (path === "/phase3/password")
+        return respond(
+          await service.permanentPassword(user, data, async (version) => {
+            await c!.execute(
+              "UPDATE be_auth_sessions SET revoked_at=? WHERE user_id=? AND id<>? AND revoked_at IS NULL",
+              [now(), user, r["id"]],
+            );
+            await rotate(String(r["id"]), Number(r["expires_at"]));
+            await c!.execute(
+              "UPDATE be_auth_sessions SET token_hash=?,version=? WHERE id=?",
+              [digest(token), version, r["id"]],
+            );
+          }),
+        );
+      if (path === "/phase3/complete")
+        return respond(
+          await service.complete(r, async (membership) => {
+            await c!.execute(
+              "UPDATE be_auth_sessions SET revoked_at=? WHERE user_id=? AND id<>? AND revoked_at IS NULL",
+              [now(), user, r["id"]],
+            );
+            await rotate(String(r["id"]), Number(r["expires_at"]));
+            await c!.execute(
+              "UPDATE be_auth_sessions SET membership_id=?,token_hash=? WHERE id=?",
+              [membership, digest(token), r["id"]],
+            );
+          }),
+        );
+      if (path === "/phase3/dashboard")
+        return respond(await service.dashboard(r));
     }
     if (
       [
@@ -467,6 +789,26 @@ export async function handleApi(request: Request): Promise<Response> {
               .toLowerCase(),
           10,
         );
+      if (
+        path === "/auth/forgot-password" &&
+        (phase3Enabled(config) || (await phase35Ready(c))) &&
+        (await one(
+          c,
+          "SELECT p.user_id FROM be_purchase_onboarding p JOIN be_users u ON u.id=p.user_id WHERE u.email=? AND p.password_set_at IS NULL",
+          [
+            String(data["identifier"] ?? data["email"] ?? "")
+              .trim()
+              .toLowerCase(),
+          ],
+        ))
+      ) {
+        await new PurchaseOnboarding(c, config).reissue(
+          data["identifier"] ?? data["email"],
+        );
+        return respond({
+          message: "If eligible, a recovery email has been requested.",
+        });
+      }
       return respond(
         await identityAction(
           c,
@@ -492,6 +834,18 @@ export async function handleApi(request: Request): Promise<Response> {
       }
       return respond({
         stage: r?.["stage"] ?? "anonymous",
+        phase34: await phase34Ready(c),
+        phase35: await phase35Ready(c),
+        ...(phase3Enabled(config) ? { phase3: true } : {}),
+        ...((phase3Enabled(config) || (await phase35Ready(c))) &&
+        r &&
+        (await one(
+          c,
+          "SELECT user_id FROM be_purchase_onboarding WHERE user_id=? AND password_set_at IS NULL",
+          [r["user_id"]],
+        ))
+          ? { setupRequired: true }
+          : {}),
         csrfToken: browser["csrf_token"],
         ...(r
           ? {
@@ -644,6 +998,19 @@ export async function handleApi(request: Request): Promise<Response> {
           "UPDATE be_session_policy SET assurance='mfa' WHERE session_id=?",
           [r["id"]],
         );
+        if (
+          /^\d{6}$/.test(code) &&
+          r["platform_role"] &&
+          (await phase34Ready(c))
+        )
+          await c.execute(
+            "INSERT INTO be_security_events(id,user_id,event,result,correlation_id) VALUES (?,?,'administrator_sensitive_reauthentication','success',?)",
+            [
+              randomHex(16),
+              r["user_id"],
+              digest("sensitive-session:" + String(r["id"])).slice(0, 24),
+            ],
+          );
         if (r["remember_me"]) setCookie(Number(locked["expires_at"]));
         await c.commit();
       } catch (e) {
@@ -692,6 +1059,47 @@ export async function handleApi(request: Request): Promise<Response> {
     if (path.startsWith("/administration/")) {
       const r = await current();
       try {
+        if (
+          path === "/administration/testing" ||
+          path === "/administration/complimentary"
+        ) {
+          const service = new Phase35(c, config),
+            actor = {
+              userId: String(r["user_id"]),
+              platformRole: r["platform_role"],
+            };
+          if (request.method === "POST")
+            await throttle(c, "phase35-admin|" + actor.userId, 30);
+          return respond(
+            path.endsWith("testing")
+              ? request.method === "POST"
+                ? await service.testingWrite(actor, r, data, requestId)
+                : await service.testing(actor)
+              : request.method === "POST"
+                ? await service.grant(actor, r, data, requestId)
+                : await service.grants(actor),
+          );
+        }
+        if (path === "/administration/recovery") {
+          const service = new Phase34(c, config);
+          await service.requireReady();
+          if (request.method === "POST")
+            await throttle(
+              c,
+              "phase34-sensitive-actor|" + String(r["user_id"]),
+              30,
+            );
+          const actor = {
+            userId: String(r["user_id"]),
+            platformRole: r["platform_role"],
+          };
+          if (path === "/administration/recovery")
+            return respond(
+              request.method === "POST"
+                ? await service.recoveryAction(actor, r, data, requestId)
+                : await service.recoveryRead(actor, new URL(request.url)),
+            );
+        }
         if (request.method === "POST")
           return respond(
             await adminWrite(
@@ -707,16 +1115,19 @@ export async function handleApi(request: Request): Promise<Response> {
               config.origin,
             ),
           );
-        return respond(
-          await administrationRead(
+        return respond({
+          ...(await administrationRead(
             c,
             path,
             { userId: String(r["user_id"]), platformRole: r["platform_role"] },
             context(r),
             config.production,
             new URL(request.url),
-          ),
-        );
+          )),
+          ...(path === "/administration/bootstrap" && phase3Enabled(config)
+            ? { phase3: true }
+            : {}),
+        });
       } catch (e) {
         if (e instanceof Error && "status" in e)
           await audit(
@@ -830,9 +1241,19 @@ export async function handleApi(request: Request): Promise<Response> {
         );
       const dummy =
         "$argon2id$v=19$m=65536,t=3,p=1$MDExMjIzMzQ0NTU2Njc3OA$Juw8/DqCUI1FofHxtTYF+9fhsBChVeQDb4jTaN6zsHQ";
+      const onboarding =
+        (phase3Enabled(config) || (await phase35Ready(c))) && u
+          ? await one(
+              c,
+              "SELECT * FROM be_purchase_onboarding WHERE user_id=? AND password_set_at IS NULL",
+              [u["id"]],
+            )
+          : undefined;
       if (
         !(await passwordVerify(
-          String(u?.["password_hash"] ?? dummy),
+          String(
+            onboarding?.["credential_hash"] ?? u?.["password_hash"] ?? dummy,
+          ),
           data["password"],
         )) ||
         !u ||
@@ -844,7 +1265,7 @@ export async function handleApi(request: Request): Promise<Response> {
         denied();
       }
       const s = await scope(c, id!);
-      if (passwordNeedsRehash(String(u!["password_hash"])))
+      if (!onboarding && passwordNeedsRehash(String(u!["password_hash"])))
         await c.execute("UPDATE be_users SET password_hash=? WHERE id=?", [
           await passwordHash(String(data["password"])),
           u!["id"],
@@ -858,6 +1279,21 @@ export async function handleApi(request: Request): Promise<Response> {
       const sid = randomHex(16);
       await c.beginTransaction();
       try {
+        if (onboarding) {
+          const locked = await new PurchaseOnboarding(c, config).validPurchase(
+            String(u!["id"]),
+            true,
+          );
+          if (
+            locked["credential_hash"] !== onboarding["credential_hash"] ||
+            !onboardingCredentialValid(locked)
+          )
+            denied();
+          await c.execute(
+            "UPDATE be_purchase_onboarding SET credential_used_at=? WHERE user_id=?",
+            [now(), u!["id"]],
+          );
+        }
         if (browser["auth_session_id"])
           await c.execute(
             "UPDATE be_auth_sessions SET revoked_at=? WHERE id=?",
@@ -917,9 +1353,10 @@ export async function handleApi(request: Request): Promise<Response> {
         ]);
         await event("session_created", u!["id"]);
         await event("mfa_challenge_initiated", u!["id"]);
-        const trusted = mfa?.["verified_at"]
-          ? await devices.consume(u!, id!, s)
-          : null;
+        const trusted =
+          !onboarding && mfa?.["verified_at"]
+            ? await devices.consume(u!, id!, s)
+            : null;
         if (trusted) {
           stage = "active";
           const expiry =
@@ -964,13 +1401,27 @@ export async function handleApi(request: Request): Promise<Response> {
       }
       return respond({
         stage,
-        destination:
-          stage === "active"
+        destination: onboarding
+          ? "/onboarding"
+          : stage === "active"
             ? context(await current()).destination
             : "/security/verify",
       });
     }
     const r = await current(false);
+    if (
+      phase3Enabled(config) &&
+      (await one(
+        c,
+        "SELECT user_id FROM be_purchase_onboarding WHERE user_id=? AND password_set_at IS NULL",
+        [r["user_id"]],
+      ))
+    )
+      throw new ApiError(
+        403,
+        "permanent_password_required",
+        "Set your permanent password before completing two-factor authentication.",
+      );
     const operation = path === "/auth/mfa/enroll" ? "enroll" : "mfa";
     await throttle(
       c,
@@ -983,6 +1434,19 @@ export async function handleApi(request: Request): Promise<Response> {
       10,
     );
     if (path === "/auth/mfa/enroll") {
+      if (
+        phase3Enabled(config) &&
+        (await one(
+          c,
+          "SELECT user_id FROM be_purchase_onboarding WHERE user_id=? AND password_set_at IS NULL",
+          [r["user_id"]],
+        ))
+      )
+        throw new ApiError(
+          403,
+          "permanent_password_required",
+          "Set your permanent password before enrolling your authenticator.",
+        );
       if (r["stage"] !== "enroll")
         throw new ApiError(403, "forbidden", "Enrollment unavailable.");
       await c.beginTransaction();

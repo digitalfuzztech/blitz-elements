@@ -1,0 +1,31 @@
+{
+  "origin": "http://localhost:3001",
+  "checkoutAlert": "Endpoint not available.",
+  "results": [
+    {
+      "url": "/api/v1/phase3/plans",
+      "method": "GET",
+      "status": 404,
+      "code": "not_found",
+      "message": "Endpoint not available.",
+      "cookiesIssued": false
+    },
+    {
+      "url": "/api/v1/phase3/checkout",
+      "method": "POST",
+      "status": 404,
+      "code": "not_found",
+      "message": "Endpoint not available.",
+      "cookiesIssued": false
+    },
+    {
+      "url": "/api/v1/phase3/payment",
+      "method": "POST",
+      "status": 404,
+      "code": "not_found",
+      "message": "Endpoint not available.",
+      "cookiesIssued": false
+    }
+  ],
+  "authenticationRequestsBlockedToAvoidPrimaryWrites": true
+}

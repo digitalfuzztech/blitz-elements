@@ -12,6 +12,7 @@ export type AuthContext = {
   identifier: string;
   contactEmail: string;
   role: string;
+  accountClassification?: "customer" | "platform_admin";
   platformRole: string | null;
   membership: {
     id: string;
@@ -29,6 +30,10 @@ export type AuthState = {
   csrfToken: string;
   trustDays?: number;
   context?: AuthContext;
+  setupRequired?: boolean;
+  phase3?: boolean;
+  phase34?: boolean;
+  phase35?: boolean;
 };
 export async function authRequest<T>(
   path: string,
@@ -63,7 +68,9 @@ export async function authRequest<T>(
       const body = await decodeAuthenticationResponse(response);
       if (
         data &&
-        /^\/(?:auth\/|account\/(?:password|mfa|sessions|trusted))/.test(path)
+        /^\/(?:auth\/|(?:phase3|onboarding)\/(?:password|complete|reissue)|account\/(?:password|mfa|sessions|trusted))/.test(
+          path,
+        )
       ) {
         invalidateAuthenticationObservation();
         window.dispatchEvent(new Event("blitz-session-changed"));

@@ -4,6 +4,7 @@ import {
   type RowDataPacket,
 } from "mysql2/promise";
 import { configuration } from "./config.ts";
+import { safeStatement } from "./migrations.ts";
 
 export function database(config = configuration()) {
   const pool = createPool({
@@ -50,10 +51,19 @@ export function database(config = configuration()) {
           get(target, property) {
             if (property === "query" || property === "execute")
               return (sql: string, ...args: unknown[]) => {
+                const inspectedSql =
+                  typeof sql === "string" &&
+                  /^(?:ALTER TABLE |DROP TABLE )/.test(sql) &&
+                  safeStatement(sql)
+                    ? sql.replace(
+                        /\b(?:ALTER|DROP)\b/g,
+                        "REVIEWED_SCHEMA_CHANGE",
+                      )
+                    : sql;
                 if (
                   typeof sql !== "string" ||
                   /\b(?:DROP|TRUNCATE|GRANT|REVOKE|REPAIR|USE|ALTER|CREATE\s+(?:DATABASE|USER)|SET\s+GLOBAL)\b/i.test(
-                    sql,
+                    inspectedSql,
                   ) ||
                   /\b(?:mysql|sys|performance_schema|blitz-new-dev-testing)\s*\./i.test(
                     sql,

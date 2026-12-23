@@ -1,4 +1,9 @@
 import { AuthenticatedAccountMenu } from "./AuthenticatedAccountMenu";
+import { RecoveryManagement } from "./RecoveryManagement";
+import {
+  AdminTestingPanel,
+  ComplimentaryCustomers,
+} from "./CommercialAdministration";
 import { useLocation } from "@tanstack/react-router";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
@@ -46,9 +51,11 @@ type Bootstrap = {
   permissions: string[];
   unread: number;
   databaseEnvironment: string;
+  phase3?: boolean;
 };
 const internal: [string, string, string][] = [
   ["overview", "Overview", "platform.internal.view"],
+  ["recovery", "Recovery Reviews", "platform.recovery.review"],
   ["website", "Website Management", "soon"],
   ["portfolio", "Portfolio Management", "soon"],
   ["crm", "Internal CRM", "soon"],
@@ -61,12 +68,16 @@ const internal: [string, string, string][] = [
 ];
 const products: [string, string, string][] = [
   ["overview", "Overview", "platform.subscribers.view"],
-  ["subscribers", "Subscribers", "platform.subscribers.view"],
+  ["subscribers", "Customers", "platform.subscribers.view"],
+  ["complimentary", "Complimentary Access", "platform.complimentary.manage"],
+  ["testing", "Product Testing", "platform.testing.manage"],
+  ["mock-purchases", "Development Purchases", "platform.subscribers.view"],
   ["businesses", "Businesses", "platform.businesses.view"],
   ["members", "Business Members", "platform.subscribers.view"],
   ["invitations", "Owner Invitations", "platform.invitations.manage"],
   ["catalogue", "Product Catalogue", "platform.catalogue.manage"],
   ["accounts", "Account Administration", "platform.subscribers.manage"],
+  ["recovery", "Account Recovery", "platform.recovery.manage"],
   ["security", "Security Monitoring", "platform.security.view"],
   ["legacy", "Legacy Authority Review", "platform.legacy.review"],
   ["audit", "Audit Logs", "platform.audit.view"],
@@ -92,6 +103,27 @@ const title = (key: string) =>
     .replace(/\bmfa\b/gi, "two-factor authentication")
     .replace(/\b\w/g, (c) => c.toUpperCase());
 const columns: Record<string, string[]> = {
+  "mock-purchases": [
+    "id",
+    "status",
+    "customer_name",
+    "email",
+    "order_id",
+    "payment_attempts",
+    "reconciliation_status",
+    "onboarding_state",
+    "latest_audit_event",
+    "verified_at",
+    "password_set_at",
+    "completed_at",
+    "business_id",
+    "subscription_status",
+    "expires_at",
+    "delivery_status",
+    "delivery_transport",
+    "delivery_accepted_at",
+    "attempts",
+  ],
   subscribers: [
     "id",
     "name",
@@ -201,6 +233,10 @@ export function AdministrationPage({
     }
     if (!selected || !b.permissions.includes(selected[2]))
       throw new Error("This feature is not authorized.");
+    if (["testing", "complimentary"].includes(view)) {
+      setData({});
+      return;
+    }
     let endpoint =
       view === "overview"
         ? "/administration/" + family + "/overview"
@@ -251,21 +287,23 @@ export function AdministrationPage({
   }
   const navigation = (
     <nav aria-label="Administration" className="space-y-1">
-      {nav.map(([key, label, permission]) => (
-        <a
-          key={key}
-          href={permission === "soon" ? link(key) : link(key)}
-          aria-current={key === view ? "page" : undefined}
-          aria-label={label}
-          title={label}
-          className={`flex min-h-10 items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${key === view ? "bg-orange-500/20 text-orange-200" : "text-slate-300 hover:bg-white/10"} ${permission !== "soon" && bootstrap && !bootstrap.permissions.includes(permission) ? "hidden" : ""}`}
-        >
-          <span>{collapsed ? label.slice(0, 2) : label}</span>
-          {permission === "soon" && !collapsed && (
-            <span className="text-[10px] text-slate-400">Soon</span>
-          )}
-        </a>
-      ))}
+      {nav
+        .filter(([key]) => key !== "mock-purchases" || bootstrap?.phase3)
+        .map(([key, label, permission]) => (
+          <a
+            key={key}
+            href={permission === "soon" ? link(key) : link(key)}
+            aria-current={key === view ? "page" : undefined}
+            aria-label={label}
+            title={label}
+            className={`flex min-h-10 items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${key === view ? "bg-orange-500/20 text-orange-200" : "text-slate-300 hover:bg-white/10"} ${permission !== "soon" && bootstrap && !bootstrap.permissions.includes(permission) ? "hidden" : ""}`}
+          >
+            <span>{collapsed ? label.slice(0, 2) : label}</span>
+            {permission === "soon" && !collapsed && (
+              <span className="text-[10px] text-slate-400">Soon</span>
+            )}
+          </a>
+        ))}
     </nav>
   );
   if (!bootstrap && error)
@@ -400,6 +438,36 @@ export function AdministrationPage({
               </a>
             </Empty>
           )}
+          {data && view === "recovery" && (
+            <>
+              <RecoveryManagement
+                items={data.items ?? []}
+                internal={family === "internal"}
+                reload={load}
+                filterStatus={query.get("status") ?? "open"}
+              />
+              <Pagination data={data} query={query} />
+            </>
+          )}
+          {data && view === "testing" && family === "products" && (
+            <AdminTestingPanel />
+          )}
+          {data && view === "complimentary" && family === "products" && (
+            <ComplimentaryCustomers />
+          )}
+          {data &&
+            view === "subscribers" &&
+            family === "products" &&
+            bootstrap?.permissions.includes(
+              "platform.complimentary.manage",
+            ) && (
+              <a
+                href={link("complimentary")}
+                className="inline-flex rounded-lg bg-orange-600 px-5 py-3 text-sm font-semibold text-white"
+              >
+                Add Customer
+              </a>
+            )}
           {data && view === "overview" && family === "products" && (
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -474,6 +542,7 @@ export function AdministrationPage({
           {data &&
             [
               "subscribers",
+              "mock-purchases",
               "accounts",
               "businesses",
               "members",
@@ -566,12 +635,27 @@ export function AdministrationPage({
                       <Filter name="result" options={["success", "denied"]} />
                     </>
                   )}
+                  {view === "mock-purchases" && (
+                    <>
+                      <Filter
+                        name="status"
+                        options={["pending", "paid", "failed", "cancelled"]}
+                      />
+                      <Filter name="sort" options={["newest", "oldest"]} />
+                    </>
+                  )}
                   <Button type="submit">Apply filters</Button>
                 </form>
                 {view === "invitations" && (
                   <Button onClick={() => setDialog({ kind: "invite" })}>
                     Invite Main Owner
                   </Button>
+                )}
+                {view === "mock-purchases" && (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+                    Development-only mock orders. No funds transferred;
+                    simulated amounts are not commercial revenue.
+                  </p>
                 )}
                 <RecordTable
                   rows={data.items ?? []}

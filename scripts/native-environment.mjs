@@ -28,6 +28,24 @@ export function loadNativeEnvironment() {
   }
   if (!values || typeof values !== "object" || Array.isArray(values))
     throw Error("Invalid native private configuration.");
+  const canonicalOwner =
+    fallback && existsSync(fallback) && realpathSync(fallback) === path;
+  if (canonicalOwner && values.BLITZ_DEVELOPMENT_CHECKOUT_AUTHORIZED === "1") {
+    const protectedKeys = new Set([
+      ...Object.keys(values),
+      "DATABASE_URL",
+      "DB_DATABASE",
+      "BLITZ_PHASE3_TEST_AUTHORIZED",
+      "BLITZ_PHASE3_MOCK_ENABLED",
+      "BLITZ_MIGRATION_TEST_AUTHORIZED",
+    ]);
+    for (const key of protectedKeys) {
+      if (process.env[key] !== undefined && process.env[key] !== values[key])
+        throw Error(
+          "Inherited environment conflicts with the canonical development profile. Remove stale overrides; private values are not printed.",
+        );
+    }
+  }
   for (const [key, value] of Object.entries(values)) {
     if (
       !/^[A-Z][A-Z0-9_]*$/.test(key) ||

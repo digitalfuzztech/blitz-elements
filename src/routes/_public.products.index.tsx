@@ -1,3 +1,4 @@
+import { PurchaseAction } from "@/components/products/PurchaseAction";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check } from "lucide-react";
 import { Section, SectionHeading } from "@/components/common/Section";
@@ -63,11 +64,15 @@ function ProductsPage() {
           className="mobile-card-strip mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
         >
           {products.map((product, index) => (
-            <Reveal key={product.slug} delay={index * 0.08} className="h-full">
+            <Reveal
+              key={product.slug}
+              delay={index * 0.08}
+              className="flex h-full flex-col"
+            >
               <Link
                 to="/products/$slug"
                 params={{ slug: product.slug }}
-                className="surface-card group relative flex h-full flex-col p-7"
+                className="surface-card group relative flex flex-1 flex-col p-7"
               >
                 {product.badge && (
                   <span className="absolute top-5 right-5 rounded-full bg-foreground px-3 py-1 text-[10px] font-semibold tracking-wide text-background uppercase">
@@ -107,6 +112,7 @@ function ProductsPage() {
                   />
                 </span>
               </Link>
+              <PurchaseAction slug={product.slug} />
             </Reveal>
           ))}
         </div>

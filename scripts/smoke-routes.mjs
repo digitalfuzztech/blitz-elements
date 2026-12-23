@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-// Run against `npm run preview` to validate the actual Nitro/Cloudflare artifact.
+// Run against the packaged Node artifact; authenticated behavior has dedicated browser suites.
 const origin = process.argv[2] ?? "http://127.0.0.1:4173";
 const publicPaths = ["/", "/contact", "/book-demo"];
 for (const section of ["products", "services", "solutions", "industries"]) {
@@ -47,58 +47,18 @@ for (const path of [...publicPaths, ...appPaths]) {
   assert.match(html, /<h1[\s>]/, `${path} page heading`);
   if (publicPaths.includes(path)) {
     assert.match(html, /<footer[\s>]/, `${path} public footer`);
-    assert.match(html, /href="\/login"/, `${path} login entry`);
     assert.match(html, /href="\/contact"/, `${path} contact entry`);
   } else {
-    assert.doesNotMatch(html, /<footer[\s>]/, `${path} no marketing footer`);
+    for (const footer of html.matchAll(/<footer[\s\S]*?<\/footer>/g))
+      assert.doesNotMatch(
+        footer[0],
+        /href="\/(?:products|services|solutions)(?:["/])/,
+        `${path} no marketing footer navigation`,
+      );
     assert.match(html, /noindex, nofollow/, `${path} private metadata`);
-    assert.match(
-      html,
-      /not connected|unavailable|not signed in/i,
-      `${path} honest foundation state`,
-    );
-  }
-  if (
-    [
-      "/login",
-      "/forgot-password",
-      "/reset-password",
-      "/app/setup",
-      "/app/task-manager/setup",
-    ].includes(path)
-  ) {
-    assert.match(
-      html,
-      /<fieldset disabled/,
-      `${path} cannot collect credentials or save onboarding`,
-    );
-  }
-  if (path === "/app/tasks" || path === "/app/task-manager/tasks")
-    assert.match(html, /<table[\s>]/, "task table rendered");
-  if (path === "/login") {
-    assert.match(html, /<title>Login to Blitz Elements<\/title>/);
-    assert.match(
-      html,
-      /Sign in to your Blitz Elements account to access your products\./,
-    );
-    assert.match(html, />Sign In<\/button>/);
-    assert.doesNotMatch(
-      html,
-      /Welcome to Task Manager|Blitz Elements Task Manager/,
-    );
-    assert.match(html, /href="\/portal"/);
-  }
-  if (path === "/portal") {
-    assert.match(html, /My Products/);
-    assert.match(html, /Discover Products/);
-    assert.match(html, /Orders and subscriptions/);
-    assert.match(html, /<button[^>]*disabled[^>]*>Open Product<\/button>/);
-    assert.doesNotMatch(
-      html,
-      /href="\/app\/(task-manager|whatsapp-ai-chatbot)"/,
-    );
   }
 }
+
 for (const [legacy, canonical] of Object.entries({
   "/app": "/portal",
   "/app/setup": "/app/task-manager/setup",
@@ -124,5 +84,5 @@ for (const section of ["products", "services", "solutions", "industries"]) {
 }
 assert.equal((await fetch(new URL("/not-a-real-route", origin))).status, 404);
 console.log(
-  `Passed ${publicPaths.length} public routes, ${appPaths.length} foundation routes, and 5 not-found checks against ${origin}.`,
+  `Passed ${publicPaths.length} public routes, ${appPaths.length} application routes, and 5 not-found checks against ${origin}.`,
 );

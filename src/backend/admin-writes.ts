@@ -17,6 +17,7 @@ import {
 import { randomHex, digest, passwordHash } from "./crypto.ts";
 import { enqueue } from "./mail.ts";
 import { contactEmail } from "./validation.ts";
+import { phase35Ready } from "./access-grants.ts";
 export async function adminWrite(
   c: PoolConnection,
   path: string,
@@ -27,6 +28,22 @@ export async function adminWrite(
   origin: string,
 ) {
   const time = Math.floor(Date.now() / 1000);
+  if (
+    data["type"] === "business" &&
+    (await phase35Ready(c)) &&
+    (
+      await rows(
+        c,
+        "SELECT business_id FROM be_admin_testing_workspaces WHERE business_id=?",
+        [String(data["id"] ?? "")],
+      )
+    ).length
+  )
+    throw new ApiError(
+      403,
+      "protected_testing_workspace",
+      "Use the isolated testing workspace controls.",
+    );
   const recent = () => {
     if (
       !session["mfa_at"] ||
@@ -143,6 +160,22 @@ export async function adminWrite(
     if (!["suspend", "restore"].includes(action))
       throw new ApiError(422, "invalid_action", "Invalid action.");
     return transaction(c, async () => {
+      if (
+        type === "business" &&
+        (await phase35Ready(c)) &&
+        (
+          await rows(
+            c,
+            "SELECT business_id FROM be_admin_testing_workspaces WHERE business_id=?",
+            [id],
+          )
+        ).length
+      )
+        throw new ApiError(
+          403,
+          "protected_testing_workspace",
+          "Internal testing workspaces are not customer administration targets.",
+        );
       const r =
         type === "user"
           ? await target(id)

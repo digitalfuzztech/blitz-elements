@@ -52,9 +52,47 @@ export async function verifySchema(c: PoolConnection, statements: string[]) {
   for (const sql of statements) {
     const table = /^CREATE TABLE (\w+)\s*\(([\s\S]*)\)\s*ENGINE=/i.exec(sql);
     if (!table) continue;
+    const name = table[1]!;
+    if (statements.includes("DROP TABLE " + name)) {
+      assert.equal(
+        columns.some((c) => c["TABLE_NAME"] === name),
+        false,
+        name + " retired",
+      );
+      continue;
+    }
     tableCount++;
-    const name = table[1]!,
-      body = table[2]!;
+    let body = table[2]!;
+    // Fold reviewed forward-only schema extensions into the original declaration.
+    if (
+      name === "be_purchase_onboarding" &&
+      statements.some((s) =>
+        s.startsWith(
+          "ALTER TABLE be_purchase_onboarding MODIFY order_id BIGINT UNSIGNED NULL, ADD complimentary_grant_id",
+        ),
+      )
+    ) {
+      body =
+        body.replace(
+          "order_id BIGINT UNSIGNED NOT NULL UNIQUE",
+          "order_id BIGINT UNSIGNED NULL UNIQUE",
+        ) +
+        ", complimentary_grant_id CHAR(32) NULL UNIQUE, FOREIGN KEY(complimentary_grant_id) REFERENCES be_complimentary_grants(id), CHECK((order_id IS NOT NULL AND complimentary_grant_id IS NULL) OR (order_id IS NULL AND complimentary_grant_id IS NOT NULL))";
+      const [nullability] = await c.query<RowDataPacket[]>(
+        "SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='be_purchase_onboarding' AND COLUMN_NAME='order_id'",
+      );
+      assert.equal(nullability[0]?.["IS_NULLABLE"], "YES");
+    }
+    if (
+      name === "be_account_setup_grants" &&
+      statements.includes(
+        "ALTER TABLE be_account_setup_grants DROP CONSTRAINT CONSTRAINT_1, ADD CHECK(purpose='recovery')",
+      )
+    )
+      body = body.replace(
+        "CHECK(purpose IN ('tester','recovery'))",
+        "CHECK(purpose='recovery')",
+      );
     const parts = definitions(body);
     const expectedColumns: string[] = [];
     const expectedIndexes: { columns: string[]; unique: boolean }[] = [];

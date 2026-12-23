@@ -1,5 +1,7 @@
 import type { PoolConnection } from "mysql2/promise";
 import { ApiError } from "./http.ts";
+
+import { phase35Ready } from "./access-grants.ts";
 import {
   rows,
   permit,
@@ -16,6 +18,7 @@ export async function adminReads(
   context: object,
 ) {
   const { q, get } = filters(url);
+  const testing35 = await phase35Ready(c);
   const where: string[] = [],
     args: Values = [];
   const match = /^\/administration\/(subscribers|businesses)\/(\d+)$/.exec(
@@ -92,6 +95,10 @@ export async function adminReads(
   }
   if (path === "/administration/businesses" || match?.[1] === "businesses") {
     await permit(c, a, "platform.businesses.view");
+    if (testing35)
+      where.push(
+        "NOT EXISTS(SELECT 1 FROM be_admin_testing_workspaces aw WHERE aw.business_id=b.id)",
+      );
     const select =
         "SELECT b.id,b.name,b.business_type,b.created_at,bi.namespace,COALESCE(bi.status,'legacy_review') AS status,ou.name AS main_owner,CASE WHEN b.business_type='Pending onboarding' THEN 'pending' ELSE 'not_recorded' END AS onboarding_status,(SELECT COUNT(*) FROM be_memberships m WHERE m.business_id=b.id) AS membership_count",
       from =
@@ -99,7 +106,18 @@ export async function adminReads(
     if (match) {
       const id = match[2]!;
       const record = (
-        await rows(c, select + " " + from + " WHERE b.id=?", [id])
+        await rows(
+          c,
+          select +
+            " " +
+            from +
+            " WHERE b.id=?" +
+            "" +
+            (testing35
+              ? " AND NOT EXISTS(SELECT 1 FROM be_admin_testing_workspaces aw WHERE aw.business_id=b.id)"
+              : ""),
+          [id],
+        )
       )[0];
       if (!record) throw new ApiError(404, "not_found", "Business not found.");
       return {
@@ -128,6 +146,10 @@ export async function adminReads(
   }
   if (path === "/administration/members") {
     await permit(c, a, "platform.subscribers.view");
+    if (testing35)
+      where.push(
+        "NOT EXISTS(SELECT 1 FROM be_admin_testing_workspaces aw WHERE aw.business_id=m.business_id)",
+      );
     if (q) {
       where.push("(u.name LIKE ? OR b.name LIKE ?)");
       args.push("%" + q + "%", "%" + q + "%");
@@ -261,8 +283,19 @@ export async function adminReads(
   }
   if (path === "/administration/products/overview") {
     await permit(c, a, "platform.subscribers.view");
-    const count = async (sql: string) =>
-      Number((await rows(c, "SELECT COUNT(*) AS n " + sql))[0]?.["n"]);
+    const count = async (sql: string) => {
+      if (testing35 && /^FROM be_business(?:es b|_identity bi)\b/.test(sql)) {
+        const key = sql.startsWith("FROM be_businesses b")
+          ? "b.id"
+          : "bi.business_id";
+        sql +=
+          (sql.includes(" WHERE ") ? " AND " : " WHERE ") +
+          "NOT EXISTS(SELECT 1 FROM be_admin_testing_workspaces aw WHERE aw.business_id=" +
+          key +
+          ")";
+      }
+      return Number((await rows(c, "SELECT COUNT(*) AS n " + sql))[0]?.["n"]);
+    };
     const stats: Record<string, number> = {
       registeredSubscriberIdentities: await count(
         "FROM be_users u WHERE NOT EXISTS(SELECT 1 FROM be_platform_roles p WHERE p.user_id=u.id)",
@@ -270,12 +303,12 @@ export async function adminReads(
       activeSubscriberIdentities: await count(
         "FROM be_users u WHERE status='active' AND NOT EXISTS(SELECT 1 FROM be_platform_roles p WHERE p.user_id=u.id)",
       ),
-      registeredBusinesses: await count("FROM be_businesses"),
+      registeredBusinesses: await count("FROM be_businesses b" + ""),
       activeBusinesses: await count(
-        "FROM be_business_identity WHERE status='active'",
+        "FROM be_business_identity bi WHERE status='active'" + "",
       ),
       suspendedBusinesses: await count(
-        "FROM be_business_identity WHERE status='suspended'",
+        "FROM be_business_identity bi WHERE status='suspended'" + "",
       ),
       suspendedSubscriberAccounts: await count(
         "FROM be_users u WHERE status='suspended' AND NOT EXISTS(SELECT 1 FROM be_platform_roles p WHERE p.user_id=u.id)",
@@ -294,7 +327,7 @@ export async function adminReads(
         (
           await rows(
             c,
-            "SELECT COUNT(*) AS n FROM be_memberships WHERE role=?",
+            "SELECT COUNT(*) AS n FROM be_memberships m WHERE role=?" + "",
             [role],
           )
         )[0]?.["n"],

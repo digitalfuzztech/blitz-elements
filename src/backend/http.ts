@@ -14,7 +14,7 @@ export class ApiError extends Error {
     this.fields = fields;
   }
 }
-export async function requestBody(request: Request) {
+export async function requestBody(request: Request, maximumBytes = 65536) {
   if (
     !(request.headers.get("content-type") ?? "")
       .toLowerCase()
@@ -30,7 +30,7 @@ export async function requestBody(request: Request) {
       const part = await reader.read();
       if (part.done) break;
       size += part.value.length;
-      if (size > 65536) {
+      if (size > maximumBytes) {
         await reader.cancel();
         throw new ApiError(413, "body_too_large", "Request is too large.");
       }

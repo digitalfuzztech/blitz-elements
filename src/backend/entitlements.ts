@@ -2,6 +2,12 @@ import type { PoolConnection } from "mysql2/promise";
 import { rows } from "./admin-common.ts";
 import { product, productContract } from "./products.ts";
 import { ApiError } from "./http.ts";
+import {
+  phase35Ready,
+  adminTestingScope,
+  complimentaryAccess,
+  availableProducts,
+} from "./access-grants.ts";
 export async function evaluateFeature(
   c: PoolConnection,
   user: string,
@@ -9,6 +15,45 @@ export async function evaluateFeature(
   feature: string,
   operation = "read",
 ) {
+  const testingAdmin = await adminTestingScope(c, user, business);
+  const featureDefinition = (
+    await rows(c, "SELECT * FROM be_features WHERE code=?", [feature])
+  )[0];
+  const comp = featureDefinition
+    ? await complimentaryAccess(
+        c,
+        user,
+        business,
+        String(featureDefinition["module_product"]),
+      )
+    : undefined;
+  if (testingAdmin || comp) {
+    if (!["read", "write"].includes(operation))
+      throw new ApiError(422, "invalid_operation", "Use read or write.");
+    const ready =
+      featureDefinition && featureDefinition["implementation"] === "available";
+    const testingProduct =
+      testingAdmin && featureDefinition
+        ? (await availableProducts(c)).filter(
+            (p) => p["code"] === featureDefinition["module_product"],
+          )
+        : [];
+    return {
+      feature,
+      businessId: business,
+      eligible: !!ready && (!!comp || testingProduct.length > 0),
+      operational: false,
+      reason: "technical_release_blocked",
+      limits: Object.fromEntries(
+        productContract.limits.map((code) => [
+          code,
+          { state: "unconfigured", value: null },
+        ]),
+      ) as Record<string, { state: string; value: string | null }>,
+      grantKind: comp ? "complimentary" : "internal_testing",
+      expiresAt: comp?.["expires_at"] ?? null,
+    };
+  }
   if (
     !(
       await rows(

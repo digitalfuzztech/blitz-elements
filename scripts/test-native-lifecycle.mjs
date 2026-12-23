@@ -17,7 +17,11 @@ await new Promise((resolve, reject) =>
 );
 function launch() {
   const child = spawn(process.execPath, ["scripts/dev-node.mjs"], {
-    env: { ...process.env, APP_ENV: "test" },
+    env: {
+      ...process.env,
+      APP_ENV: "test",
+      BLITZ_DEV_ISOLATED_AUTHORIZED: "1",
+    },
     stdio: ["ignore", "pipe", "pipe"],
   });
   let output = "";

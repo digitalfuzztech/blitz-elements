@@ -1,0 +1,160 @@
+// Published identifiers remain valid for saved Phase 3 profiles.
+const legacyIndustries = [
+  ["travel", "Travel and Tours"],
+  ["beauty", "Beauty Parlour and Salon"],
+  ["retail", "Retail and eCommerce"],
+  ["hospitality", "Restaurants and Hospitality"],
+  ["professional", "Professional Services"],
+  ["education", "Education and Training"],
+  ["health", "Healthcare and Wellness"],
+  ["real-estate", "Real Estate"],
+  ["technology", "Technology"],
+  ["media", "Media and Entertainment"],
+  ["other", "Other"],
+] as const;
+export const industryGroups = {
+  "beauty-care": [
+    "Beauty and Personal Care",
+    [
+      "Beauty Parlour",
+      "Hair Salon",
+      "Barber Shop",
+      "Nail Salon",
+      "Spa",
+      "Makeup Studio",
+      "Cosmetics Store",
+    ],
+  ],
+  "health-wellness": [
+    "Healthcare and Wellness",
+    [
+      "General Clinic",
+      "Dental Clinic",
+      "Polyclinic",
+      "Diagnostic Laboratory",
+      "Pharmacy",
+      "Physiotherapy Centre",
+      "Veterinary Clinic",
+      "Fitness Centre",
+      "Yoga Studio",
+    ],
+  ],
+  "retail-commerce": [
+    "Retail and Commerce",
+    [
+      "General Store",
+      "Grocery Store",
+      "Supermarket",
+      "Clothing Store",
+      "Electronics Store",
+      "Mobile Phone Store",
+      "Furniture Store",
+      "Hardware Store",
+      "Bookshop",
+      "Gift Shop",
+      "Online Store",
+      "Wholesale Business",
+    ],
+  ],
+  "food-beverage": [
+    "Food and Beverage",
+    [
+      "Restaurant",
+      "Cafe",
+      "Bakery",
+      "Fast Food Outlet",
+      "Catering Business",
+      "Cloud Kitchen",
+      "Food Delivery Business",
+    ],
+  ],
+  "travel-hospitality": [
+    "Travel and Hospitality",
+    [
+      "Travel Agency",
+      "Tour Operator",
+      "Trekking Agency",
+      "Hotel",
+      "Resort",
+      "Homestay",
+      "Guest House",
+      "Vehicle Rental",
+      "Ticketing Agency",
+    ],
+  ],
+  "education-training": [
+    "Education",
+    [
+      "School",
+      "College",
+      "Montessori",
+      "Tuition Centre",
+      "Training Institute",
+      "Language Institute",
+      "Educational Consultancy",
+    ],
+  ],
+  "professional-services": [
+    "Professional Services",
+    [
+      "Accounting Firm",
+      "Law Firm",
+      "Consulting Firm",
+      "Recruitment Agency",
+      "Marketing Agency",
+      "IT Company",
+      "Insurance Agency",
+      "Financial Services Business",
+    ],
+  ],
+  automotive: [
+    "Automotive",
+    [
+      "Automobile Showroom",
+      "Motorcycle Showroom",
+      "EV Dealership",
+      "Repair Workshop",
+      "Auto Parts Store",
+      "Car Wash",
+      "Transport Company",
+    ],
+  ],
+  "property-construction": [
+    "Real Estate and Construction",
+    [
+      "Real Estate Agency",
+      "Construction Company",
+      "Architecture Firm",
+      "Interior Design Studio",
+      "Property Management Company",
+    ],
+  ],
+  "other-businesses": [
+    "Other Businesses",
+    [
+      "Laundry Service",
+      "Repair Service",
+      "Photography Studio",
+      "Event Management Company",
+      "Printing Company",
+      "Manufacturing Business",
+      "Agriculture Business",
+      "Handicraft Business",
+      "Nonprofit Organization",
+      "Independent Professional",
+    ],
+  ],
+} as const;
+export const businessNiches = Object.entries(industryGroups).flatMap(
+  ([group, [parent, names]]) =>
+    names.map((name) => ({
+      id: `${group}.${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      name,
+      parent,
+      group,
+    })),
+);
+export const businessIndustries: readonly (readonly [string, string])[] = [
+  ...legacyIndustries,
+  ...businessNiches.map((n) => [n.id, n.name] as const),
+];

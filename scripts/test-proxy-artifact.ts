@@ -14,10 +14,17 @@ const canonical = "localhost:3198";
 async function get(
   options: { hostname?: string; port?: number; socketPath?: string },
   headers: Record<string, string> = {},
+  requestPath = path,
+  method = "GET",
 ) {
   return new Promise<{ status: number; code: string }>((resolve, reject) => {
     const req = request(
-      { ...options, path, headers: { host: canonical, ...headers } },
+      {
+        ...options,
+        path: requestPath,
+        method,
+        headers: { host: canonical, ...headers },
+      },
       (res) => {
         let body = "";
         res.on("data", (b) => (body += String(b)));
@@ -51,6 +58,7 @@ async function artifact(
     env: {
       ...process.env,
       APP_ENV: "production",
+      BLITZ_PHASE3_MOCK_ENABLED: "0",
       APP_URL: `https://${canonical}`,
       DB_HOST: "127.0.0.1",
       DB_PORT: "1",
@@ -105,6 +113,23 @@ async function artifact(
   }
 }
 await artifact({}, async (options) => {
+  for (const endpoint of [
+    "/api/v1/phase3/plans",
+    "/api/v1/phase3/checkout",
+    "/api/v1/phase3/payment",
+    "/api/v1/phase3/complete",
+  ])
+    assert.equal(
+      (
+        await get(
+          options,
+          { "x-forwarded-proto": "https" },
+          endpoint + "?mock=1&APP_ENV=test",
+          endpoint.endsWith("plans") ? "GET" : "POST",
+        )
+      ).code,
+      "not_found",
+    );
   assert.equal((await get(options)).code, "https_required");
   assert.equal(
     (

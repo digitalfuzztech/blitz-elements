@@ -1,4 +1,11 @@
-﻿# Local development after approved native cutover
+# Local development - final Phase 3
+
+The persistent database is migrated through 019. Standalone testing accounts are
+removed; Products Admin provides integrated Product Testing and Add Customer.
+See the [final implementation report](platform-foundation/phase-03/final-report.md)
+and [manual instructions](platform-foundation/phase-03/final-manual.md).
+Startup never applies migrations automatically. Owner credential entry and inbox
+receipt remain owner-only acceptance checks.
 
 Start MariaDB manually in XAMPP, open the project in PhpStorm, then run:
 
@@ -21,6 +28,19 @@ Windows development and the operator CLI default to:
     %LOCALAPPDATA%\BlitzElements\native\owner.json
 
 That file is outside Git with restricted NTFS access. It retains the original database settings and encryption key. Alternatively select an absolute external JSON/dotenv file with BLITZ_NATIVE_ENV_FILE. Explicit process variables take precedence. Production never auto-loads the Windows owner fallback; isolated tests skip it entirely.
+
+For the consolidated owner profile, conflicting inherited settings are rejected.
+Remove stale `BLITZ_TEST_CONFIG_FILE`, test authorization flags or conflicting
+database/mail/application variables from the terminal environment. Ordinary
+development requires no overrides. Test-profile development startup requires the
+separate explicit `BLITZ_DEV_ISOLATED_AUTHORIZED=1` flag. Startup never applies migrations.
+
+The approved private owner profile selects recipient-restricted SMTP for the
+approved mailbox. Other local administrator notifications are captured privately
+instead of being sent externally. `MAIL_TRANSPORT=spool` selects capture for all
+messages. Keep `MAIL_SPOOL_PATH` outside the repository; never publish capture files.
+Automated Phase 3 suites use `blitz_phase3_regression_test` and capture only.
+Do not run fixtures against the primary database or the preserved `blitz_phase3_test` source.
 
 Repository .env is retained unchanged for legacy reference. Native startup/build disables Vite dotenv loading and the installed TanStack hook that independently reads root/.env despite envDir=false. All other standard framework plugins remain. Conflicting database aliases still fail closed. This prevents a stale legacy DB_DATABASE from entering the native runtime.
 
@@ -46,9 +66,9 @@ Repository .env is retained unchanged for legacy reference. Native startup/build
 
 The root/blank password and local_operator contact assurance apply only to the exact existing local-development/XAMPP boundary. Never copy them to production. Existing administrators were not reseeded or reset.
 
-SMTP fields remain MAIL_HOST=smtp.hostinger.com, MAIL_PORT=465, MAIL_ENCRYPTION=ssl, MAIL_USERNAME=products@blitzelement.com, private MAIL_PASSWORD, MAIL_FROM=registration@blitzelement.com and MAIL_REPLY_TO=products@blitzelement.com. Existing values are preserved privately. MAIL_SENDER_CONFIRMED records operator sender authorization; do not set it merely to bypass validation. Real authentication/alias acceptance/delivery/receipt remain unverified.
+SMTP fields remain MAIL_HOST=smtp.hostinger.com, MAIL_PORT=465, MAIL_ENCRYPTION=ssl, MAIL_USERNAME=products@blitzelement.com, private MAIL_PASSWORD, MAIL_FROM=registration@blitzelement.com and MAIL_REPLY_TO=products@blitzelement.com. Existing values are preserved privately. MAIL_SENDER_CONFIRMED records operator sender authorization; do not set it merely to bypass validation. The owner confirmed ordinary recovery mailbox receipt. New Phase 3.4 mail has been tested in private capture only.
 
-The current local transport stays spool and no automatic mail worker starts with dev. Queue settings include MAIL_QUEUE_ENABLED, MAIL_MAX_ATTEMPTS, MAIL_RETRY_DELAY_SECONDS and MAIL_TIMEOUT. A bounded, foreground invocation processes at most 20 persisted jobs and exits:
+The consolidated profile uses approved-recipient SMTP and starts the worker under the same foreground supervision as the application. Automated profiles use private capture. Queue settings include MAIL_QUEUE_ENABLED, MAIL_MAX_ATTEMPTS, MAIL_RETRY_DELAY_SECONDS and MAIL_TIMEOUT. A separate bounded invocation, when deliberately required, processes at most 20 persisted jobs and exits:
 
     npm run backend -- mail:process --allow-write --database=blitz-new-dev-testing
 
@@ -61,7 +81,7 @@ Run it deliberately after reviewing the intended queue/transport. Switching to S
     npm run backend -- migrations:status
     npm run backend -- admin:inspect
 
-These are read-only. All 14 owner migrations now exist. No migration executes on ordinary startup/build.
+These are read-only. The primary currently has verified migrations 001–017. No migration executes on ordinary startup/build.
 
 For mutation/security regression tests, use the private isolated test configuration:
 
@@ -78,9 +98,14 @@ Clear test variables before manual owner use:
 
 ## Reference and rollback
 
+For historical Phase 3.1 isolated checkout, the explicit private profile is described in
+[the current manual guide](platform-foundation/phase-03/manual-testing-phase31.md).
+That profile starts its capture or explicitly approved SMTP worker inside the same
+foreground session/Windows Job Object. No detached worker or extra HTTP port is
+required. Ordinary development now uses the consolidated owner profile above and needs no manual selection.
+
     npm run dev:legacy:php
 
 This opt-in command retains the prior foreground Job Object PHP/Vite/mail workflow and explicitly enables the legacy proxy. Stop the native terminal first. It uses the original private PHP configuration, accounts and encryption key. Do not run both against the owner database simultaneously. Additive 013/014 may remain unused by PHP; do not delete tables or ledger entries.
 
 The production build remains npm run build and .output/server/index.mjs. Production uses its own server process environment and Hostinger-assigned host/port. No production cutover is authorized by this local transition.
-

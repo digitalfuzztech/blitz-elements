@@ -1,4 +1,7 @@
 import { configuration } from "../src/backend/config.ts";
+import { protectedRecovery } from "../src/backend/protected-recovery.ts";
+import { isAbsolute, relative } from "node:path";
+import { realpathSync } from "node:fs";
 import {
   randomHex,
   passwordHash,
@@ -58,6 +61,7 @@ try {
       "mail:process",
       "admin:inspect",
       "admin:invite",
+      "protected:recover",
       "identity:invite",
       "admin:local-provision",
       "invitations:resend",
@@ -71,6 +75,7 @@ try {
     if (
       [
         "admin:invite",
+        "protected:recover",
         "identity:invite",
         "admin:local-provision",
         "invitations:resend",
@@ -102,10 +107,21 @@ try {
         );
     }
     if (
-      command === "admin:local-provision" &&
+      (command === "admin:local-provision" ||
+        (["protected:recover"].includes(command ?? "") &&
+          config.database === "blitz-new-dev-testing")) &&
       !flags.includes("--owner-transition-approved")
     )
       throw Error("Owner write approval required.");
+    if (
+      command === "protected:recover" &&
+      (!flags.includes("--protected-recovery-approved") ||
+        !flags.includes("--independent-review-confirmed") ||
+        !flags.includes("--backup-confirmed"))
+    )
+      throw Error(
+        "Separate protected recovery, backup and independent reviewer approval required.",
+      );
     if (
       command === "mail:process" &&
       (!flags.includes("--allow-write") ||
@@ -141,6 +157,35 @@ try {
                   option("plan"),
                   definition as Record<string, unknown>,
                 )),
+            );
+          }
+          if (command === "protected:recover") {
+            const file = option("definition");
+            if (!file || !isAbsolute(file))
+              throw Error("Absolute private recovery definition required.");
+            const resolved = realpathSync(file),
+              inside = relative(realpathSync(process.cwd()), resolved);
+            if (!inside.startsWith("..") && !isAbsolute(inside))
+              throw Error(
+                "Recovery definitions must remain outside the project/runtime working directory.",
+              );
+            const definition: unknown = JSON.parse(
+              readFileSync(resolved, "utf8"),
+            );
+            if (
+              !definition ||
+              typeof definition !== "object" ||
+              Array.isArray(definition)
+            )
+              throw Error("Invalid private recovery definition.");
+            console.log(
+              JSON.stringify(
+                await protectedRecovery(
+                  client,
+                  config,
+                  definition as Record<string, unknown>,
+                ),
+              ),
             );
           }
           if (command === "plan:create") {

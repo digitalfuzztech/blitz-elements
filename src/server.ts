@@ -67,7 +67,7 @@ export default {
       const normalized = await normalizeCatastrophicSsrResponse(response);
       const path = new URL(request.url).pathname;
       if (
-        /^\/(?:login|forgot-password|reset-password|activate-account|auth|security|account|admin)(?:\/|$)/.test(
+        /^\/(?:purchase|onboarding|business|login|forgot-password|reset-password|activate-account|auth|security|account|admin)(?:\/|$)/.test(
           path,
         )
       ) {

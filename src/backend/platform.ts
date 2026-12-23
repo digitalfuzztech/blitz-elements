@@ -18,6 +18,12 @@ import { randomHex, digest } from "./crypto.ts";
 import { sendMail } from "./mail.ts";
 import { normalizeIdentifier } from "./identifiers.ts";
 import { contactEmail } from "./validation.ts";
+import {
+  adminTestingScope,
+  complimentaryAccess,
+  phase35Ready,
+  availableProducts,
+} from "./access-grants.ts";
 export class Platform {
   constructor(
     private c: PoolConnection,
@@ -87,9 +93,60 @@ export class Platform {
     code: string,
     business: string,
     roles: string[] = [],
-  ) {
+  ): Promise<{
+    user: RowDataPacket;
+    role: string;
+    membership: RowDataPacket;
+    grantKind?: string;
+  }> {
     const user = await this.identity.user(),
       definition = await product(this.c, code);
+    const adminScope = await adminTestingScope(
+        this.c,
+        String(user["id"]),
+        business,
+      ),
+      complimentary = await complimentaryAccess(
+        this.c,
+        String(user["id"]),
+        business,
+        code,
+      );
+    if (adminScope || complimentary) {
+      if (!(await availableProducts(this.c)).some((p) => p["code"] === code))
+        throw new ApiError(
+          403,
+          "product_access_denied",
+          "Product is not available.",
+        );
+      if (!definition["enabled"] || definition.lifecycle === "disabled")
+        throw new ApiError(
+          403,
+          "product_access_denied",
+          "Product is not available.",
+        );
+      const member =
+        adminScope ??
+        (
+          await rows(
+            this.c,
+            "SELECT * FROM be_memberships WHERE user_id=? AND business_id=? AND status='active'",
+            [user["id"], business],
+          )
+        )[0]!;
+      const role =
+        adminScope ||
+        ["main_owner", "co_owner"].includes(String(member["role"]))
+          ? "owner"
+          : String(member["role"]);
+      if (roles.length) requireRole(role, roles);
+      return {
+        user,
+        role,
+        membership: { ...member, product_code: code },
+        grantKind: adminScope ? "internal_testing" : "complimentary",
+      };
+    }
     if (
       !definition["enabled"] ||
       definition.lifecycle === "disabled" ||
@@ -124,8 +181,23 @@ export class Platform {
     if (roles.length) requireRole(role, roles);
     return { user, role, membership };
   }
-  async authorize(code: string, business: string, roles: string[] = []) {
+  async authorize(
+    code: string,
+    business: string,
+    roles: string[] = [],
+  ): Promise<{
+    user: RowDataPacket;
+    role: string;
+    membership: RowDataPacket;
+    grantKind?: string;
+  }> {
     const access = await this.licensedMembership(code, business, roles);
+    if ("grantKind" in access)
+      throw new ApiError(
+        403,
+        "feature_unavailable",
+        "Product execution remains closed until its technical release is approved.",
+      );
     if (code === "task-manager")
       await requireFeature(
         this.c,

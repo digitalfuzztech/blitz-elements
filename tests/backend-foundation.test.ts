@@ -25,7 +25,7 @@ test("configuration preserves aliases and rejects ambiguous database settings", 
 });
 test("all existing SQL statements retain the PHP safety policy", async () => {
   const plan = await migrationPlan();
-  assert.equal(plan.length, 14);
+  assert.equal(plan.length, 19);
   assert.equal(plan[0]?.version, "001_platform.sql");
   for (const migration of plan) {
     assert.match(migration.checksum, /^[a-f0-9]{64}$/);

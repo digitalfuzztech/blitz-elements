@@ -27,8 +27,17 @@ try {
       normal(r["base"]) === "c:/xampp/mysql" &&
       normal(r["data"]) === "c:/xampp/mysql/data",
   );
+  assert.ok(
+    [
+      "blitz_phase3_test",
+      "blitz_typescript_migration_test",
+      "blitz_typescript_final_complete_test",
+    ].includes(config.database),
+  );
   await operator.query(
-    "CREATE DATABASE IF NOT EXISTS `blitz_typescript_migration_test` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
+    "CREATE DATABASE IF NOT EXISTS `" +
+      config.database +
+      "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci",
   );
 } finally {
   await operator.end();
@@ -47,8 +56,8 @@ try {
   try {
     await applyMigrations(c);
     const ledger = await migrationStatus(c);
-    assert.equal(ledger.length, 14);
     const plan = await migrationPlan();
+    assert.equal(ledger.length, plan.length);
     const php = JSON.parse(
       execFileSync(
         "php",
@@ -67,7 +76,7 @@ try {
       );
     }
     await applyMigrations(c);
-    assert.equal((await migrationStatus(c)).length, 14);
+    assert.equal((await migrationStatus(c)).length, plan.length);
     await verifySchema(
       c,
       plan.flatMap((migration) => migration.statements),
@@ -78,7 +87,10 @@ try {
       for (const s of f.statements) {
         const table = /^CREATE TABLE (\w+)/.exec(s)?.[1];
         const trigger = /^CREATE TRIGGER (\w+)/.exec(s)?.[1];
-        if (table)
+        if (
+          table &&
+          !plan.some((f) => f.statements.includes("DROP TABLE " + table))
+        )
           assert.ok(
             tables.some((r) => Object.values(r)[0] === table),
             table,
@@ -116,7 +128,7 @@ try {
       other.release();
     }
     console.log(
-      "PASS: 14 migrations with PHP-compatible checksums, tables/triggers, rerun, checksum/partial rejection, competing lock and cross-schema SQL denial.",
+      `PASS: ${plan.length} migrations with PHP-compatible checksums, tables/triggers, rerun, checksum/partial rejection, competing lock and cross-schema SQL denial.`,
     );
   } finally {
     c.release();

@@ -7,11 +7,12 @@ let checked = 0;
 const listeners = new Set<() => void>();
 let stop: (() => void) | undefined;
 export function sessionDestination(state: AuthState | undefined): string {
+  if (state?.setupRequired) return "/onboarding";
   if (state?.stage === "enroll" || state?.stage === "challenge")
     return "/security/verify";
   if (
     state?.stage === "active" &&
-    /^\/(?:admin\/(?:internal|products)|account\/verify\/(?:main_owner|co_owner|manager|staff|internal_admin|products_admin))$/.test(
+    /^\/(?:business|testing|onboarding|admin\/(?:internal|products)|account\/verify\/(?:main_owner|co_owner|manager|staff|internal_admin|products_admin))$/.test(
       state.context?.destination ?? "",
     )
   )

@@ -1,3 +1,4 @@
+import { PurchaseAction } from "@/components/products/PurchaseAction";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
 import {
@@ -442,11 +443,15 @@ function EcosystemSection() {
         className="mobile-card-strip mt-14 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
       >
         {products.map((product, i) => (
-          <Reveal key={product.slug} delay={(i % 3) * 0.06} className="h-full">
+          <Reveal
+            key={product.slug}
+            delay={(i % 3) * 0.06}
+            className="flex h-full flex-col"
+          >
             <Link
               to="/products/$slug"
               params={{ slug: product.slug }}
-              className="surface-card group relative flex h-full flex-col p-7"
+              className="surface-card group relative flex flex-1 flex-col p-7"
             >
               {product.badge && (
                 <span className="mb-4 self-start rounded-full bg-foreground px-3 py-1 text-[10px] font-semibold tracking-wide text-background uppercase">
@@ -493,6 +498,7 @@ function EcosystemSection() {
                 />
               </span>
             </Link>
+            <PurchaseAction slug={product.slug} />
           </Reveal>
         ))}
       </div>
@@ -760,9 +766,13 @@ function PricingPreview() {
       />
       <div className="mt-14 grid gap-5 lg:grid-cols-3">
         {products.map((product, i) => (
-          <Reveal key={product.slug} delay={i * 0.08} className="h-full">
+          <Reveal
+            key={product.slug}
+            delay={i * 0.08}
+            className="flex h-full flex-col"
+          >
             <div
-              className={`surface-card relative flex h-full flex-col p-7 ${
+              className={`surface-card relative flex flex-1 flex-col p-7 ${
                 product.badge
                   ? "border-primary/60 shadow-[var(--shadow-elevated)]"
                   : ""
@@ -806,6 +816,7 @@ function PricingPreview() {
                 Explore {product.name}
               </Link>
             </div>
+            <PurchaseAction slug={product.slug} />
           </Reveal>
         ))}
       </div>

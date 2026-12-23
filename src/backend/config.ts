@@ -1,5 +1,6 @@
 // Node-only implementation; import from server entry or CLI, never UI modules.
 import { readFileSync } from "node:fs";
+import { primaryDevelopmentAuthorized } from "./development-policy.ts";
 
 export type Environment = Record<string, string | undefined>;
 export function configuration(env: Environment = process.env) {
@@ -10,6 +11,18 @@ export function configuration(env: Environment = process.env) {
   const mode = env["APP_ENV"] ?? "production";
   if (!["production", "development", "test"].includes(mode)) fail();
   const production = mode === "production";
+  if (
+    env["BLITZ_DEVELOPMENT_CHECKOUT_AUTHORIZED"] !== undefined &&
+    env["BLITZ_DEVELOPMENT_CHECKOUT_AUTHORIZED"] !== "0" &&
+    !primaryDevelopmentAuthorized(env)
+  )
+    fail();
+  if (
+    production &&
+    env["BLITZ_PHASE3_MOCK_ENABLED"] !== undefined &&
+    env["BLITZ_PHASE3_MOCK_ENABLED"] !== "0"
+  )
+    fail();
   for (const [name, min, max] of [
     ["TRUST_ADMIN_DAYS", 0, 365],
     ["TRUST_SUBSCRIBER_DAYS", 0, 365],
@@ -152,6 +165,7 @@ export function configuration(env: Environment = process.env) {
     database,
     localXampp,
     isolatedMigrationTest: false,
+    developmentCheckout: primaryDevelopmentAuthorized(env) && localXampp,
     connection: {
       host,
       port: +port,
