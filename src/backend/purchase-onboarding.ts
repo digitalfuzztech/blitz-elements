@@ -27,7 +27,6 @@ import {
 } from "./phase3-mail-policy.ts";
 import { internationalPhone, countryCode } from "../lib/international-phone.ts";
 import { nonChargingCheckout } from "./checkout-provider.ts";
-import { phase3FixtureDatabases } from "./development-policy.ts";
 import { phase35Ready } from "./access-grants.ts";
 
 type Config = ReturnType<typeof configuration>;
@@ -74,23 +73,8 @@ const unavailable = () =>
     "purchase_unavailable",
     "This purchase cannot be completed. Sign in to your own account or contact support.",
   );
-export function phase3Enabled(config: Config, env: Environment = process.env) {
-  return (
-    !config.production &&
-    ((config.mode === "test" &&
-      config.isolatedMigrationTest &&
-      phase3FixtureDatabases.includes(config.database) &&
-      env["BLITZ_PHASE3_TEST_AUTHORIZED"] === "1" &&
-      env["BLITZ_PHASE3_MOCK_ENABLED"] === "1") ||
-      (config.mode === "development" &&
-        config.developmentCheckout &&
-        config.localXampp &&
-        config.database === "blitz-new-dev-testing")) &&
-    config.connection.host === "127.0.0.1" &&
-    config.connection.port === 3306 &&
-    ["localhost", "127.0.0.1"].includes(new URL(config.origin).hostname) &&
-    phase3MailMode(env) !== null
-  );
+export function phase3Enabled(config: Config, _env: Environment = process.env) {
+  return !config.production && config.developmentCheckout;
 }
 export function requirePhase3(config: Config) {
   if (!phase3Enabled(config))

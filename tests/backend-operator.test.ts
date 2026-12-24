@@ -16,6 +16,7 @@ test("private operator execution requires explicit authority and an external rev
         encoding: "utf8",
         env: {
           ...process.env,
+          APP_ENV: "production",
           BLITZ_OPERATOR_AUTHORIZED: authorized ? "1" : "0",
           BLITZ_OPERATOR_COMMAND_FILE: target,
         },

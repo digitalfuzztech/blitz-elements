@@ -37,8 +37,18 @@ await cp(
 );
 const artifact = join(staged, "server", "operators", "backend.mjs");
 const key = Buffer.alloc(32, 7).toString("base64");
+const testProfile = join(temporary, "test.json");
+await writeFile(
+  testProfile,
+  JSON.stringify({
+    ...JSON.parse(await readFile(process.env["TEST_ENV_FILE"]!, "utf8")),
+    MAIL_SPOOL_PATH: capture,
+  }),
+  { mode: 0o600 },
+);
 const env = {
   ...process.env,
+  TEST_ENV_FILE: testProfile,
   BLITZ_MIGRATION_TEST_AUTHORIZED: "1",
   APP_ENV: "test",
   MFA_ENCRYPTION_KEY: key,
@@ -197,7 +207,7 @@ try {
   await rm(staged, { recursive: true, force: true });
   for (const name of await readdir(temporary)) {
     assert.ok(
-      ["request.json", "tester-definition.json"].includes(name) ||
+      ["request.json", "test.json", "tester-definition.json"].includes(name) ||
         /^[a-f0-9]{32}\.json$/.test(name),
     );
     await unlink(join(temporary, name));

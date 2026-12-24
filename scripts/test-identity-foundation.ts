@@ -18,7 +18,7 @@ const config = testConfiguration();
 const temporary = await mkdtemp(join(tmpdir(), "blitz-ts-target-"));
 try {
   const original = JSON.parse(
-    await readFile(process.env["BLITZ_TEST_CONFIG_FILE"]!, "utf8"),
+    await readFile(process.env["TEST_ENV_FILE"]!, "utf8"),
   ) as Record<string, string>;
   for (const change of [
     { DB_NAME: "blitz-new-dev-testing" },
@@ -28,7 +28,7 @@ try {
   ]) {
     const file = join(temporary, "rejected.json");
     await writeFile(file, JSON.stringify({ ...original, ...change }));
-    assert.throws(() => testConfiguration(file), /tuple/);
+    assert.throws(() => testConfiguration(file), /Test configuration/);
   }
 } finally {
   await rm(join(temporary, "rejected.json"), { force: true });

@@ -111,13 +111,13 @@ function deliveryMessage(kind: string, delivery: Order["delivery"]) {
   if (delivery.state === "smtp_accepted")
     return `${label}: accepted by the email server. Check your inbox and spam folder; inbox receipt has not been confirmed.`;
   if (delivery.state === "local_capture")
-    return `${label}: captured privately on this computer, not sent externally. Ask the local operator to approve this address for development email, then request delivery again. Do not purchase again.`;
+    return `${label}: captured privately on this computer, not sent externally. External mail is disabled for this environment. Contact the local operator if you expected mailbox delivery, then request delivery again. Do not purchase again.`;
   if (delivery.state === "permanently_failed")
     return `${label}: delivery failed or expired. Request delivery again; your purchase remains recorded.`;
   if (delivery.state === "delivery_recorded")
     return `${label}: processing was recorded without SMTP acceptance evidence. Request fresh delivery if needed.`;
   if (delivery.transport === "spool")
-    return `${label}: queued for private local capture, not external email. The local operator can approve this address for SMTP.`;
+    return `${label}: queued for private local capture, not external email. External mail is disabled for this environment.`;
   return `${label}: ${delivery.state === "retry_pending" ? "awaiting a retry" : delivery.state === "processing" ? "processing" : "queued"}; not yet accepted by the email server.`;
 }
 const money = (p: Plan) =>

@@ -6,8 +6,6 @@
     "scripts/phase3.ts",
     "scripts/phase3-mail-worker.ts",
     "scripts/test-phase31-delivery.ts",
-    "scripts/phase31-live-smtp.ts",
-    "scripts/phase31-existing-account-mail.ts",
     "scripts/test-native-worker-probe.ts",
     "scripts/audit-development-consolidation.ts",
     "scripts/consolidate-development.ts",
@@ -16,7 +14,6 @@
     "scripts/native-dev-preflight.ts",
     "scripts/verify-consolidated-runtime.ts",
     "scripts/verify-development-preservation.ts",
-    "scripts/authorize-development-recipient.ts",
     "scripts/prepare-phase35-native-profile.ts",
     "scripts/test-phase35.ts",
     "scripts/test-phase35-browser.ts",
@@ -53,7 +50,11 @@
     "tests/backend-foundation.test.ts",
     "tests/request-security.test.ts",
     "scripts/inspect-mail-capture.ts",
-    "scripts/resend-checkout-mail.ts"
+    "scripts/resend-checkout-mail.ts",
+    "scripts/database.ts",
+    "scripts/mail-worker.ts",
+    "scripts/verify-portable-database.ts",
+    "scripts/test-seeded-administrators.ts"
   ],
   "compilerOptions": {
     "types": ["node"]

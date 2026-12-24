@@ -1,10 +1,12 @@
 param()
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
-$privateRoot = Join-Path $env:LOCALAPPDATA 'BlitzElements/native'
+$privateRoot = Join-Path $projectRoot '.local/runtime'
+$devUrl = [Uri]$env:APP_URL
+$devPort = $devUrl.Port
 $statePath = Join-Path $privateRoot 'session.json'
-foreach ($connection in @(Get-NetTCPConnection -State Listen -LocalPort 3001 -ErrorAction SilentlyContinue)) {
-    throw "Port 3001 is already in use by PID $($connection.OwningProcess). No process was stopped; close its owning terminal before retrying."
+foreach ($connection in @(Get-NetTCPConnection -State Listen -LocalPort $devPort -ErrorAction SilentlyContinue)) {
+    throw "Port $devPort is already in use by PID $($connection.OwningProcess). No process was stopped; close its owning terminal before retrying."
 }
 if (!(Test-Path -LiteralPath $privateRoot)) { New-Item -ItemType Directory -Path $privateRoot | Out-Null }
 if (!('BlitzDevSession' -as [type])) { Add-Type -Path (Join-Path $PSScriptRoot 'windows-dev-session.cs') }
@@ -25,8 +27,8 @@ try {
         $ancestor = Get-CimInstance Win32_Process -Filter "ProcessId=$($ancestor.ParentProcessId)"
     }
     $session.Start($nodeExe, [string[]]@('scripts/dev-server.mjs'), $projectRoot)
-    @{ mode='native-foreground-job'; projectRoot=$projectRoot; ownerPid=$PID; parentPid=$owner.ParentProcessId; watchedOwners=$watched; jobName=$session.JobName; childPids=$session.ProcessIds; frontendUrl='http://localhost:3001' } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $statePath -Encoding UTF8
-    Write-Host 'Native development: http://localhost:3001. Ctrl+C or terminal closure stops the owned application tree. MariaDB remains manually controlled.'
+    @{ mode='native-foreground-job'; projectRoot=$projectRoot; ownerPid=$PID; parentPid=$owner.ParentProcessId; watchedOwners=$watched; jobName=$session.JobName; childPids=$session.ProcessIds; frontendUrl=$env:APP_URL } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $statePath -Encoding UTF8
+    Write-Host ('Development: ' + $env:APP_URL + '. Ctrl+C or terminal closure stops the owned application tree. MariaDB remains manually controlled.')
     $result = $session.Wait()
 } finally {
     if ($session) {

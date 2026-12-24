@@ -1,3 +1,5 @@
+> Historical Phase 3 acceptance guide. Ordinary setup now uses [the portable development guide](../../local-development.md).
+
 # Final Phase 3 manual verification
 
 ## Start and stop
@@ -13,49 +15,25 @@ No profile switch or migration command is required for ordinary use. Private
 configuration is `%LOCALAPPDATA%\BlitzElements\native\owner.json`; `.env` is legacy
 reference and is not loaded by native startup/build. Do not put secrets in Git.
 
-## Private mail tools
+## Current configuration and mail
 
-List captured message filenames without printing their contents:
+The [portable development guide](../../local-development.md) supersedes all owner-profile,
+XAMPP and recipient-approval instructions in this historical acceptance guide.
+Use root `.env`. `MAIL_TRANSPORT=smtp` sends transactional messages to all valid
+intended recipients; `MAIL_TRANSPORT=spool` captures privately. No recipient approval
+command or finite allowlist is required. The queue worker starts under ordinary
+`npm run dev` whenever `MAIL_QUEUE_ENABLED=1`, independently of checkout.
 
-```powershell
-node --import tsx scripts/inspect-mail-capture.ts
+Use `node --import tsx scripts/inspect-mail-capture.ts` for private captures.
+Completed development purchases can resend using their existing checkout reference:
+
+```bash
+node --import tsx scripts/resend-checkout-mail.ts --checkout=COMPLETED_REFERENCE --resend
 ```
 
-Inspect one message only in your private local terminal:
-
-```powershell
-node --import tsx scripts/inspect-mail-capture.ts --read=CAPTURE_FILENAME.json
-```
-
-Use a filename from the list. The command accepts only capture filenames confined
-to the external configured directory. Output may contain credentials or links;
-never copy it into reports, screenshots, issues or public pages.
-
-To authorize an additional mailbox you control, stop the session and run:
-
-```powershell
-node --import tsx scripts/authorize-development-recipient.ts --owner-approved --recipient=YOUR_CONTROLLED_ADDRESS
-npm run dev
-```
-
-This updates only the finite private recipient list. It does not send or resend
-mail. Request a new message through the ordinary workflow afterward. Other
-recipients continue through checkout with private capture. Inspect truthful queue,
-capture and SMTP acceptance states; personally confirm inbox receipt separately.
-
-For a completed purchase, the completion page's **Request delivery again** now
-resends confirmation plus fresh setup instructions for a pending customer, and
-confirmation only for an activated customer. After private recipient approval and
-restart, an operator can also run:
-
-```powershell
-node --import tsx scripts/resend-checkout-mail.ts --checkout=COMPLETED_CHECKOUT_REFERENCE --resend --allow-write --database=blitz-new-dev-testing
-```
-
-Omit `--resend --allow-write --database=...` to inspect status without mutation.
-The operator refuses an unapproved recipient before changing credentials. See the
-[actual purchase diagnosis and SMTP evidence](checkout-email-defect.md). Do not
-purchase again. SMTP acceptance remains separate from personal inbox receipt.
+Do not purchase again. Activated identities receive confirmation only; pending
+identities receive fresh verification/setup credentials through the same secure flow.
+SMTP acceptance remains distinct from inbox receipt.
 
 ## Checkout and customer onboarding
 

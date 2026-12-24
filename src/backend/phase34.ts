@@ -535,7 +535,7 @@ export class Phase34 {
       if (grant["purpose"] !== "recovery") throw unavailable();
       if (
         Number(grant["local_assurance"]) === 1 &&
-        !(this.config.localXampp || this.config.isolatedMigrationTest)
+        !(this.config.localDevelopment || this.config.isolatedTest)
       )
         throw unavailable();
       await this.c.execute(

@@ -20,7 +20,7 @@ async function main() {
     readFileSync(join(root, "native/owner.json"), "utf8"),
   );
   const cfg = configuration(owner);
-  assert.ok(cfg.localXampp);
+  assert.ok(cfg.localDevelopment);
   const phase34 = process.argv.includes("--phase34");
   const phase35 = process.argv.includes("--phase35");
   const target = phase35
@@ -42,7 +42,7 @@ async function main() {
       ...source,
       DB_NAME: target,
       APP_URL: "http://localhost:3197",
-      BLITZ_TEST_CONFIG_FILE: file,
+      TEST_ENV_FILE: file,
       MFA_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
       MAIL_TRANSPORT: "spool",
       MAIL_SPOOL_PATH: join(dir, "mail"),

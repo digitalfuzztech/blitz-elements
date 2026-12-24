@@ -23,7 +23,7 @@ import { join } from "node:path";
 
 const httpsProxy = process.argv.includes("--https-proxy");
 let privateTestDirectory: string | undefined;
-const originalTestPath = process.env["BLITZ_TEST_CONFIG_FILE"];
+const originalTestPath = process.env["TEST_ENV_FILE"];
 if (httpsProxy) {
   // Validate the original exact isolated database tuple BEFORE copying it.
   testConfiguration();
@@ -37,7 +37,7 @@ if (httpsProxy) {
     }),
     { mode: 0o600 },
   );
-  process.env["BLITZ_TEST_CONFIG_FILE"] = path;
+  process.env["TEST_ENV_FILE"] = path;
 }
 
 const config = testConfiguration();
@@ -909,6 +909,5 @@ try {
   await proxy?.close();
   if (privateTestDirectory)
     rmSync(privateTestDirectory, { recursive: true, force: true });
-  if (originalTestPath)
-    process.env["BLITZ_TEST_CONFIG_FILE"] = originalTestPath;
+  if (originalTestPath) process.env["TEST_ENV_FILE"] = originalTestPath;
 }

@@ -7,11 +7,11 @@ import { testConfiguration } from "./migration-test-config.ts";
 import { database } from "../src/backend/database.ts";
 import { enqueue, deliverOne } from "../src/backend/mail.ts";
 const config = testConfiguration();
-if (config.database !== "blitz_phase3_regression_test")
+if (!config.isolatedTest)
   throw Error("Exact isolated Phase 3 database required.");
 const env = {
   ...process.env,
-  ...JSON.parse(readFileSync(process.env["BLITZ_TEST_CONFIG_FILE"]!, "utf8")),
+  ...JSON.parse(readFileSync(process.env["TEST_ENV_FILE"]!, "utf8")),
   MAIL_TRANSPORT: "spool",
 };
 const db = database(config),

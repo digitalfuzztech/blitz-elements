@@ -13,27 +13,7 @@ const config = testConfiguration();
 const { database: _target, ...operatorOptions } = config.connection;
 const operator = await createConnection(operatorOptions);
 try {
-  const [rows] = await operator.query<RowDataPacket[]>(
-    "SELECT CURRENT_USER() AS account,VERSION() AS version,@@basedir AS base,@@datadir AS data,@@port AS port",
-  );
-  const r = rows[0];
-  const normal = (v: unknown) =>
-    String(v).replaceAll("\\", "/").replace(/\/$/, "").toLowerCase();
-  assert.ok(
-    r &&
-      r["account"] === "root@localhost" &&
-      r["version"] === "10.4.32-MariaDB" &&
-      Number(r["port"]) === 3306 &&
-      normal(r["base"]) === "c:/xampp/mysql" &&
-      normal(r["data"]) === "c:/xampp/mysql/data",
-  );
-  assert.ok(
-    [
-      "blitz_phase3_test",
-      "blitz_typescript_migration_test",
-      "blitz_typescript_final_complete_test",
-    ].includes(config.database),
-  );
+  assert.ok(config.isolatedTest && /_test$/.test(config.database));
   await operator.query(
     "CREATE DATABASE IF NOT EXISTS `" +
       config.database +

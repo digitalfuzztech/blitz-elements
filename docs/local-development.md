@@ -1,111 +1,131 @@
-# Local development - final Phase 3
+# Local development
 
-The persistent database is migrated through 019. Standalone testing accounts are
-removed; Products Admin provides integrated Product Testing and Add Customer.
-See the [final implementation report](platform-foundation/phase-03/final-report.md)
-and [manual instructions](platform-foundation/phase-03/final-manual.md).
-Startup never applies migrations automatically. Owner credential entry and inbox
-receipt remain owner-only acceptance checks.
+Use Node.js 22 and MariaDB with the existing migration-compatible SQL engine.
+Windows, macOS and Linux use the same commands; XAMPP is optional.
 
-Start MariaDB manually in XAMPP, open the project in PhpStorm, then run:
+```bash
+git clone <repository-url>
+cd blitz-elements-main-codex
+npm ci
+```
 
-    npm run dev
+Create a local database and a password-protected account scoped to that database
+using your database administrator. Copy `.env.example` to root `.env`, then set
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME` and `DB_PASSWORD`. Database names are
+configuration, not application eligibility. The database must already exist.
 
-Open http://localhost:3001. The terminal stays occupied. Ctrl+C or closing that terminal stops the application. XAMPP/MariaDB remain manually controlled. Port 3001 is strict: conflicts fail with the owning PID and never select another port or kill an unrelated process.
+Generate a fresh 32-byte base64 `MFA_ENCRYPTION_KEY` privately for a fresh database.
+Never regenerate the encryption key when reopening an existing encrypted database.
+Set `INTERNAL_ADMIN_EMAIL` and `PRODUCTS_ADMIN_EMAIL` to the two intended distinct
+administrator contacts. No administrator password is hardcoded or collected by seed.
 
-## Foreground ownership
+```bash
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
 
-On Windows, the Node launcher runs a foreground PowerShell supervisor in the same console. It reuses scripts/windows-dev-session.cs: children start suspended, enter a KILL_ON_JOB_CLOSE Windows Job Object, then resume. The supervisor watches the Node/npm/console owner identities. Closing the console, killing the supervisor, or losing an ancestor stops the contained application tree. This Windows helper preserves the existing lifecycle protection; it is not a detached PowerShell server.
+Open the configured `APP_URL` (default `http://localhost:3001`). Startup validates
+configuration and migration checksums; it never applies migrations or seeds.
+The server binds to loopback in development and owns its supervised mail worker.
+Ctrl+C stops both. Windows retains Job Object containment; other platforms use
+foreground process ownership and worker IPC disconnection shutdown. No command
+stops unrelated processes or controls the database service.
 
-Vite and the API use one Node runtime and HTTP listener. There is no PHP HTTP port, PHP mail loop, separate backend server or permanent redirect listener. On other platforms the same launcher runs the Vite API directly.
+## Configuration
 
-Verified with the actual npm run dev command using Windows ConPTY: three startup/Ctrl+C cycles, terminal closure, forced supervisor death and forced npm-console owner death all released 3001 and stopped the contained processes. A separate owner-database anonymous smoke test also passed. No actual owner password/MFA login was attempted.
+Root `.env` is private and Git-ignored. It is the sole ordinary development file.
+There is no owner.json fallback, database-name allowlist, XAMPP path eligibility,
+ordinary recipient approval file or mandatory environment-file selector.
 
-## Private configuration
+Precedence is explicit injected process environment over root `.env`. Loading is
+once per process; restart after editing configuration. `APP_ENV=production` in the
+process environment skips root `.env` and uses injected settings only. Existing
+VPS service injection remains supported. `DB_DATABASE` and `DATABASE_URL` are
+legacy production aliases; conflicting aliases fail closed. Never commit `.env`.
 
-Windows development and the operator CLI default to:
+The optional passwordless exception requires `DB_ALLOW_EMPTY_PASSWORD=1`, development
+mode, a loopback application origin and loopback DB host. It is unavailable to
+production and automated test configurations. Prefer password-protected scoped users.
 
-    %LOCALAPPDATA%\BlitzElements\native\owner.json
+Server configuration is not loaded through Vite. Vite environment-file loading and
+automatic public prefixes are disabled; unsupported `VITE_*` / `PUBLIC_*` fields are
+rejected by runtime loading. `PUBLIC_SITE_URL` is the only approved public-prefix
+field; no server environment object is exposed through an endpoint. Build packaging
+scans client/server artifacts for private dotenv files and configured secret values.
 
-That file is outside Git with restricted NTFS access. It retains the original database settings and encryption key. Alternatively select an absolute external JSON/dotenv file with BLITZ_NATIVE_ENV_FILE. Explicit process variables take precedence. Production never auto-loads the Windows owner fallback; isolated tests skip it entirely.
+## Database commands
 
-For the consolidated owner profile, conflicting inherited settings are rejected.
-Remove stale `BLITZ_TEST_CONFIG_FILE`, test authorization flags or conflicting
-database/mail/application variables from the terminal environment. Ordinary
-development requires no overrides. Test-profile development startup requires the
-separate explicit `BLITZ_DEV_ISOLATED_AUTHORIZED=1` flag. Startup never applies migrations.
+| Command                | Behavior                                                                                                                                  |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run db:check`     | Validate configured connection and selected database identity                                                                             |
+| `npm run db:status`    | Show pending/applied/partial/checksum mismatch states                                                                                     |
+| `npm run db:migrate`   | Apply pending SQL in order under a connection lock; verify existing checksums; refuse partial history                                     |
+| `npm run db:seed`      | Verify migrated catalogue/permissions; idempotently invite both administrators and create development-only plans when checkout is enabled |
+| `npm run mail:process` | Process a bounded queue batch with the same configuration                                                                                 |
+| `npm run build`        | Build and package the Node application; scan output for secrets                                                                           |
+| `npm start`            | Validate configuration and run the packaged application                                                                                   |
 
-The approved private owner profile selects recipient-restricted SMTP for the
-approved mailbox. Other local administrator notifications are captured privately
-instead of being sent externally. `MAIL_TRANSPORT=spool` selects capture for all
-messages. Keep `MAIL_SPOOL_PATH` outside the repository; never publish capture files.
-Automated Phase 3 suites use `blitz_phase3_regression_test` and capture only.
-Do not run fixtures against the primary database or the preserved `blitz_phase3_test` source.
+Migration files 001-019 are unchanged. Development commands need no redundant
+approval flags or hardcoded target arguments. Production migration and seed writes
+require explicit `--production-approved --backup-confirmed --database=CONFIGURED_NAME`.
+Do not attempt automated repair of partial migrations. Application startup never
+performs DDL. Use an appropriately privileged database-scoped migration account;
+production runtime privileges should be restricted separately through secure service
+injection. Never copy development credentials into production.
 
-Repository .env is retained unchanged for legacy reference. Native startup/build disables Vite dotenv loading and the installed TanStack hook that independently reads root/.env despite envDir=false. All other standard framework plugins remain. Conflicting database aliases still fail closed. This prevents a stale legacy DB_DATABASE from entering the native runtime.
+Seed reruns do not reset existing administrator roles, passwords, MFA, sessions or
+invitations. New administrators receive secure expiring activation invitations,
+establish permanent passwords and enroll mandatory MFA. Seed creates no customer,
+business, purchase, payment or entitlement records. Catalogue release gates remain
+closed for unfinished products. Complimentary and internal testing authority remain
+nonfinancial and server-scoped.
 
-.env.example is a sanitized supported-field reference. A minimal private local definition, with placeholders to replace privately:
+## Checkout and mail
 
-    {
-      "APP_ENV": "development",
-      "APP_URL": "http://localhost:3001",
-      "APP_TIMEZONE": "Asia/Kathmandu",
-      "DB_HOST": "127.0.0.1",
-      "DB_PORT": "3306",
-      "DB_NAME": "blitz-new-dev-testing",
-      "DB_USERNAME": "root",
-      "DB_PASSWORD": "",
-      "BLITZ_FOUNDATION_LOCAL": "1",
-      "FOUNDATION_LOCAL_XAMPP": "1",
-      "MFA_ENCRYPTION_KEY": "KEEP_THE_EXISTING_PRIVATE_KEY",
-      "SESSION_IDLE_SECONDS": "1800",
-      "SESSION_ABSOLUTE_SECONDS": "43200",
-      "MAIL_TRANSPORT": "spool",
-      "MAIL_SPOOL_PATH": "ABSOLUTE_PRIVATE_CAPTURE_DIRECTORY"
-    }
+Ordinary non-charging checkout requires:
 
-The root/blank password and local_operator contact assurance apply only to the exact existing local-development/XAMPP boundary. Never copy them to production. Existing administrators were not reseeded or reset.
+```dotenv
+APP_ENV=development
+CHECKOUT_ENABLED=1
+PAYMENT_PROVIDER=mock
+```
 
-SMTP fields remain MAIL_HOST=smtp.hostinger.com, MAIL_PORT=465, MAIL_ENCRYPTION=ssl, MAIL_USERNAME=products@blitzelement.com, private MAIL_PASSWORD, MAIL_FROM=registration@blitzelement.com and MAIL_REPLY_TO=products@blitzelement.com. Existing values are preserved privately. MAIL_SENDER_CONFIRMED records operator sender authorization; do not set it merely to bypass validation. The owner confirmed ordinary recovery mailbox receipt. New Phase 3.4 mail has been tested in private capture only.
+It is independent of database name and operating system. Development-only plan
+fixtures are seeded without releasing unfinished operational products. Production
+rejects mock payments and remains closed until a real charging adapter is released.
 
-The consolidated profile uses approved-recipient SMTP and starts the worker under the same foreground supervision as the application. Automated profiles use private capture. Queue settings include MAIL_QUEUE_ENABLED, MAIL_MAX_ATTEMPTS, MAIL_RETRY_DELAY_SECONDS and MAIL_TIMEOUT. A separate bounded invocation, when deliberately required, processes at most 20 persisted jobs and exits:
+`MAIL_TRANSPORT=smtp` routes legitimate transactional mail to all valid intended
+recipients using the configured authenticated/TLS sender. There is no finite
+recipient allowlist or per-address approval step. Queueing, retries, expiry,
+idempotency, rate limits, browser/tenant authorization and SMTP acceptance checks
+remain enforced. `MAIL_QUEUE_ENABLED=1` starts the supervised worker independently
+of checkout. `MAIL_TRANSPORT=spool` captures privately without external sending.
+Set a private absolute `MAIL_SPOOL_PATH` outside public/build folders, or use the
+portable home-directory default. Captures may contain credentials; never publish them.
 
-    npm run backend -- mail:process --allow-write --database=blitz-new-dev-testing
+Already-completed development purchases can use **Request delivery again**, or:
 
-Run it deliberately after reviewing the intended queue/transport. Switching to SMTP can send real queued mail. No detached daemon or scheduler is installed locally.
+```bash
+node --import tsx scripts/resend-checkout-mail.ts --checkout=COMPLETED_REFERENCE --resend
+```
 
-## Diagnostics and tests
+This does not repeat payment or duplicate entitlements. Pending customers receive
+fresh verification/setup credentials; activated customers receive confirmation only.
+Remove `--resend` to inspect metadata without mutation. SMTP acceptance is not
+confirmation of inbox receipt. Capture status never claims external delivery.
 
-    npm run backend -- config:check
-    npm run backend -- db:check
-    npm run backend -- migrations:status
-    npm run backend -- admin:inspect
+## Verification and historical state
 
-These are read-only. The primary currently has verified migrations 001–017. No migration executes on ordinary startup/build.
+Automated database suites use explicit private `TEST_ENV_FILE` configurations with
+`APP_ENV=test`, dedicated `*_test` schemas and database-scoped credentials. They
+replace inherited database/mail secrets, require private capture and never load
+ordinary root `.env`. Test profiles are not alternate ordinary development profiles.
+Unit tests require no database. Real macOS/Linux execution must be reported separately
+from portable policy tests executed on Windows.
 
-For mutation/security regression tests, use the private isolated test configuration:
-
-    $env:BLITZ_TEST_CONFIG_FILE = Join-Path $env:LOCALAPPDATA 'BlitzElements/typescript-migration/test.json'
-    $env:BLITZ_MIGRATION_TEST_AUTHORIZED = '1'
-    npm run test:native:database
-    npm run test:native:services
-    npm run test:native:platform
-    python scripts/test-native-windows-lifecycle.py
-
-Clear test variables before manual owner use:
-
-    Remove-Item Env:BLITZ_TEST_CONFIG_FILE,Env:BLITZ_MIGRATION_TEST_AUTHORIZED -ErrorAction SilentlyContinue
-
-## Reference and rollback
-
-For historical Phase 3.1 isolated checkout, the explicit private profile is described in
-[the current manual guide](platform-foundation/phase-03/manual-testing-phase31.md).
-That profile starts its capture or explicitly approved SMTP worker inside the same
-foreground session/Windows Job Object. No detached worker or extra HTTP port is
-required. Ordinary development now uses the consolidated owner profile above and needs no manual selection.
-
-    npm run dev:legacy:php
-
-This opt-in command retains the prior foreground Job Object PHP/Vite/mail workflow and explicitly enables the legacy proxy. Stop the native terminal first. It uses the original private PHP configuration, accounts and encryption key. Do not run both against the owner database simultaneously. Additive 013/014 may remain unused by PHP; do not delete tables or ledger entries.
-
-The production build remains npm run build and .output/server/index.mjs. Production uses its own server process environment and Hostinger-assigned host/port. No production cutover is authorized by this local transition.
+The architecture verification report records database initialization and preservation
+status. Historical Phase 3 documents describe earlier checkpoints; their owner-profile,
+XAMPP and recipient-approval instructions are superseded by this guide. Historical
+backup/preservation operators retain original targets solely to prevent mistakes and
+are not ordinary startup or initialization paths. No production deployment is authorized.

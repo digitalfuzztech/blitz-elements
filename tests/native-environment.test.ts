@@ -1,95 +1,92 @@
-import test from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import {
-  mkdtempSync,
-  mkdirSync,
-  writeFileSync,
-  unlinkSync,
-  rmdirSync,
-} from "node:fs";
+import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
-test("native private environment isolates production/tests, preserves explicit values and rejects public secret prefixes", () => {
-  const root = mkdtempSync(join(tmpdir(), "blitz-native-env-"));
-  const platform = join(root, "BlitzElements"),
-    native = join(platform, "native");
-  mkdirSync(platform);
-  mkdirSync(native);
-  const file = join(native, "owner.json");
-  writeFileSync(
-    file,
-    JSON.stringify({ BLITZ_ENV_TEST_SENTINEL: "private-fixture" }),
-  );
-  const run = (overrides: Record<string, string>) =>
-    spawnSync(
-      process.execPath,
-      [
-        "--input-type=module",
-        "-e",
-        "import {loadNativeEnvironment} from './scripts/native-environment.mjs';loadNativeEnvironment();console.log(process.env.BLITZ_ENV_TEST_SENTINEL??'absent');",
-      ],
-      {
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          LOCALAPPDATA: root,
-          APP_ENV: "development",
-          BLITZ_TEST_CONFIG_FILE: "",
-          BLITZ_NATIVE_ENV_FILE: "",
-          ...overrides,
-        },
-      },
-    );
+import { join } from "node:path";
+import { loadEnvironment } from "../src/backend/environment.mjs";
+test("root dotenv has deterministic process-over-file precedence, production injection and no archived-profile fallback", () => {
+  const root = mkdtempSync(join(tmpdir(), "blitz-env-"));
   try {
-    const explicit = run({ BLITZ_NATIVE_ENV_FILE: file });
-    assert.equal(explicit.status, 0, explicit.stderr);
-    assert.equal(explicit.stdout.trim(), "private-fixture");
-    assert.equal(
-      run({
-        BLITZ_NATIVE_ENV_FILE: file,
-        BLITZ_ENV_TEST_SENTINEL: "explicit-fixture",
-      }).stdout.trim(),
-      "explicit-fixture",
-    );
-    assert.equal(
-      run({
-        BLITZ_NATIVE_ENV_FILE: file,
-        BLITZ_TEST_CONFIG_FILE: "isolated-fixture",
-      }).stdout.trim(),
-      "absent",
-    );
-    assert.notEqual(
-      run({ BLITZ_NATIVE_ENV_FILE: resolve("package.json") }).status,
-      0,
-    );
     writeFileSync(
-      file,
-      JSON.stringify({ VITE_MFA_ENCRYPTION_KEY: "forbidden-fixture" }),
+      join(root, ".env"),
+      "APP_ENV=development\nDB_NAME=file_database\nDB_PASSWORD=private-file-sentinel\n",
     );
-    assert.notEqual(run({ BLITZ_NATIVE_ENV_FILE: file }).status, 0);
-    // No explicit selection: production must not inspect the Windows owner fallback.
-    const prodEnv = {
-      ...process.env,
-      LOCALAPPDATA: root,
-      APP_ENV: "production",
+    const target: Record<string, string | undefined> = {
+      DB_NAME: "explicit_database",
     };
-    delete prodEnv["BLITZ_NATIVE_ENV_FILE"];
-    delete prodEnv["BLITZ_TEST_CONFIG_FILE"];
-    const production = spawnSync(
-      process.execPath,
-      [
-        "--input-type=module",
-        "-e",
-        "import {loadNativeEnvironment} from './scripts/native-environment.mjs';loadNativeEnvironment();",
-      ],
-      { env: prodEnv, encoding: "utf8" },
-    );
-    assert.equal(production.status, 0, production.stderr);
+    loadEnvironment({ target, root });
+    assert.equal(target.DB_NAME, "explicit_database");
+    assert.equal(target.DB_PASSWORD, "private-file-sentinel");
+    const production = { APP_ENV: "production", DB_NAME: "injected_database" };
+    loadEnvironment({ target: production, root });
+    assert.equal((production as Record<string, string>).DB_PASSWORD, undefined);
+    const empty = mkdtempSync(join(tmpdir(), "blitz-empty-env-"));
+    try {
+      const other: Record<string, string | undefined> = {
+        LOCALAPPDATA: root,
+        BLITZ_NATIVE_ENV_FILE: "ignored-old-selector",
+      };
+      loadEnvironment({ target: other, root: empty });
+      assert.equal(other.DB_NAME, undefined);
+    } finally {
+      rmSync(empty, { recursive: true });
+    }
   } finally {
-    unlinkSync(file);
-    rmdirSync(native);
-    rmdirSync(platform);
-    rmdirSync(root);
+    rmSync(root, { recursive: true });
   }
+});
+test("test configuration replaces inherited live DB/mail secrets and never loads ordinary dotenv", () => {
+  const root = mkdtempSync(join(tmpdir(), "blitz-test-env-"));
+  try {
+    const path = join(root, "test.json");
+    writeFileSync(
+      path,
+      JSON.stringify({
+        APP_ENV: "test",
+        DB_NAME: "isolated_test",
+        MAIL_TRANSPORT: "spool",
+      }),
+    );
+    const target: Record<string, string | undefined> = {
+      APP_ENV: "test",
+      TEST_ENV_FILE: path,
+      DB_NAME: "ordinary",
+      MAIL_TRANSPORT: "smtp",
+      MAIL_PASSWORD: "live-secret",
+      MFA_ENCRYPTION_KEY: "live-key",
+    };
+    loadEnvironment({ target, root });
+    assert.equal(target.DB_NAME, "isolated_test");
+    assert.equal(target.MAIL_PASSWORD, undefined);
+    assert.equal(target.MFA_ENCRYPTION_KEY, undefined);
+    assert.equal(target.MAIL_TRANSPORT, "spool");
+    writeFileSync(
+      path,
+      JSON.stringify({ APP_ENV: "test", MAIL_TRANSPORT: "smtp" }),
+    );
+    assert.throws(() =>
+      loadEnvironment({
+        target: { APP_ENV: "test", TEST_ENV_FILE: path },
+        root,
+      }),
+    );
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+});
+test("unapproved public prefixes are rejected without publishing server settings", () => {
+  for (const key of [
+    "VITE_DB_PASSWORD",
+    "VITE_APP_NAME",
+    "PUBLIC_MFA_ENCRYPTION_KEY",
+  ])
+    assert.throws(() =>
+      loadEnvironment({ target: { APP_ENV: "production", [key]: "private" } }),
+    );
+  assert.equal(
+    loadEnvironment({
+      target: { APP_ENV: "production", PUBLIC_SITE_URL: "https://example.com" },
+    }).PUBLIC_SITE_URL,
+    "https://example.com",
+  );
 });

@@ -5,6 +5,10 @@ import { migrationPlan, safeStatement } from "../src/backend/migrations.ts";
 
 const values = {
   APP_ENV: "test",
+  MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
+  MAIL_TRANSPORT: "spool",
+  CHECKOUT_ENABLED: "1",
+  PAYMENT_PROVIDER: "mock",
   APP_URL: "http://localhost:3001",
   DB_NAME: "blitz_elements_test",
   DB_USERNAME: "blitz_test",

@@ -70,7 +70,7 @@ export async function protectedRecovery(
     if (
       !u["verified_at"] &&
       !(
-        config.localXampp &&
+        config.localDevelopment &&
         (
           await rows(
             c,

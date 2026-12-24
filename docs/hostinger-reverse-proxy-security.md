@@ -189,6 +189,6 @@ Changed runtime files are `src/backend/request-security.ts` and the new
 `tests/request-security.test.ts`, `scripts/test-auth-artifact.ts`, the new
 `scripts/test-proxy-artifact.ts` and `scripts/test-tls-proxy.ts`, plus test inclusion
 in `tsconfig.backend.json`. Configuration/documentation changes are the sanitized
-`.env.production.example`, this runbook, `hostinger-production-deployment.md`,
+`.env.example`, this runbook, `hostinger-production-deployment.md`,
 `backend-migration-verification.md` and `backend-migration-coverage.md`.
 Dependencies, SQL, private environment, frontend and process launchers are unchanged.

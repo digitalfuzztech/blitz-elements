@@ -1,3 +1,5 @@
+import { loadEnvironment } from "../src/backend/environment.mjs";
+loadEnvironment();
 import { spawn } from "node:child_process";
 // Windows keeps the established kernel Job Object containment. The supervisor is
 // foreground, shares this console and owns all descendants; it is not a daemon.

@@ -113,7 +113,7 @@ export class Phase35 {
     await this.authorize(
       a,
       "platform.testing.manage",
-      action === "select" ? undefined : s,
+      action === "reset" ? s : undefined,
     );
     return transaction(this.c, async () => {
       await one(this.c, "SELECT id FROM be_users WHERE id=? FOR UPDATE", [
@@ -290,7 +290,15 @@ export class Phase35 {
     data: Record<string, unknown>,
     correlation: string,
   ) {
-    await this.authorize(a, "platform.complimentary.manage", s);
+    await this.authorize(
+      a,
+      "platform.complimentary.manage",
+      data["action"] !== undefined ||
+        data["confirmExisting"] !== undefined ||
+        data["businessId"] !== undefined
+        ? s
+        : undefined,
+    );
     if (data["action"] === "status") {
       const input = parse(
         z

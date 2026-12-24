@@ -1,3 +1,5 @@
+> Historical defect evidence. The portable configuration cleanup supersedes its profile and recipient-policy descriptions.
+
 # Final checkout email defect correction
 
 Investigated and corrected on 2026-12-23 in the consolidated local environment.
@@ -50,33 +52,21 @@ snapshots: the affected identity, setup credential and single order/payment/
 entitlement were identical. The allowlist was not expanded implicitly. External
 delivery for the affected recipient remains pending deliberate private approval.
 
-## Private approval and resend
+## Superseding ordinary mail workflow
 
-Stop development with Ctrl+C, then approve the controlled address privately:
+The historical recipient-approval restriction diagnosed above has been removed.
+Use root `.env` and select `MAIL_TRANSPORT=smtp` for automatic transactional email
+to all valid recipients. No per-recipient approval step is required. See the
+[portable guide](../../local-development.md). Existing purchases can resend without
+another payment:
 
-```powershell
-node --import tsx scripts/authorize-development-recipient.ts --owner-approved --recipient='YOUR_CONTROLLED_ADDRESS'
-npm run dev
+```bash
+node --import tsx scripts/resend-checkout-mail.ts --checkout=COMPLETED_REFERENCE --resend
 ```
 
-Restarting loads the updated private configuration into both server and worker.
-In another terminal, resend the existing purchase:
-
-```powershell
-node --import tsx scripts/resend-checkout-mail.ts --checkout=ef776f385e4ae92e56fdd55218dc486d --resend --allow-write --database=blitz-new-dev-testing
-```
-
-Queueing is not SMTP acceptance. Read status without further writes:
-
-```powershell
-node --import tsx scripts/resend-checkout-mail.ts --checkout=ef776f385e4ae92e56fdd55218dc486d
-```
-
-The original browser completion page's **Request delivery again** button also
-works. Do not purchase again. Pending customers must use the newest verification
-link (30-minute expiry) and temporary password (24-hour expiry). Status output
-never prints credentials or message contents. Inspect captures only using the
-existing private `scripts/inspect-mail-capture.ts` operator.
+The historical SMTP receipt below remains useful evidence; it is not a new inbox
+acceptance claim. Pending customers use only the newest setup credentials after a
+resend. Activated customers receive confirmation without changing credentials/MFA.
 
 ## Actual SMTP evidence and inbox verification
 

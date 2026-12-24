@@ -1,3 +1,5 @@
+> Configuration instructions below are historical. Use [the current portable development guide](../local-development.md). Root `.env` and `MAIL_TRANSPORT` supersede private owner profiles and recipient allowlists.
+
 # Private transactional email configuration
 
 Phase 2.1 status: the owner confirms `registration@blitzelement.com` exists as an alias of the Products mailbox. SMTP host connection, port 465 TLS certificate validation and the SMTP greeting were verified. **SMTP authentication, alias acceptance, actual delivery and received headers are not verified.** The private password is absent. No real mail was sent; the owner worker remains on private capture.
@@ -61,7 +63,6 @@ Existing encrypted outbox behavior is preserved: no synchronous SMTP inside publ
 Finally, request recovery separately for each administrator via `http://localhost:3001/forgot-password`, let the worker deliver it, inspect the actual sender and canonical localhost reset link, and open the reset page. Do not complete an owner password change unless the owner elects to do so. Isolated tests verify single-use/expiry/account binding, session/trust invalidation and retained MFA. Real owner recovery delivery remains incomplete until these SMTP and recipient checks pass.
 
 Registration-related sender configuration is reusable for existing activation, invitation and security mail. Purchase registration/bootstrap credentials and full onboarding remain Phase 3 work and are not implemented here. Local reset/activation links are usable only on the canonical local machine; APP_URL stays `http://localhost:3001` for CSRF, not the public website origin.
-
 
 ## Phase 2.2 environment integration
 

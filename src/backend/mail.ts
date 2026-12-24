@@ -4,7 +4,7 @@ import type SMTPTransport from "nodemailer/lib/smtp-transport/index.js";
 import type { PoolConnection, RowDataPacket } from "mysql2/promise";
 import { randomHex, seal, open } from "./crypto.ts";
 import type { Environment } from "./config.ts";
-import { realpath, writeFile } from "node:fs/promises";
+import { realpath, writeFile, mkdir } from "node:fs/promises";
 import { relative, isAbsolute, join } from "node:path";
 import {
   phase3RecipientAllowed,
@@ -117,9 +117,12 @@ export async function sendMail(
     throw Error("Mail unavailable.");
   if (
     env["MAIL_TRANSPORT"] === "spool" &&
-    ["development", "test"].includes(env["APP_ENV"] ?? "")
+    ["development", "test", "production"].includes(env["APP_ENV"] ?? "")
   ) {
-    const dir = await realpath(env["MAIL_SPOOL_PATH"] ?? "");
+    if (!env["MAIL_SPOOL_PATH"])
+      throw Error("MAIL_SPOOL_PATH is required for private capture.");
+    await mkdir(env["MAIL_SPOOL_PATH"], { recursive: true, mode: 0o700 });
+    const dir = await realpath(env["MAIL_SPOOL_PATH"]);
     const inside = relative(await realpath(process.cwd()), dir);
     if (!inside.startsWith("..") && !isAbsolute(inside))
       throw Error("Private spool outside the repository required.");
@@ -189,7 +192,7 @@ export async function sendMail(
       ),
       messageId: `<${id}@${env["MAIL_FROM"].split("@")[1]}>`,
     });
-    if (env["BLITZ_PHASE31_LIVE_SMTP_AUTHORIZED"] === "1") {
+    {
       const accepted = (result as { accepted?: unknown[] } | undefined)
         ?.accepted;
       if (

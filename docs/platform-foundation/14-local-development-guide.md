@@ -1,3 +1,5 @@
+> Ordinary development is now documented in [the portable development guide](../local-development.md). The profile/PHP/XAMPP instructions below are historical only.
+
 # Local Development Guide
 
 Current instructions: [final Phase 3 manual](phase-03/final-manual.md) and
@@ -82,17 +84,16 @@ Configuration: APP_ENV/APP_URL/DB_*, private SESSION_PATH, MAIL_TRANSPORT plus p
 
 Tests: npm run test:foundation; npm run test:backend; npm test; npm run typecheck; npm run lint. Fresh browser fixtures: `php backend/tests/foundation-browser-fixtures.php --isolated-data-approved`, then `npm run test:foundation:browser`. Browser credentials are temporary private test data; manual reviewers should create new invitations. Redacted screenshots are under the private foundation/screenshots folder, at 1440px desktop and 390px mobile.
 
-
 ## Phase 2.1 owner workflow
 
 Canonical URL remains http://localhost:3001/login; PHP remains http://127.0.0.1:8083; owner database is `blitz-new-dev-testing`. Start/stop using `powershell -NoProfile -File scripts/start-foundation.ps1` and `scripts/stop-foundation.ps1`; processes are loopback-only, hidden, identity-checked and startup waits for readiness. No automatic seed or migration occurs. Existing passwords/MFA/recovery records were preserved. Login with existing credentials; optionally Remember Me. Fresh MFA can establish seven-day administrative trust. Ordinary logout retains trust, while Security at `/account/security#trusted-devices` provides rename/remove/all/signout options after fresh reauthentication. Public pages then show Dashboard with the server-authorized destination. An MFA-incomplete login resumes verification, never an admin page. SMTP setup is in [email configuration](email-configuration-guide.md); enter only the real mailbox password privately, never in conversation. Automated fixtures use the separate Phase 2 database/frontend on 3002 and never the owner database. See the refinement report for private screenshot locations and ordered test commands.
-
 
 ## Phase 2.2 owner environment and UI
 
 Use http://localhost:3001 and the same existing credentials/authenticator. Header Login/Dashboard now uses the former demo button style, passwords have independent eye controls, and account menus offer existing profile/security/device/logout actions. The actual full logo appears on approved white rectangles in dark branding areas. Native card strips apply only below 640px. The document loader reflects hydration and has a CSS failure fallback; it does not replace an external security challenge.
 
 `start-foundation.ps1` also selects the optional private `backend.env` beside existing owner.php/owner-mail.php. These files and all stored keys/credentials are preserved. See [environment configuration](environment-configuration-guide.md) for every supported field and precedence, and [SMTP setup](email-configuration-guide.md) for exact mailbox/sender and worker instructions. Do not place backend secrets in repository/Vite environment files. Restart owner services after edits so the long-running worker picks them up. Phase 3 remains unstarted.
+
 # Phase 2.4 canonical entry
 
 Use **http://localhost:3001/login** for owner testing. Run `npm run dev` from the project root: the guarded launcher reuses the current healthy owner services or starts the existing private foundation runtime. `npm run preview:php` now uses the same guarded launcher; it no longer creates an unconfigured backend on 8081. PHP remains http://127.0.0.1:8083 and the owner database remains `blitz-new-dev-testing`. The existing private mail worker is unchanged.

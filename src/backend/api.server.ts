@@ -81,14 +81,7 @@ let runtime:
   | undefined;
 async function getRuntime() {
   return (runtime ??= (async () => {
-    const config =
-      process.env["APP_ENV"] === "test" &&
-      (process.env["BLITZ_MIGRATION_TEST_AUTHORIZED"] === "1" ||
-        process.env["BLITZ_PHASE3_TEST_AUTHORIZED"] === "1")
-        ? (
-            await import("../../scripts/migration-test-config.ts")
-          ).testConfiguration()
-        : configuration();
+    const config = configuration();
     return { config, db: database(config) };
   })());
 }
@@ -283,10 +276,9 @@ export async function handleApi(request: Request): Promise<Response> {
     const devices = new TrustedDevices(c, config, request, headers);
     const contactAllowed = async (user: RowDataPacket) =>
       !!user["verified_at"] ||
-      (config.localXampp &&
-        !config.isolatedMigrationTest &&
+      (config.localDevelopment &&
+        !config.isolatedTest &&
         config.mode === "development" &&
-        config.database === "blitz-new-dev-testing" &&
         !!(await one(
           c!,
           "SELECT user_id FROM be_contact_assurance WHERE user_id=? AND basis='local_operator'",

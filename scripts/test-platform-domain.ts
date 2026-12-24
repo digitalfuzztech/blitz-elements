@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   mkdtemp,
+  writeFile,
   realpath,
   readdir,
   readFile,
@@ -274,7 +275,9 @@ try {
     /not available/,
   );
   await assert.rejects(main.setup(settings), /unallocated/);
-  process.env["MAIL_SPOOL_PATH"] = join(spool, "missing");
+  const blocker = join(spool, randomHex(16) + ".json");
+  await writeFile(blocker, "", { mode: 0o600 });
+  process.env["MAIL_SPOOL_PATH"] = join(blocker, "unavailable");
   await assert.rejects(
     main.invite("task-manager", business, {
       email: "failed-" + randomHex(6) + "@example.invalid",

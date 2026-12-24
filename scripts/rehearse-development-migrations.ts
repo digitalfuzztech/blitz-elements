@@ -45,7 +45,7 @@ async function main() {
   const config = configuration(env);
   assert.ok(
     config.mode === "development" &&
-      config.localXampp &&
+      config.localDevelopment &&
       config.database === "blitz-new-dev-testing" &&
       config.connection.host === "127.0.0.1" &&
       config.connection.port === 3306,

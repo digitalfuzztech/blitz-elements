@@ -6,19 +6,31 @@ Deployment of this phase is not approved. The current review does not access pro
 
 Argon2/glibc update: native node-argon2 is replaced by portable hash-wasm in bounded Node workers. npm run build now also packages plain-JavaScript private operator tools under server/operators inside .output. See [compatibility results](hostinger-argon2-compatibility.md) and [empty-database initialization](hostinger-production-initialization.md). The following historical paths must be resolved against the actual deployed artifact, not a presumed source checkout.
 
+## Configuration compatibility after portable cleanup
+
+Production continues to consume securely injected process variables. Explicitly set
+`APP_ENV=production`; repository `.env` is then ignored. Preserve the existing
+production MFA key and database credentials. Do not copy the fresh local database
+configuration to the VPS. Mock checkout is rejected in production. Migrations and
+seed operations remain separate, backed-up, explicitly targeted operator actions;
+no migration runs on startup. Packaged operators are under `server/operators`.
+Ordinary production mail uses `MAIL_TRANSPORT` with authenticated TLS SMTP; it no
+longer needs historical Phase 3 recipient authorization flags. Deployment is still
+not authorized. See [the standard command/configuration guide](local-development.md).
+
 ## Settings
 
-| Setting | Value |
-|---|---|
-| Website type | Existing Node.js Web App |
-| Framework | Nitro |
-| Node | 22.x |
-| Build | npm run build |
-| Output | .output |
-| Entry | server/index.mjs |
-| Root | ./ |
-| Domain | blitzelement.com |
-| Repository | digitalfuzztech/blitz-elements |
+| Setting      | Value                          |
+| ------------ | ------------------------------ |
+| Website type | Existing Node.js Web App       |
+| Framework    | Nitro                          |
+| Node         | 22.x                           |
+| Build        | npm run build                  |
+| Output       | .output                        |
+| Entry        | server/index.mjs               |
+| Root         | ./                             |
+| Domain       | blitzelement.com               |
+| Repository   | digitalfuzztech/blitz-elements |
 
 npm ci and npm run build succeed. The ordinary build emits the actual native API handlers. Local startup is node .output/server/index.mjs. Nitro consumes runtime PORT/NITRO_PORT and HOST/NITRO_HOST; preserve the host-provided values ([Nitro Node documentation](https://nitro.build/deploy/runtimes/node)).
 
@@ -85,4 +97,3 @@ Copy the actual Node executable and artifact/private-env paths from hPanel and e
 6. Enable the approved bounded scheduler, inspect attempts/backlog and verify one controlled authorized recipient. Monitor sanitized errors and audit records.
 
 Rollback uses the previous application build and retained PHP reference where its prior runtime is available. The original Hostinger Node deployment did not execute PHP authentication, so reverting that artifact alone restores public pages, not working PHP authentication. Do not claim it as a working authentication fallback. Pause queue processing during rollback and preserve pending rows. Additive SQL tables remain; no automatic down migration or destructive recovery is allowed.
-

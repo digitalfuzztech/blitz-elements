@@ -11,7 +11,9 @@ if (!process.argv.includes("--approved-local-read-only"))
   throw Error("Explicit owner read-only verification required.");
 loadNativeEnvironment();
 const config = configuration();
-assert.ok(config.localXampp && config.database === "blitz-new-dev-testing");
+assert.ok(
+  config.localDevelopment && config.database === "blitz-new-dev-testing",
+);
 const evidencePath = process.argv
   .find((value) => value.startsWith("--evidence="))
   ?.slice(11);

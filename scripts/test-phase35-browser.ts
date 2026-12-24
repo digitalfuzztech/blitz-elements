@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { chromium, type Page, type BrowserContext } from "playwright";
@@ -13,14 +13,14 @@ import { randomHex, open } from "../src/backend/crypto.ts";
 let stage = "initialization";
 async function main() {
   const config = testConfiguration();
-  assert.equal(config.database, "blitz_phase3_final_regression_test");
+  assert.ok(config.isolatedTest);
   await assertArtifactPort(config.origin);
   const profile = JSON.parse(
-    readFileSync(process.env["BLITZ_TEST_CONFIG_FILE"]!, "utf8"),
+    readFileSync(process.env["TEST_ENV_FILE"]!, "utf8"),
   );
   assert.equal(profile.MAIL_TRANSPORT, "spool");
   Object.assign(process.env, profile);
-  const root = join(process.env["LOCALAPPDATA"]!, "BlitzElements/phase3-final"),
+  const root = dirname(process.env["TEST_ENV_FILE"]!),
     fixture = JSON.parse(
       readFileSync(join(root, "browser-fixtures.json"), "utf8"),
     );

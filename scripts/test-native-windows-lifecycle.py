@@ -52,7 +52,7 @@ def job_pids(name):
         return [int(v) for v in (c.c_size_t*count).from_buffer(data,8)]
     finally:k.CloseHandle(handle)
 
-state_path=Path(os.environ['LOCALAPPDATA'])/'BlitzElements/native/session.json'
+state_path=Path.cwd()/'.local/runtime/session.json'
 report=[]
 owner_smoke='--owner-smoke' in sys.argv
 consolidated_smoke='--consolidated-smoke' in sys.argv
@@ -61,11 +61,11 @@ phase3_smoke='--phase3-profile-smoke' in sys.argv
 if phase3_smoke:
     profile=Path(os.environ['BLITZ_NATIVE_ENV_FILE']).resolve()
     expected=(Path(os.environ['LOCALAPPDATA'])/'BlitzElements/phase3/development.json').resolve()
-    assert profile==expected and not os.environ.get('BLITZ_TEST_CONFIG_FILE')
+    assert profile==expected and not os.environ.get('TEST_ENV_FILE')
     private=json.loads(profile.read_text(encoding='utf-8'))
     assert private['DB_NAME']=='blitz_phase3_test' and private['APP_ENV']=='test' and private['APP_URL']=='http://localhost:3001'
 if not owner_smoke and not phase3_smoke:
-    assert os.environ.get('BLITZ_MIGRATION_TEST_AUTHORIZED')=='1' and os.environ.get('BLITZ_TEST_CONFIG_FILE')
+    assert os.environ.get('BLITZ_MIGRATION_TEST_AUTHORIZED')=='1' and os.environ.get('TEST_ENV_FILE')
     os.environ['APP_ENV']='test'
 if not owner_smoke or phase3_smoke:
     os.environ['BLITZ_DEV_ISOLATED_AUTHORIZED']='1'
@@ -131,7 +131,7 @@ for mode in modes:
             if phase3_smoke:
                 probe=subprocess.check_output(['node','--import','tsx','scripts/test-native-worker-probe.ts'],text=True,creationflags=0x08000000,timeout=30)
                 assert 'foreground worker delivered its private capture probe' in probe
-            worker_query="Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -like '*scripts/phase3-mail-worker.ts*' } | Select-Object -ExpandProperty ProcessId"
+            worker_query="Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -like '*scripts/mail-worker.ts*' } | Select-Object -ExpandProperty ProcessId"
             worker_output=subprocess.check_output(['powershell.exe','-NoProfile','-Command',worker_query],text=True,creationflags=0x08000000)
             workers=[int(value) for value in worker_output.split() if value.isdigit()]
             owned=job_pids(state['jobName'])

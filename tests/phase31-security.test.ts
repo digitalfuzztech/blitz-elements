@@ -50,64 +50,40 @@ test("international metadata shares strict E.164 normalization across browser an
   assert.equal(countryCode("NP"), "NP");
   assert.equal(internationalPhone("2025550123", "US"), "+12025550123");
 });
-test("live SMTP requires an exact isolated private policy and a finite approved recipient set", async () => {
+test("SMTP acceptance is verified with a controlled transport and unavailable to automated test mail", async () => {
   const env = {
-    APP_ENV: "test",
-    APP_URL: "http://localhost:3001",
-    DB_NAME: "blitz_phase3_test",
-    DB_HOST: "127.0.0.1",
-    DB_PORT: "3306",
-    BLITZ_PHASE3_TEST_AUTHORIZED: "1",
-    BLITZ_PHASE31_LIVE_SMTP_AUTHORIZED: "1",
+    APP_ENV: "development",
     MAIL_TRANSPORT: "smtp",
-    MAIL_HOST: "smtp.hostinger.com",
+    MAIL_HOST: "smtp.example.invalid",
     MAIL_PORT: "465",
     MAIL_ENCRYPTION: "ssl",
-    MAIL_USERNAME: "products@blitzelement.com",
-    MAIL_PASSWORD: "not-a-real-password",
-    MAIL_FROM: "registration@blitzelement.com",
-    MAIL_REPLY_TO: "products@blitzelement.com",
+    MAIL_USERNAME: "fixture@example.invalid",
+    MAIL_PASSWORD: "fake-fixture",
+    MAIL_FROM: "registration@example.invalid",
     MAIL_SENDER_CONFIRMED: "1",
-    BLITZ_PHASE31_SMTP_RECIPIENTS: "approved@example.invalid",
   };
-  assert.equal(phase3MailMode(env), "smtp");
-  assert.ok(phase3RecipientAllowed("approved@example.invalid", env));
-  assert.equal(phase3RecipientAllowed("other@example.invalid", env), false);
-  for (const change of [
-    { APP_ENV: "production" },
-    { DB_NAME: "blitz-new-dev-testing" },
-    { DB_HOST: "remote.example" },
-    { APP_URL: "https://blitzelement.com" },
-    { MAIL_PASSWORD: "" },
-    { BLITZ_PHASE31_SMTP_RECIPIENTS: "*" },
-    { BLITZ_PHASE31_LIVE_SMTP_AUTHORIZED: "0" },
-  ])
-    assert.equal(phase3MailMode({ ...env, ...change }), null);
-  let calls = 0;
   const mail = {
-    to: "approved@example.invalid",
-    subject: "Temporary Password",
-    body: "Non-production transport contract fixture.",
+    to: "previously-unknown@example.invalid",
+    subject: "Fixture",
+    body: "Non-secret controlled transport.",
   };
   const transport = (accepted: string[]) => () => ({
-    sendMail: async () => {
-      calls++;
-      return { accepted };
-    },
+    sendMail: async () => ({ accepted }),
     close: () => {},
   });
+  assert.ok(phase3RecipientAllowed(mail.to, env));
   await sendMail(mail, "a".repeat(32), env, transport([mail.to]));
   await assert.rejects(sendMail(mail, "b".repeat(32), env, transport([])));
+  let called = false;
   await assert.rejects(
-    sendMail(
-      { ...mail, to: "unapproved@example.invalid" },
-      "c".repeat(32),
-      env,
-      transport([mail.to]),
-    ),
+    sendMail(mail, "c".repeat(32), { ...env, APP_ENV: "test" }, () => {
+      called = true;
+      return transport([mail.to])();
+    }),
   );
-  assert.equal(calls, 2, "Unapproved recipients never reach the transport.");
+  assert.equal(called, false);
 });
+
 test("Temporary Password expires at the exact 24-hour boundary under a controlled clock", () => {
   const issued = 1800000000;
   const record = {

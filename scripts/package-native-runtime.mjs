@@ -19,6 +19,9 @@ await mkdir(operators, { recursive: true });
 await build({
   entryPoints: {
     backend: join(root, "scripts", "backend.ts"),
+    database: join(root, "scripts", "database.ts"),
+    config: join(root, "src", "backend", "config.ts"),
+    worker: join(root, "scripts", "mail-worker.ts"),
     operator: join(root, "scripts", "operator.mjs"),
     mail: join(root, "scripts", "mail.mjs"),
   },
@@ -62,3 +65,5 @@ await writeFile(
 console.log(
   "Packaged portable password libraries and private Node operator tools inside .output/server; no native addons present.",
 );
+
+await import("./verify-build-secrets.mjs");

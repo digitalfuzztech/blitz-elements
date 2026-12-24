@@ -5,7 +5,7 @@ import { configuration } from "../src/backend/config.ts";
 import { testConfiguration } from "./migration-test-config.ts";
 import { migrationPlan } from "../src/backend/migrations.ts";
 import { phase3Enabled } from "../src/backend/purchase-onboarding.ts";
-import { approvedRecipients } from "../src/backend/phase3-mail-policy.ts";
+import { approvedRecipients } from "./historical-recipient-policy.ts";
 import { open, seal, digest } from "../src/backend/crypto.ts";
 
 async function main() {

@@ -65,7 +65,7 @@ await sendMail(
   { to: "controlled@example.invalid", subject, body },
   "fixture-delivery",
   {
-    APP_ENV: "test",
+    APP_ENV: "development",
     MAIL_TRANSPORT: "smtp",
     MAIL_HOST: "smtp.fixture.invalid",
     MAIL_PORT: "465",
@@ -88,6 +88,7 @@ await sendMail(
         assert.ok(message.html);
         assert.ok(message.text);
         capturedMail = true;
+        return { accepted: ["controlled@example.invalid"] };
       },
       close: () => {
         closedMail = true;
@@ -146,7 +147,7 @@ const event = async (name: string, user: string) =>
 try {
   await assert.rejects(
     provisionLocalAdministrator(c, config, { role: "internal_admin" }),
-    /exact owner development boundary/,
+    { code: "local_operator_boundary" },
   );
   const email = "provision-" + randomHex(6) + "@example.invalid",
     data = {

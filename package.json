@@ -4,7 +4,6 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "phase3": "tsx scripts/phase3.ts",
     "test:phase3:domain": "tsx scripts/test-phase3-domain.ts",
     "test:phase3:browser": "tsx scripts/test-phase3-browser.ts",
     "dev": "node scripts/dev-node.mjs",
@@ -45,7 +44,13 @@
     "test:native:lifecycle": "node scripts/test-native-lifecycle.mjs",
     "test:native:artifact": "tsx scripts/test-auth-artifact.ts",
     "test:password-compatibility": "node --experimental-strip-types --test tests/password-compatibility.test.ts",
-    "test:packaged-operators": "tsx scripts/test-packaged-operators.ts"
+    "test:packaged-operators": "tsx scripts/test-packaged-operators.ts",
+    "db:check": "tsx scripts/database.ts check",
+    "db:status": "tsx scripts/database.ts status",
+    "db:migrate": "tsx scripts/database.ts migrate",
+    "db:seed": "tsx scripts/database.ts seed",
+    "mail:process": "tsx scripts/mail-worker.ts --once",
+    "start": "node scripts/start.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

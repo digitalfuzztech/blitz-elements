@@ -11,13 +11,17 @@ import {
 const config = {
   ...configuration({
     APP_ENV: "test",
+    MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
+    MAIL_TRANSPORT: "spool",
+    CHECKOUT_ENABLED: "1",
+    PAYMENT_PROVIDER: "mock",
     APP_URL: "http://localhost:3001",
     DB_NAME: "blitz_phase3_test",
     DB_HOST: "127.0.0.1",
     DB_USERNAME: "fixture",
     DB_PASSWORD: "fixture",
   }),
-  isolatedMigrationTest: true,
+  isolatedTest: true,
 };
 const env = {
   BLITZ_PHASE3_TEST_AUTHORIZED: "1",
@@ -36,44 +40,19 @@ test("registration actions stay on the application origin even when customer tex
   assert.ok(!html.includes('href="https://evil.example'));
   assert.ok(!html.includes("<script>"));
 });
-test("mock purchasing requires isolated local authorization and private capture, irrespective of request flags", () => {
-  const production = {
-    APP_ENV: "production",
-    APP_URL: "https://blitzelement.com",
-    DB_HOST: "127.0.0.1",
-    DB_NAME: "fixture",
-    DB_USERNAME: "fixture",
-    DB_PASSWORD: "fixture",
-    MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
-    MAIL_TRANSPORT: "smtp",
-    MAIL_SENDER_CONFIRMED: "1",
-    MAIL_HOST: "smtp.example.invalid",
-    MAIL_PORT: "465",
-    MAIL_ENCRYPTION: "ssl",
-    MAIL_USERNAME: "fixture",
-    MAIL_PASSWORD: "fixture",
-    MAIL_FROM: "fixture@example.invalid",
-  };
-  assert.ok(configuration(production).production);
+test("mock checkout requires an explicit non-production configuration and ignores request flags", () => {
+  assert.ok(phase3Enabled(config, {}));
+  assert.equal(phase3Enabled({ ...config, production: true }), false);
+  assert.equal(phase3Enabled({ ...config, developmentCheckout: false }), false);
   assert.throws(() =>
-    configuration({ ...production, BLITZ_PHASE3_MOCK_ENABLED: "1" }),
+    configuration({
+      ...config.environment,
+      APP_ENV: "production",
+      APP_URL: "https://example.com",
+    }),
   );
-  assert.ok(phase3Enabled(config, env));
-  for (const changed of [
-    { ...env, BLITZ_PHASE3_TEST_AUTHORIZED: "0" },
-    { ...env, BLITZ_PHASE3_MOCK_ENABLED: "0" },
-    { ...env, MAIL_TRANSPORT: "smtp" },
-  ])
-    assert.equal(phase3Enabled(config, changed), false);
-  for (const changed of [
-    { ...config, production: true },
-    { ...config, mode: "development" },
-    { ...config, database: "blitz-new-dev-testing" },
-    { ...config, origin: "https://blitzelement.com" },
-    { ...config, isolatedMigrationTest: false },
-  ])
-    assert.equal(phase3Enabled(changed, env), false);
 });
+
 test("onboarding permanent passwords require composition, bounds and matching confirmation", () => {
   const good = "Correct-123-Unicode-नमस्ते!";
   assert.ok(

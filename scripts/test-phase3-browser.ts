@@ -18,10 +18,10 @@ const secrets = new Set<string>();
 async function main() {
   const config = testConfiguration();
   await assertArtifactPort(config.origin);
-  if (config.database !== "blitz_phase3_regression_test")
+  if (!config.isolatedTest)
     throw Error("Exact isolated Phase 3 database required.");
   const privateConfig = JSON.parse(
-    readFileSync(process.env["BLITZ_TEST_CONFIG_FILE"]!, "utf8"),
+    readFileSync(process.env["TEST_ENV_FILE"]!, "utf8"),
   ) as Record<string, string>;
   const env = {
     ...process.env,

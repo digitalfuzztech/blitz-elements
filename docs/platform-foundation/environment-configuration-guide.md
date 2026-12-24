@@ -1,3 +1,5 @@
+> Configuration instructions below are historical. Use [the current portable development guide](../local-development.md). Root `.env` and `MAIL_TRANSPORT` supersede private owner profiles and recipient allowlists.
+
 # Backend environment configuration
 
 Phase 2.2 adds maintained `vlucas/phpdotenv` 5.8.1 parsing to the existing PHP loader. No authentication framework, database model, keys or private credentials were replaced. No schema migration is required.
@@ -104,7 +106,7 @@ Selector variables are process configuration, not dotenv fields: `BLITZ_CONFIG_F
 
 ## Templates and production
 
-`.env.example`, `backend/.env.example` and `.env.production.example` contain public defaults and empty secret entries only. Copy a template to a private location **outside the repository/document root**, supply actual production database/storage/email values and the existing appropriate key, then explicitly set `BLITZ_ENV_FILE`. Do not reuse the owner development PHP base in production. Back up encrypted records and their key with separate access controls before any approved migration/release; never generate a replacement key just to satisfy startup.
+The single current `.env.example` contains public defaults and empty secret entries only. The following legacy PHP overlay procedure is historical. Copy a template to a private location **outside the repository/document root**, supply actual production database/storage/email values and the existing appropriate key, then explicitly set `BLITZ_ENV_FILE`. Do not reuse the owner development PHP base in production. Back up encrypted records and their key with separate access controls before any approved migration/release; never generate a replacement key just to satisfy startup.
 
 Production requires `APP_ENV=production`, HTTPS canonical origin, explicit schema, a non-root least-privileged database account/password, valid 32-byte private encryption key, private storage and approved SMTP configuration. Port 465 pairs with `ssl`; port 587 pairs with `tls`. Deployment packages hard-disable local database exceptions and define a production-only bootstrap marker; a development/test configuration is rejected even if accidentally supplied. No seed, owner mail loop/probe, dotenv file, owner configuration or test fixture is packaged. Production setup/deployment itself remains unauthorized.
 

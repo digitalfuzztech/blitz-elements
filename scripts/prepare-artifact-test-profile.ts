@@ -5,9 +5,7 @@ import { testConfiguration } from "./migration-test-config.ts";
 const cfg = testConfiguration();
 assert.equal(cfg.database, "blitz_typescript_migration_test");
 assert.ok(process.argv.includes("--isolated-profile-approved"));
-const source = JSON.parse(
-  readFileSync(process.env["BLITZ_TEST_CONFIG_FILE"]!, "utf8"),
-);
+const source = JSON.parse(readFileSync(process.env["TEST_ENV_FILE"]!, "utf8"));
 const file = join(
   process.env["LOCALAPPDATA"]!,
   "BlitzElements/typescript-migration/artifact-phase34.json",
@@ -18,7 +16,7 @@ writeFileSync(
     {
       ...source,
       APP_URL: "http://localhost:3196",
-      BLITZ_TEST_CONFIG_FILE: file,
+      TEST_ENV_FILE: file,
     },
     null,
     2,

@@ -1,3 +1,5 @@
+> Configuration instructions below are historical. Use [the current portable development guide](../../local-development.md). Root `.env` and `MAIL_TRANSPORT` supersede private owner profiles and recipient allowlists.
+
 # Final Phase 3 platform foundation
 
 Local completion date: 2026-12-23. Branch: `phase3/mock-purchase-onboarding`.
@@ -78,11 +80,11 @@ There is no standalone testing account classification, authentication, provision
 operator or dashboard. The old `/testing` URL only redirects to Products Admin and
 grants no authority. Historical migration 017 remains immutable.
 
-| Entitlement source | Authority and financial meaning |
-| --- | --- |
-| Paid commercial | Verified order/payment and active business/product membership; existing subscription validity rules |
-| Complimentary | Audited Products Admin grant, owned business validation, selected/current/future product scope and optional expiry; no order, payment or revenue |
-| Internal testing | Active Products Admin, explicit permission and administrator-bound test business; no customer identity, ownership membership, purchase or revenue |
+| Entitlement source | Authority and financial meaning                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Paid commercial    | Verified order/payment and active business/product membership; existing subscription validity rules                                               |
+| Complimentary      | Audited Products Admin grant, owned business validation, selected/current/future product scope and optional expiry; no order, payment or revenue  |
+| Internal testing   | Active Products Admin, explicit permission and administrator-bound test business; no customer identity, ownership membership, purchase or revenue |
 
 Central `access-grants.ts`, `entitlements.ts` and `Platform.licensedMembership()`
 enforce business scope and product availability. Complimentary expiration,
@@ -161,27 +163,27 @@ recovery or provisioning path remains.
 
 ## Automated verification
 
-| Verification | Result |
-| --- | --- |
-| Frontend and backend TypeScript, including final scripts/tests | Passed |
-| Node unit/security tests | 49 passed, zero failed |
-| ESLint | Zero errors; seven existing React-refresh warnings |
-| Complete dependency audit, including development dependencies | Zero reported vulnerabilities |
-| Clean installation and restored 017 upgrade through 019; rerun/checksums/schema | Passed; 81 declared application tables, 146 declared indexes, 134 FK relationships, 38 CHECK constraints |
-| Native database, identity, mail, concurrency, task-domain and platform suites | Passed in isolated databases |
-| Checkout domain regression | 20 behavioral groups passed |
-| Products Admin, complimentary and assisted recovery domain regression | 17 behavioral groups passed |
-| Paid/development onboarding browser journey | Passed on Node 22: verification, temporary/permanent passwords, MFA, business, logout and login after artifact restart |
-| Products Admin/complimentary browser journey | Passed on Node 22: back navigation, fresh-factor denial, scoped workspaces, Add Customer, normal onboarding and persistent login |
-| Authenticated artifact regressions | Passed for both admin families, enrollment, recovery code, trusted-device assurance, role/session authority and real TLS proxy |
-| Packaged operators from unrelated working directory | Passed: migrations, invitation lifecycle and controlled capture delivery |
-| Production transport artifact checks | Passed: raw socket trust, spoof rejection, certificate-verified TLS proxy; Windows pipe rejected as untrusted |
-| Final packaged public routes and accessibility smoke | Passed: 40 public routes, 19 application routes, five not-found checks, canonical redirects, PDF, keyboard/focus and eight widths |
-| Portfolio browser regression | Passed: eight widths, eight project routes, galleries, animation/reduced motion and image/overflow checks |
-| Node 22 production build and native packaging | Passed with Node 22.24.0 |
-| Persistent ordinary runtime | Passed: 19 migrations, checkout plans, anonymous auth, protected route denials, PDF and supervised worker on the same database |
-| Windows process lifecycle | Three Ctrl+C cycles, terminal closure, forced supervisor death and forced npm-owner death passed; every recorded owned PID stopped and 3001 released |
-| Duplicate start/listener conflict | Passed; strict 3001 conflict rejection without terminating the existing listener |
+| Verification                                                                    | Result                                                                                                                                               |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend and backend TypeScript, including final scripts/tests                  | Passed                                                                                                                                               |
+| Node unit/security tests                                                        | 49 passed, zero failed                                                                                                                               |
+| ESLint                                                                          | Zero errors; seven existing React-refresh warnings                                                                                                   |
+| Complete dependency audit, including development dependencies                   | Zero reported vulnerabilities                                                                                                                        |
+| Clean installation and restored 017 upgrade through 019; rerun/checksums/schema | Passed; 81 declared application tables, 146 declared indexes, 134 FK relationships, 38 CHECK constraints                                             |
+| Native database, identity, mail, concurrency, task-domain and platform suites   | Passed in isolated databases                                                                                                                         |
+| Checkout domain regression                                                      | 20 behavioral groups passed                                                                                                                          |
+| Products Admin, complimentary and assisted recovery domain regression           | 17 behavioral groups passed                                                                                                                          |
+| Paid/development onboarding browser journey                                     | Passed on Node 22: verification, temporary/permanent passwords, MFA, business, logout and login after artifact restart                               |
+| Products Admin/complimentary browser journey                                    | Passed on Node 22: back navigation, fresh-factor denial, scoped workspaces, Add Customer, normal onboarding and persistent login                     |
+| Authenticated artifact regressions                                              | Passed for both admin families, enrollment, recovery code, trusted-device assurance, role/session authority and real TLS proxy                       |
+| Packaged operators from unrelated working directory                             | Passed: migrations, invitation lifecycle and controlled capture delivery                                                                             |
+| Production transport artifact checks                                            | Passed: raw socket trust, spoof rejection, certificate-verified TLS proxy; Windows pipe rejected as untrusted                                        |
+| Final packaged public routes and accessibility smoke                            | Passed: 40 public routes, 19 application routes, five not-found checks, canonical redirects, PDF, keyboard/focus and eight widths                    |
+| Portfolio browser regression                                                    | Passed: eight widths, eight project routes, galleries, animation/reduced motion and image/overflow checks                                            |
+| Node 22 production build and native packaging                                   | Passed with Node 22.24.0                                                                                                                             |
+| Persistent ordinary runtime                                                     | Passed: 19 migrations, checkout plans, anonymous auth, protected route denials, PDF and supervised worker on the same database                       |
+| Windows process lifecycle                                                       | Three Ctrl+C cycles, terminal closure, forced supervisor death and forced npm-owner death passed; every recorded owned PID stopped and 3001 released |
+| Duplicate start/listener conflict                                               | Passed; strict 3001 conflict rejection without terminating the existing listener                                                                     |
 
 Browser widths: 360, 390, 430, 768, 1024, 1280, 1440 and 1920. Label-based form
 interaction, keyboard country/dial selection, focus, semantic headings, responsive

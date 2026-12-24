@@ -19,7 +19,7 @@ async function main() {
   );
   const config = configuration(env);
   assert.ok(
-    config.localXampp &&
+    config.localDevelopment &&
       config.developmentCheckout &&
       proof.database === config.database,
   );

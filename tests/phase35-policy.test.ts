@@ -5,43 +5,33 @@ import {
   phase3RecipientAllowed,
 } from "../src/backend/phase3-mail-policy.ts";
 import { migrationPlan, safeStatement } from "../src/backend/migrations.ts";
-test("development SMTP authorization does not determine customer checkout eligibility", () => {
+test("transactional delivery follows transport rather than recipient authorization", () => {
   const env = {
-    APP_ENV: "test",
-    APP_URL: "http://localhost:3197",
-    DB_HOST: "127.0.0.1",
-    DB_PORT: "3306",
-    DB_NAME: "blitz_phase3_final_regression_test",
-    BLITZ_PHASE3_TEST_AUTHORIZED: "1",
-    BLITZ_PHASE31_LIVE_SMTP_AUTHORIZED: "1",
-    BLITZ_PHASE31_SMTP_RECIPIENTS: "approved@example.invalid",
+    APP_ENV: "development",
     MAIL_TRANSPORT: "smtp",
-    MAIL_HOST: "smtp.hostinger.com",
+    MAIL_HOST: "smtp.example.invalid",
     MAIL_PORT: "465",
     MAIL_ENCRYPTION: "ssl",
-    MAIL_USERNAME: "products@blitzelement.com",
-    MAIL_FROM: "registration@blitzelement.com",
-    MAIL_REPLY_TO: "products@blitzelement.com",
+    MAIL_USERNAME: "fixture",
+    MAIL_FROM: "fixture@example.invalid",
     MAIL_SENDER_CONFIRMED: "1",
-    MAIL_PASSWORD: "controlled-unit-fixture",
+    MAIL_PASSWORD: "fake",
   };
   assert.equal(
-    phase3RecipientAllowed("unapproved@example.invalid", env),
-    false,
+    developmentDeliveryTransport("unknown@example.invalid", env),
+    "smtp",
   );
   assert.equal(
-    developmentDeliveryTransport("unapproved@example.invalid", env),
+    developmentDeliveryTransport("unknown@example.invalid", {
+      ...env,
+      MAIL_TRANSPORT: "spool",
+    }),
     "spool",
   );
   assert.equal(
-    developmentDeliveryTransport("approved@example.invalid", env),
-    "smtp",
-  );
-  assert.equal(env.BLITZ_PHASE31_SMTP_RECIPIENTS, "approved@example.invalid");
-  assert.equal(
-    developmentDeliveryTransport("unapproved@example.invalid", {
+    developmentDeliveryTransport("unknown@example.invalid", {
       ...env,
-      APP_ENV: "production",
+      APP_ENV: "test",
     }),
     null,
   );

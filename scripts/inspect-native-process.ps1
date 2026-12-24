@@ -1,7 +1,7 @@
 param([int]$ProcessId)
 $ErrorActionPreference='Stop'
 $project=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$statePath=Join-Path $env:LOCALAPPDATA 'BlitzElements/native/session.json'
+$statePath=Join-Path $project '.local/runtime/session.json'
 $state=Get-Content -LiteralPath $statePath -Raw|ConvertFrom-Json
 if($state.projectRoot -ne $project){throw 'Development process ownership mismatch.'}
 $process=Get-CimInstance Win32_Process -Filter "ProcessId=$ProcessId"

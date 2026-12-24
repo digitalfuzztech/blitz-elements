@@ -24,16 +24,14 @@ import { deliverOne, enqueue, mailTemplate } from "../src/backend/mail.ts";
 import { migrationPlan, migrationStatus } from "../src/backend/migrations.ts";
 
 const config = testConfiguration();
-if (config.database !== "blitz_phase3_regression_test")
-  throw Error("Phase 3 isolated database required.");
+if (!config.isolatedTest) throw Error("Phase 3 isolated database required.");
 const privateConfig = JSON.parse(
-  readFileSync(process.env["BLITZ_TEST_CONFIG_FILE"]!, "utf8"),
+  readFileSync(process.env["TEST_ENV_FILE"]!, "utf8"),
 ) as Record<string, string>;
 for (const key of ["MFA_ENCRYPTION_KEY", "MAIL_SPOOL_PATH"])
   process.env[key] = privateConfig[key];
 process.env["APP_ENV"] = "test";
 process.env["MAIL_TRANSPORT"] = "spool";
-process.env["BLITZ_PHASE3_MOCK_ENABLED"] = "1";
 const db = database(config),
   c = await db.connection(),
   service = new PurchaseOnboarding(c, config);
@@ -118,24 +116,29 @@ try {
   assert.ok(phase3Enabled(config));
   for (const changed of [
     { ...config, production: true },
-    { ...config, database: "blitz-new-dev-testing" },
-    { ...config, isolatedMigrationTest: false },
-    { ...config, connection: { ...config.connection, port: 3307 } },
+    { ...config, developmentCheckout: false },
   ])
     assert.equal(phase3Enabled(changed), false);
+  assert.ok(
+    phase3Enabled({
+      ...config,
+      database: "arbitrary_configured_test",
+      connection: { ...config.connection, port: 3307 },
+    }),
+  );
   assert.throws(() =>
     configuration({
       ...privateConfig,
       APP_ENV: "production",
       APP_URL: "https://blitzelement.com",
-      BLITZ_PHASE3_MOCK_ENABLED: "1",
+      PAYMENT_PROVIDER: "mock",
     }),
   );
   assert.throws(() =>
     c.query("SELECT * FROM `blitz-new-dev-testing`.`be_users`"),
   );
   passed(
-    "19 migration checksums and exact isolated environment/owner/production rejection",
+    "19 migration checksums and configured checkout boundary, cross-schema isolation and production rejection",
   );
   const catalog = await service.plans();
   assert.ok(catalog.plans.length >= 2);

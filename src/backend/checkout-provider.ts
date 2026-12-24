@@ -1,6 +1,5 @@
 import type { configuration } from "./config.ts";
 import { randomHex } from "./crypto.ts";
-import { phase3FixtureDatabases } from "./development-policy.ts";
 export type CheckoutOutcome = "success" | "pending" | "failed" | "cancelled";
 export interface CheckoutProvider {
   readonly id: string;
@@ -17,15 +16,8 @@ export function nonChargingCheckout(
 ): CheckoutProvider {
   if (
     config.production ||
-    !(
-      (config.mode === "test" &&
-        config.isolatedMigrationTest &&
-        phase3FixtureDatabases.includes(config.database)) ||
-      (config.mode === "development" &&
-        config.developmentCheckout &&
-        config.localXampp &&
-        config.database === "blitz-new-dev-testing")
-    )
+    !config.developmentCheckout ||
+    config.paymentProvider !== "mock"
   )
     throw Error("Non-charging checkout unavailable.");
   return {

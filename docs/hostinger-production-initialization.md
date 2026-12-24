@@ -24,7 +24,7 @@ The empty database cannot yet supply auth/session. Before initialization a sanit
 
 ## Approved database initialization
 
-Use a private production dotenv file outside the published artifact/public directories, readable only by the hosting account. Keep APP_ENV=production, APP_URL=https://blitzelement.com, actual DB_HOST/DB_PORT/DB_NAME/DB_USERNAME/DB_PASSWORD, the original configured MFA_ENCRYPTION_KEY and existing session/trust/SMTP settings. .env.production.example documents supported fields. DB_NAME is canonical; conflicting DB_DATABASE/DATABASE_URL settings fail. No VITE-prefixed secrets.
+Use a private production dotenv file outside the published artifact/public directories, readable only by the hosting account. Keep APP_ENV=production, APP_URL=https://blitzelement.com, actual DB_HOST/DB_PORT/DB_NAME/DB_USERNAME/DB_PASSWORD, the original configured MFA_ENCRYPTION_KEY and existing session/trust/SMTP settings. .env.example documents supported fields. DB_NAME is canonical; conflicting DB_DATABASE/DATABASE_URL settings fail. No VITE-prefixed secrets.
 
 Replace PRIVATE_ENV and DB_TARGET below with actual paths/name. Hostinger-prefixed names are supported. Run read-only checks first:
 
@@ -87,4 +87,3 @@ The wrapper adds no migration approval flags. Remove the one-time schedule/reque
 GET https://blitzelement.com/api/v1/auth/session must return 200 application/json with anonymous stage and a real CSRF token. Confirm Login navigation/form, static assets/PDF, invitation activation, correct administrator dashboard, MFA, role denials and logout. Confirm no native-module/glibc errors in sanitized server logs. No operator files should be served as public URLs.
 
 All production execution remains with the user. No production writes/deployment were performed during this fix.
-

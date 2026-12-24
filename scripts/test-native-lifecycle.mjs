@@ -4,7 +4,7 @@ import { createServer } from "node:net";
 import { once } from "node:events";
 
 if (
-  !process.env.BLITZ_TEST_CONFIG_FILE ||
+  !process.env.TEST_ENV_FILE ||
   process.env.BLITZ_MIGRATION_TEST_AUTHORIZED !== "1"
 )
   throw Error("Explicit isolated test configuration required.");

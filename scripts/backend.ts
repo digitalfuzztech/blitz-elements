@@ -46,12 +46,7 @@ try {
   } else if (command === "migrations:plan")
     console.log(JSON.stringify(await migrationPlan(), null, 2));
   else {
-    const config =
-      process.env["APP_ENV"] === "test" &&
-      process.env["BLITZ_MIGRATION_TEST_AUTHORIZED"] === "1" &&
-      flags.includes("--isolated-test-approved")
-        ? (await import("./migration-test-config.ts")).testConfiguration()
-        : configuration();
+    const config = configuration();
     const supported = [
       "config:check",
       "db:check",
@@ -84,35 +79,22 @@ try {
         "plan:configure",
         "payments:reconcile",
       ].includes(command) &&
+      config.production &&
       (!flags.includes("--allow-write") ||
         !flags.includes(`--database=${config.database}`) ||
-        (config.production && !flags.includes("--production-approved")))
+        !flags.includes("--production-approved"))
     )
-      throw Error("Explicit target and production write approval required.");
-    if (command === "migrations:apply") {
-      if (
-        !flags.includes("--allow-write") ||
-        !flags.includes("--backup-confirmed") ||
-        !flags.includes(`--database=${config.database}`)
-      )
-        throw new Error("Explicit write, backup and target approval required.");
-      if (config.production && !flags.includes("--production-approved"))
-        throw new Error("Production approval required.");
-      if (
-        config.database === "blitz-new-dev-testing" &&
-        !flags.includes("--owner-transition-approved")
-      )
-        throw new Error(
-          "Owner database migration writes are blocked during migration.",
-        );
-    }
+      throw Error("Explicit production target/write approval required.");
     if (
-      (command === "admin:local-provision" ||
-        (["protected:recover"].includes(command ?? "") &&
-          config.database === "blitz-new-dev-testing")) &&
-      !flags.includes("--owner-transition-approved")
+      command === "migrations:apply" &&
+      config.production &&
+      (!flags.includes("--backup-confirmed") ||
+        !flags.includes("--production-approved") ||
+        !flags.includes(`--database=${config.database}`))
     )
-      throw Error("Owner write approval required.");
+      throw Error(
+        "Production migration requires target, backup and explicit approval.",
+      );
     if (
       command === "protected:recover" &&
       (!flags.includes("--protected-recovery-approved") ||
@@ -122,13 +104,6 @@ try {
       throw Error(
         "Separate protected recovery, backup and independent reviewer approval required.",
       );
-    if (
-      command === "mail:process" &&
-      (!flags.includes("--allow-write") ||
-        !flags.includes(`--database=${config.database}`) ||
-        (config.production && !flags.includes("--production-approved")))
-    )
-      throw Error("Explicit queue write approval required.");
     if (command === "config:check")
       console.log("Configuration valid. No connection attempted.");
     else {

@@ -42,6 +42,8 @@ export function defineConfig(options: {
 }) {
   return viteConfig(({ command }) => ({
     ...options.vite,
+    envDir: false,
+    envPrefix: [],
     resolve: {
       ...options.vite?.resolve,
       tsconfigPaths: true,
@@ -49,9 +51,7 @@ export function defineConfig(options: {
     },
     plugins: [
       ...(options.vite?.plugins ?? []),
-      process.env["BLITZ_LEGACY_PHP"] === "1"
-        ? tanstackStart(options.tanstackStart)
-        : nativeStartPlugins(tanstackStart(options.tanstackStart)),
+      nativeStartPlugins(tanstackStart(options.tanstackStart)),
       react(),
       tailwind(),
       ...(command === "build" && options.nitro !== false

@@ -18,37 +18,25 @@ export async function provisionLocalAdministrator(
   config: ReturnType<typeof configuration>,
   data: Record<string, unknown>,
 ) {
-  if (
-    config.mode !== "development" ||
-    !config.localXampp ||
-    config.isolatedMigrationTest ||
-    config.database !== "blitz-new-dev-testing" ||
-    config.origin !== "http://localhost:3001" ||
-    process.platform !== "win32"
-  )
+  if (!config.localDevelopment || config.production)
     throw new ApiError(
       403,
       "local_operator_boundary",
-      "Local operator assurance is restricted to the exact owner development boundary.",
+      "Private development operator required.",
     );
-  const actual = (
-    await rows(c, "SELECT DATABASE() AS db,CURRENT_USER() AS account")
-  )[0];
-  if (
-    actual?.["db"] !== "blitz-new-dev-testing" ||
-    actual["account"] !== "root@localhost"
-  )
+  const actual = (await rows(c, "SELECT DATABASE() AS db"))[0];
+  if (actual?.["db"] !== config.database)
     throw new ApiError(
       403,
       "local_operator_boundary",
-      "Local operator database identity mismatch.",
+      "Database identity mismatch.",
     );
   const role = text(data, "role", 30),
     email =
       role === "internal_admin"
-        ? "admin@blitzelement.com"
+        ? (process.env["INTERNAL_ADMIN_EMAIL"] ?? null)
         : role === "products_admin"
-          ? "products@blitzelement.com"
+          ? (process.env["PRODUCTS_ADMIN_EMAIL"] ?? null)
           : null;
   if (!email)
     throw new ApiError(

@@ -19,7 +19,7 @@ async function main() {
     readFileSync(join(proof.verifiedBackup, "../verification.json"), "utf8"),
   );
   const cfg = configuration(env);
-  assert.ok(cfg.localXampp && cfg.database === "blitz-new-dev-testing");
+  assert.ok(cfg.localDevelopment && cfg.database === "blitz-new-dev-testing");
   const options = { ...cfg.connection, dateStrings: true };
   const dst = await createConnection(options),
     src = await createConnection({ ...options, database: "blitz_phase3_test" }),

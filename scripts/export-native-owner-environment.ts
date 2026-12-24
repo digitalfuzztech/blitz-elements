@@ -60,7 +60,7 @@ for (const [name, value] of Object.entries(values))
   if (value === "" && !["DB_PASSWORD"].includes(name)) delete values[name];
 values["BLITZ_FOUNDATION_LOCAL"] = "1";
 const config = configuration(values);
-if (!config.localXampp || config.database !== "blitz-new-dev-testing")
+if (!config.localDevelopment || config.database !== "blitz-new-dev-testing")
   throw Error("Existing private owner boundary mismatch.");
 const db = database(config),
   c = await db.connection();

@@ -1,110 +1,105 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { execFileSync } from "node:child_process";
 import { configuration } from "../src/backend/config.ts";
 import { phase3Enabled } from "../src/backend/purchase-onboarding.ts";
 import { nonChargingCheckout } from "../src/backend/checkout-provider.ts";
 import {
   phase3MailMode,
   phase3RecipientAllowed,
-  developmentDeliveryTransport,
 } from "../src/backend/phase3-mail-policy.ts";
-const local = {
+const base = {
   APP_ENV: "development",
   APP_URL: "http://localhost:3001",
-  DB_NAME: "blitz-new-dev-testing",
   DB_HOST: "127.0.0.1",
   DB_PORT: "3306",
-  DB_USERNAME: "root",
-  DB_PASSWORD: "",
-  BLITZ_FOUNDATION_LOCAL: "1",
-  FOUNDATION_LOCAL_XAMPP: "1",
-  BLITZ_DEVELOPMENT_CHECKOUT_AUTHORIZED: "1",
+  DB_NAME: "developer_workspace",
+  DB_USERNAME: "scoped_developer",
+  DB_PASSWORD: "unit-fixture-only",
+  MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
   MAIL_TRANSPORT: "spool",
+  CHECKOUT_ENABLED: "1",
+  PAYMENT_PROVIDER: "mock",
 };
-test("ordinary development rejects inherited isolated profile selection before opening a listener", () => {
-  assert.throws(
-    () =>
-      execFileSync(process.execPath, ["scripts/dev-server.mjs"], {
-        env: {
-          ...process.env,
-          APP_ENV: "test",
-          BLITZ_TEST_CONFIG_FILE: "stale-private-profile",
-          BLITZ_DEV_ISOLATED_AUTHORIZED: "",
-        },
-        stdio: "pipe",
-        timeout: 5000,
-      }),
-    (error) => {
-      const output = (error as { stderr?: Buffer }).stderr?.toString() ?? "";
-      return output.includes(
-        "Isolated development selection requires explicit",
-      );
-    },
-  );
-});
-test("persistent development commerce requires its explicit local boundary and cannot use fixture/root authorization", () => {
-  if (process.platform !== "win32") {
-    assert.throws(() => configuration(local));
-    return;
+test("ordinary development selects arbitrary database names and ports without OS or XAMPP eligibility", () => {
+  for (const DB_NAME of [
+    "developer_workspace",
+    "another_database",
+    "project-local-2026",
+  ]) {
+    const c = configuration({
+      ...base,
+      DB_NAME,
+      DB_PORT: "3307",
+      APP_URL: "http://127.0.0.1:4317",
+    });
+    assert.equal(c.database, DB_NAME);
+    assert.ok(phase3Enabled(c));
+    assert.equal(nonChargingCheckout(c).chargesMoney, false);
   }
-  const config = configuration(local);
-  assert.ok(config.developmentCheckout && phase3Enabled(config, local));
-  assert.equal(nonChargingCheckout(config).chargesMoney, false);
-  for (const changed of [
-    { APP_ENV: "production" },
-    { APP_URL: "https://blitzelement.com" },
-    { DB_NAME: "blitz_phase3_test" },
-    { DB_HOST: "192.0.2.1" },
-    { BLITZ_PHASE3_TEST_AUTHORIZED: "1" },
-    { BLITZ_TEST_CONFIG_FILE: "fixture" },
-  ])
-    assert.throws(() => configuration({ ...local, ...changed }));
-  const ordinary = configuration({
-    ...local,
-    BLITZ_DEVELOPMENT_CHECKOUT_AUTHORIZED: "0",
-  });
-  assert.equal(phase3Enabled(ordinary, local), false);
-  assert.throws(() => nonChargingCheckout(ordinary));
-});
-test("persistent live development mail is private, finite, and recipient restricted", () => {
-  const smtp = {
-    ...local,
-    MAIL_TRANSPORT: "smtp",
-    MAIL_HOST: "smtp.hostinger.com",
-    MAIL_PORT: "465",
-    MAIL_ENCRYPTION: "ssl",
-    MAIL_USERNAME: "products@blitzelement.com",
-    MAIL_FROM: "registration@blitzelement.com",
-    MAIL_REPLY_TO: "products@blitzelement.com",
-    MAIL_PASSWORD: "non-secret-fixture",
-    MAIL_SENDER_CONFIRMED: "1",
-    BLITZ_PHASE31_LIVE_SMTP_AUTHORIZED: "1",
-    BLITZ_PHASE31_SMTP_RECIPIENTS: "approved@example.invalid",
-  };
-  if (process.platform !== "win32") {
-    assert.equal(phase3MailMode(smtp), null);
-    return;
-  }
-  assert.equal(phase3MailMode(smtp), "smtp");
   assert.equal(
-    developmentDeliveryTransport("approved@example.invalid", smtp),
-    "smtp",
-  );
-  assert.equal(
-    developmentDeliveryTransport("arbitrary@example.invalid", smtp),
-    "spool",
-  );
-  assert.ok(phase3RecipientAllowed("approved@example.invalid", smtp));
-  assert.equal(
-    phase3RecipientAllowed("arbitrary@example.invalid", smtp),
+    phase3Enabled(configuration({ ...base, CHECKOUT_ENABLED: "0" })),
     false,
   );
+  assert.throws(() =>
+    configuration({
+      ...base,
+      APP_ENV: "production",
+      APP_URL: "https://example.com",
+    }),
+  );
+  assert.throws(() =>
+    configuration({ ...base, APP_URL: "http://remote.example" }),
+  );
+});
+test("passwordless database access requires an explicit development loopback exception", () => {
+  assert.throws(() => configuration({ ...base, DB_PASSWORD: "" }));
+  assert.ok(
+    configuration({ ...base, DB_PASSWORD: "", DB_ALLOW_EMPTY_PASSWORD: "1" })
+      .localDevelopment,
+  );
   for (const changed of [
-    { APP_ENV: "production" },
-    { BLITZ_PHASE31_LIVE_SMTP_AUTHORIZED: "0" },
-    { BLITZ_PHASE31_SMTP_RECIPIENTS: "" },
+    { DB_HOST: "192.0.2.10" },
+    { APP_ENV: "test" },
+    {
+      APP_ENV: "production",
+      APP_URL: "https://example.com",
+      CHECKOUT_ENABLED: "0",
+      PAYMENT_PROVIDER: "disabled",
+    },
+  ])
+    assert.throws(() =>
+      configuration({
+        ...base,
+        DB_PASSWORD: "",
+        DB_ALLOW_EMPTY_PASSWORD: "1",
+        ...changed,
+      }),
+    );
+});
+test("SMTP accepts valid intended recipients independently of host, database name and recipient lists; tests remain capture-only", () => {
+  const smtp = {
+    ...base,
+    MAIL_TRANSPORT: "smtp",
+    MAIL_HOST: "smtp.example.com",
+    MAIL_PORT: "465",
+    MAIL_ENCRYPTION: "ssl",
+    MAIL_USERNAME: "sender@example.com",
+    MAIL_PASSWORD: "fake-fixture",
+    MAIL_FROM: "registration@example.com",
+    MAIL_SENDER_CONFIRMED: "1",
+  };
+  assert.equal(phase3MailMode(smtp), "smtp");
+  for (const email of ["new-recipient@example.invalid", "another@example.org"])
+    assert.ok(phase3RecipientAllowed(email, smtp));
+  assert.equal(phase3RecipientAllowed("invalid", smtp), false);
+  assert.equal(phase3MailMode({ ...smtp, APP_ENV: "test" }), null);
+  assert.throws(() => configuration({ ...smtp, APP_ENV: "test" }));
+  assert.equal(phase3MailMode({ ...smtp, MAIL_TRANSPORT: "spool" }), "spool");
+  for (const changed of [
     { MAIL_PASSWORD: "" },
+    { MAIL_SENDER_CONFIRMED: "0" },
+    { MAIL_PORT: "25" },
+    { MAIL_ENCRYPTION: "none" },
   ])
     assert.equal(phase3MailMode({ ...smtp, ...changed }), null);
 });

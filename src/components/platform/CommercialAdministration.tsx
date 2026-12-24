@@ -162,7 +162,7 @@ export function AdminTestingPanel() {
           Add Test Business
         </Button>
       </div>
-      <Assurance />
+
       {message && (
         <p role="status" className="rounded-xl border bg-white p-4 text-sm">
           {message}
@@ -464,7 +464,7 @@ export function ComplimentaryCustomers() {
           testing. Existing passwords and MFA remain unchanged.
         </p>
       </div>
-      <Assurance />
+      {existing && <Assurance />}
       {message && (
         <p role="status" className="rounded-xl border bg-white p-4 text-sm">
           {message}

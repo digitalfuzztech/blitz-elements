@@ -1,11 +1,9 @@
+import { approvedRecipients } from "./historical-recipient-policy.ts";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { configuration } from "../src/backend/config.ts";
-import {
-  phase3MailMode,
-  approvedRecipients,
-} from "../src/backend/phase3-mail-policy.ts";
+import { phase3MailMode } from "../src/backend/phase3-mail-policy.ts";
 const root = join(process.env["LOCALAPPDATA"]!, "BlitzElements");
 assert.ok(
   process.platform === "win32" &&

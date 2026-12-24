@@ -19,7 +19,7 @@ if (!existsSync(file)) {
         ...source,
         DB_NAME: "blitz_typescript_final_complete_test",
         APP_URL: "http://localhost:3196",
-        BLITZ_TEST_CONFIG_FILE: file,
+        TEST_ENV_FILE: file,
       },
       null,
       2,

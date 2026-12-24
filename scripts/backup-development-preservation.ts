@@ -146,7 +146,7 @@ async function main() {
       config.database === target &&
       config.connection.host === "127.0.0.1" &&
       config.connection.port === 3306 &&
-      config.localXampp,
+      config.localDevelopment,
     "Primary local development profile required.",
   );
   const options = {

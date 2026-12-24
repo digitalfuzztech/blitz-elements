@@ -10,8 +10,7 @@ import type { RowDataPacket } from "mysql2/promise";
 async function main() {
   loadNativeEnvironment();
   const config = configuration();
-  assert.ok(config.localXampp && config.database === "blitz-new-dev-testing");
-  assert.ok(!process.env["BLITZ_TEST_CONFIG_FILE"]);
+  assert.ok(!config.production && config.developmentCheckout);
   const checkoutId = process.argv
     .find((v) => v.startsWith("--checkout="))
     ?.slice(11);
@@ -29,23 +28,6 @@ async function main() {
       assert.ok(quote, "Completed purchase required.");
       const service = new PurchaseOnboarding(c, config);
       if (process.argv.includes("--resend")) {
-        assert.ok(
-          process.argv.includes("--allow-write") &&
-            process.argv.includes("--database=blitz-new-dev-testing"),
-        );
-        if (developmentDeliveryTransport(String(quote["email"])) !== "smtp") {
-          console.error(
-            "Recipient is not approved for external development delivery. No messages or credentials changed.",
-          );
-          console.error(
-            `Approve privately: node --import tsx scripts/authorize-development-recipient.ts --owner-approved --recipient='${String(quote["email"]).replaceAll("'", "''")}'`,
-          );
-          console.error(
-            "Restart npm run dev to reload the same private mail configuration, then rerun this command.",
-          );
-          process.exitCode = 1;
-          return;
-        }
         const result = await service.resend(
           { checkoutId },
           String(quote["browser_key"]),

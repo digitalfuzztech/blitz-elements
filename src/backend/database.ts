@@ -28,25 +28,12 @@ export function database(config = configuration()) {
       await client.query(
         "SET SESSION sql_mode = 'STRICT_ALL_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'",
       );
-      if (config.localXampp) {
-        const [rows] = await client.query<RowDataPacket[]>(
-          "SELECT DATABASE() AS db,CURRENT_USER() AS account,VERSION() AS version,@@basedir AS base,@@datadir AS data,@@port AS port",
-        );
-        const r = rows[0];
-        const normalize = (value: unknown) =>
-          String(value).replaceAll("\\", "/").replace(/\/$/, "").toLowerCase();
-        if (
-          !r ||
-          r["db"] !== config.database ||
-          r["account"] !== "root@localhost" ||
-          r["version"] !== "10.4.32-MariaDB" ||
-          String(r["port"]) !== "3306" ||
-          normalize(r["base"]) !== "c:/xampp/mysql" ||
-          normalize(r["data"]) !== "c:/xampp/mysql/data"
-        )
-          throw new Error("Local database identity mismatch.");
-      }
-      if (config.isolatedMigrationTest) {
+      const [identity] = await client.query<RowDataPacket[]>(
+        "SELECT DATABASE() AS db",
+      );
+      if (identity[0]?.["db"] !== config.database)
+        throw new Error("Connected database differs from DB_NAME.");
+      if (config.isolatedTest) {
         return new Proxy(client, {
           get(target, property) {
             if (property === "query" || property === "execute")
@@ -65,9 +52,7 @@ export function database(config = configuration()) {
                   /\b(?:DROP|TRUNCATE|GRANT|REVOKE|REPAIR|USE|ALTER|CREATE\s+(?:DATABASE|USER)|SET\s+GLOBAL)\b/i.test(
                     inspectedSql,
                   ) ||
-                  /\b(?:mysql|sys|performance_schema|blitz-new-dev-testing)\s*\./i.test(
-                    sql,
-                  ) ||
+                  /\b(?:mysql|sys|performance_schema)\s*\./i.test(sql) ||
                   /`[^`]+`\s*\.\s*`/.test(sql) ||
                   /\b(?:FROM|JOIN|INTO|UPDATE|REFERENCES)\s+`?(?!information_schema\b)[a-z_][a-z0-9_-]*`?\s*\./i.test(
                     sql,

@@ -1,23 +1,6 @@
 import { loadNativeEnvironment } from "./native-environment.mjs";
 import { spawn } from "node:child_process";
-function assertDevelopmentSelection() {
-  if (
-    (process.env.BLITZ_TEST_CONFIG_FILE ||
-      process.env.APP_ENV === "test" ||
-      process.env.BLITZ_PHASE3_TEST_AUTHORIZED === "1" ||
-      process.env.BLITZ_MIGRATION_TEST_AUTHORIZED === "1") &&
-    process.env.BLITZ_DEV_ISOLATED_AUTHORIZED !== "1"
-  )
-    throw Error(
-      "Isolated development selection requires explicit BLITZ_DEV_ISOLATED_AUTHORIZED=1. Remove stale test variables for ordinary npm run dev.",
-    );
-}
-assertDevelopmentSelection();
 loadNativeEnvironment();
-assertDevelopmentSelection();
-delete process.env.BLITZ_LEGACY_PHP;
-delete process.env.BLITZ_LOCAL_PHP_PORT;
-process.env.BLITZ_NODE_RUNTIME = "1";
 await new Promise((resolve, reject) => {
   const check = spawn(
     process.execPath,
@@ -34,7 +17,12 @@ await new Promise((resolve, reject) => {
 const { createServer } = await import("vite");
 const server = await createServer({
   envDir: false,
-  server: { host: "127.0.0.1", port: 3001, strictPort: true },
+  server: {
+    host:
+      new URL(process.env.APP_URL).hostname === "[::1]" ? "::1" : "127.0.0.1",
+    port: Number(new URL(process.env.APP_URL).port || 80),
+    strictPort: true,
+  },
 });
 let closing = false;
 let mailWorker;
@@ -55,27 +43,27 @@ for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => void close());
 try {
   await server.listen();
-  if (
-    (process.env.BLITZ_PHASE3_TEST_AUTHORIZED === "1" &&
-      process.env.BLITZ_TEST_CONFIG_FILE) ||
-    process.env.BLITZ_DEVELOPMENT_CHECKOUT_AUTHORIZED === "1"
-  ) {
+  if (process.env.MAIL_QUEUE_ENABLED === "1") {
     mailWorker = spawn(
       process.execPath,
-      ["--import", "tsx", "scripts/phase3-mail-worker.ts"],
-      { stdio: "inherit", detached: false, windowsHide: true },
+      ["--import", "tsx", "scripts/mail-worker.ts"],
+      {
+        stdio: ["ignore", "inherit", "inherit", "ipc"],
+        detached: false,
+        windowsHide: true,
+      },
     );
     mailWorker.once("exit", (code) => {
       if (!closing) {
         console.error(
-          "Phase 3 mail worker stopped. Check private delivery configuration.",
+          "Transactional mail worker stopped. Check private delivery configuration.",
         );
         process.exitCode = code || 1;
         void close();
       }
     });
     mailWorker.once("error", () => {
-      console.error("Phase 3 mail worker could not start.");
+      console.error("Transactional mail worker could not start.");
       process.exitCode = 1;
       void close();
     });

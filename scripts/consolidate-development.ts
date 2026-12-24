@@ -56,7 +56,9 @@ async function main() {
     proof.sha256,
   );
   const config = configuration(primary);
-  assert.ok(config.localXampp && config.database === "blitz-new-dev-testing");
+  assert.ok(
+    config.localDevelopment && config.database === "blitz-new-dev-testing",
+  );
   assert.equal(source.DB_NAME, "blitz_phase3_test");
   assert.equal(source.DB_HOST, "127.0.0.1");
   assert.equal(source.DB_PORT, "3306");

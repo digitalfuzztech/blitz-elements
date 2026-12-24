@@ -8,6 +8,10 @@ import { configuration } from "../src/backend/config.ts";
 const config = {
   ...configuration({
     APP_ENV: "test",
+    MFA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString("base64"),
+    MAIL_TRANSPORT: "spool",
+    CHECKOUT_ENABLED: "1",
+    PAYMENT_PROVIDER: "mock",
     APP_URL: "https://blitzelement.com",
     DB_HOST: "127.0.0.1",
     DB_NAME: "blitz_typescript_migration_test",

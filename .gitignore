@@ -39,8 +39,10 @@ backend/vendor/
 backend/var/
 backend/config/private.php
 
-!.env.production.example
 *.private.env
 
 # Private backend dotenv overlays, including files copied into a working tree.
 *.env
+
+# Private local runtime state; never credentials in artifacts
+.local/

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import { generateSecret } from "otplib";
 import type { RowDataPacket, ResultSetHeader } from "mysql2/promise";
 import { testConfiguration } from "./migration-test-config.ts";
@@ -34,9 +34,9 @@ import { developmentDeliveryTransport } from "../src/backend/phase3-mail-policy.
 import { Platform } from "../src/backend/platform.ts";
 async function main() {
   const config = testConfiguration();
-  assert.equal(config.database, "blitz_phase3_final_regression_test");
+  assert.ok(config.isolatedTest);
   const profile = JSON.parse(
-    readFileSync(process.env["BLITZ_TEST_CONFIG_FILE"]!, "utf8"),
+    readFileSync(process.env["TEST_ENV_FILE"]!, "utf8"),
   );
   Object.assign(process.env, profile);
   assert.equal(profile.MAIL_TRANSPORT, "spool");
@@ -679,20 +679,7 @@ async function main() {
         requestKey: randomHex(16),
       },
       browser = randomHex();
-    const smtp = {
-      ...profile,
-      MAIL_TRANSPORT: "smtp",
-      BLITZ_PHASE31_LIVE_SMTP_AUTHORIZED: "1",
-      BLITZ_PHASE31_SMTP_RECIPIENTS: "approved@example.invalid",
-      MAIL_HOST: "smtp.hostinger.com",
-      MAIL_PORT: "465",
-      MAIL_ENCRYPTION: "ssl",
-      MAIL_USERNAME: "products@blitzelement.com",
-      MAIL_FROM: "registration@blitzelement.com",
-      MAIL_REPLY_TO: "products@blitzelement.com",
-      MAIL_SENDER_CONFIRMED: "1",
-      MAIL_PASSWORD: "controlled-fixture-only",
-    };
+    const smtp = { ...profile, MAIL_TRANSPORT: "spool" };
     Object.assign(process.env, smtp);
     assert.equal(
       developmentDeliveryTransport(String(checkoutInput.email)),
@@ -700,7 +687,7 @@ async function main() {
     );
     assert.equal(
       developmentDeliveryTransport("approved@example.invalid"),
-      "smtp",
+      "spool",
     );
     const quote = await purchase.checkout(checkoutInput, browser, null);
     await purchase.revise({ checkoutId: quote.id }, browser);
@@ -746,8 +733,6 @@ async function main() {
       [String(pendingBefore!["order_id"])],
     );
     await assert.rejects(purchase.resend({ checkoutId: paid.id }, randomHex()));
-    process.env["BLITZ_PHASE31_SMTP_RECIPIENTS"] =
-      "approved@example.invalid," + checkoutInput.email;
     const resent = await purchase.resend({ checkoutId: paid.id }, browser);
     assert.equal(resent.outboxIds.length, 2);
     const [pendingAfter] = await q(
@@ -773,14 +758,14 @@ async function main() {
     assert.equal(currentDelivery.communications.length, 2);
     assert.ok(
       currentDelivery.communications.every(
-        (m) => m.transport === "smtp" && m.state === "queued",
+        (m) => m.transport === "spool" && m.state === "queued",
       ),
     );
     await assert.rejects(purchase.resend({ checkoutId: paid.id }, browser));
     const currentCredentials = await mail(String(pendingAfter!["user_id"]));
     assert.ok(currentCredentials.credential && currentCredentials.verification);
     pass(
-      "completed pending purchase resends confirmation and fresh verification/temporary credentials after private approval; browser binding, cooldown and unchanged financial records enforced",
+      "completed pending purchase resends confirmation and fresh verification/temporary credentials using the configured capture transport; browser binding, cooldown and unchanged financial records enforced",
     );
     const activeSession = {
       ...fresh,
@@ -849,7 +834,7 @@ async function main() {
     );
     Object.assign(process.env, profile);
     pass(
-      "unapproved checkout is eligible but privately captured; SMTP is finite/explicit; replaced quotes and completed edits are rejected",
+      "unapproved checkout is eligible but privately captured; test transport remains capture-only; replaced quotes and completed edits are rejected",
     );
     const recovery = new Phase34(c, config),
       recoveryUser = await user("recovery-customer-");
@@ -984,10 +969,7 @@ async function main() {
     ]);
     const credentials = await mail(String(browserUser!["id"]));
     writeFileSync(
-      join(
-        process.env["LOCALAPPDATA"]!,
-        "BlitzElements/phase3-final/browser-fixtures.json",
-      ),
+      join(dirname(process.env["TEST_ENV_FILE"]!), "browser-fixtures.json"),
       JSON.stringify(
         {
           admin,
